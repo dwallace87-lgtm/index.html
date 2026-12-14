@@ -1,0 +1,26 @@
+{
+  "version": "1.3",
+  "source": "Existing Narshe project textures, no new generated art",
+  "maps": "Runtime-generated tangent-space normal + packed R ambient cavity/G roughness; no measured height or geometry bake",
+  "maxDerivedDimension": 256,
+  "benchmark": "Material study camera preset",
+  "assets": [
+    [
+      "narshe_roof_shingles.png",
+      112,
+      112
+    ],
+    [
+      "cliff-dark.png",
+      128,
+      128
+    ],
+    [
+      "cliff-frost.png",
+      128,
+      128
+    ]
+  ],
+  "previous": "../narshe3d-v12/",
+  "notes": "PBR toggle controls derived normal, roughness, material AO and existing screen-space AO. Existing scene and party unchanged. Color texture and map transforms matched."
+}
