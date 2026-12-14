@@ -63,12 +63,12 @@ function terrain(mats){
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.31,vIceMix);')
    .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.24,vIceMix);')
    .replace('#include <opaque_fragment>',[
-    'vec2 q=vSnowWorld; float a=exp(-dot((q-vec2(-2.28,marchZ-3.10))/vec2(2.0,2.7),(q-vec2(-2.28,marchZ-3.10))/vec2(2.0,2.7)));',
-    'float b=exp(-dot((q-vec2(2.25,marchZ-1.50))/vec2(2.0,2.7),(q-vec2(2.25,marchZ-1.50))/vec2(2.0,2.7)));',
-    'float c=exp(-dot((q-vec2(0.,marchZ+1.75))/vec2(2.3,2.9),(q-vec2(0.,marchZ+1.75))/vec2(2.3,2.9)));',
-    'float amber=clamp(a+b+c,0.,1.);float edgeGlow=exp(-pow((q.x+6.8)/2.9,2.)-pow((q.y-marchZ+2.)/9.,2.));',
+    'vec2 q=vSnowWorld; float amberL=exp(-dot((q-vec2(-2.28,marchZ-3.10))/vec2(2.0,2.7),(q-vec2(-2.28,marchZ-3.10))/vec2(2.0,2.7)));',
+    'float amberR=exp(-dot((q-vec2(2.25,marchZ-1.50))/vec2(2.0,2.7),(q-vec2(2.25,marchZ-1.50))/vec2(2.0,2.7)));',
+    'float amberC=exp(-dot((q-vec2(0.,marchZ+1.75))/vec2(2.3,2.9),(q-vec2(0.,marchZ+1.75))/vec2(2.3,2.9)));',
+    'float amber=clamp(amberL+amberR+amberC,0.,1.);vec2 eg=vec2((q.x+6.8)/2.9,(q.y-marchZ+2.)/9.);float edgeGlow=exp(-dot(eg,eg));',
     'vec2 cell=q*37.;float g=grainHash(floor(cell));float aa=clamp(1.-max(fwidth(cell.x),fwidth(cell.y))*.65,0.,1.);',
-    'float scintilla=smoothstep(.86,.995,g)*aa;float townReflection=exp(-pow((q.x-12.)/1.1,2.)-pow((q.y-ridgeZ)/10.,2.));',
+    'float scintilla=smoothstep(.86,.995,g)*aa;vec2 rg=vec2((q.x-(ridgeZ< -40. && ridgeZ> -70.?-11.:12.))/1.1,(q.y-ridgeZ)/10.);float townReflection=exp(-dot(rg,rg));',
     'outgoingLight=outgoingLight*mix(vec3(.87,.91,1.15),vec3(1.),amber*.6);',
     'outgoingLight+=vec3(.69,.33,.095)*amber*(.33+scintilla*1.6)*(1.-vIceMix*.5);',
     'outgoingLight+=vec3(.24,.42,.78)*scintilla*.26*(1.-vIceMix);',
