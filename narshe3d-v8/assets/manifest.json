@@ -1,0 +1,91 @@
+{
+  "source": "Approved generated timber buildings and town atlas",
+  "version": "0.8",
+  "assets": [
+    {
+      "name": "brass-pipe.png",
+      "bytes": 16253,
+      "sha": "52c5b21e61778e30daa9dfaf541ef8c2304b6e0f",
+      "integrated": false
+    },
+    {
+      "name": "door-ornate.png",
+      "bytes": 23941,
+      "sha": "e9a6b398aa9b11ccab53f1b3419e48f414a461ee",
+      "integrated": true
+    },
+    {
+      "name": "door-panel.png",
+      "bytes": 24554,
+      "sha": "0581fb47d4e378a852940929523ef02fd322618a",
+      "integrated": true
+    },
+    {
+      "name": "gable-truss.png",
+      "bytes": 88513,
+      "sha": "f1e722221e9686fab21f0a64f51ba2e93e3a0a8c",
+      "integrated": true
+    },
+    {
+      "name": "iron-grate.png",
+      "bytes": 25747,
+      "sha": "7bd7dfd9a06c580e9d380fa32f9a1f99f29ffab8",
+      "integrated": true
+    },
+    {
+      "name": "snow-trim.png",
+      "bytes": 17230,
+      "sha": "aebad484b58977ab4942f95544cf561b5160459b",
+      "integrated": true
+    },
+    {
+      "name": "stone-masonry.png",
+      "bytes": 33593,
+      "sha": "7422b97d2f58a4db348cd3d544bd3aeb3d2eb56f",
+      "integrated": true
+    },
+    {
+      "name": "timber-brace.png",
+      "bytes": 25620,
+      "sha": "689721f3be0f29cab2fe1e77a709fe217c006948",
+      "integrated": false
+    },
+    {
+      "name": "timber-infill.png",
+      "bytes": 26462,
+      "sha": "030ffcab203217575697aae17628933ced4394f8",
+      "integrated": true
+    },
+    {
+      "name": "timber-planks.png",
+      "bytes": 26962,
+      "sha": "bc1b586bc279e5c0c57b9210e31ea68368940fb0",
+      "integrated": true
+    },
+    {
+      "name": "window-amber-emissive.png",
+      "bytes": 3054,
+      "sha": "ff2117c7b4d09eb9fbff96301e0527ce1bdd6aa7",
+      "integrated": true
+    },
+    {
+      "name": "window-amber.png",
+      "bytes": 13870,
+      "sha": "bbcfb811160db87ee35cfba642cd1d58b640ad95",
+      "integrated": true
+    },
+    {
+      "name": "window-narrow-emissive.png",
+      "bytes": 4179,
+      "sha": "c3d64379cc23923f440d76f4ec184cac8e58916a",
+      "integrated": true
+    },
+    {
+      "name": "window-narrow.png",
+      "bytes": 13130,
+      "sha": "5efca21a64eed98896c5a45612406545921e21c2",
+      "integrated": true
+    }
+  ],
+  "notes": "Tiled materials have blended boundaries; emissive masks are derived approximations. Brass pipe and support sprite retained as optional modules; existing true 3D machinery and supports remain."
+}
