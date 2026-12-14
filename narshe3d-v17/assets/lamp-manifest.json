@@ -1,0 +1,15 @@
+{
+  "asset": "narshe_lamp_mobile.glb",
+  "source": "User-uploaded Fal Tripo H3.5 model",
+  "sourceBytes": 3199056,
+  "optimizedBytes": 433288,
+  "triangles": 1958,
+  "vertices": 1713,
+  "textureSize": 512,
+  "emission": "UV raster mask of amber pixels on lantern head",
+  "placements": 20,
+  "height": 2.28,
+  "glassLightHeight": 1.545,
+  "sharedDynamicLights": 4,
+  "sha": "611beffc8ee8283882fc4f6611e8dc3fbc6dccab"
+}
