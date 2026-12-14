@@ -100,6 +100,45 @@ function terrain(mats){
 function billboard(texture,x,z,h,w,base=0){if(!texture)return;let m=new T.SpriteMaterial({map:texture,alphaTest:.12,transparent:false,fog:true,color:0xc7d3e6});let s=new T.Sprite(m);s.center.set(.5,0);s.scale.set(w,h,1);s.position.set(x,height(x,z)+base,z);scene.add(s);return s}
 function fallbackTree(x,z,h){let mat=new T.MeshStandardMaterial({color:0x29475a,roughness:1}),snow=new T.MeshStandardMaterial({color:0xc3d4e5,roughness:1});for(let i=0;i<4;i++){let f=1-i*.19,r=h*.26*f,a=new T.Mesh(new T.ConeGeometry(r,h*.40,7),mat);a.position.set(x,height(x,z)+h*(.25+.19*i),z);scene.add(a);let b=new T.Mesh(new T.ConeGeometry(r*.88,h*.28,7),snow);b.position.copy(a.position).add(new T.Vector3(0,h*.065,0));scene.add(b)}}
 function fallbackRock(x,z,h){let r=new T.Mesh(new T.DodecahedronGeometry(h*.64,0),new T.MeshStandardMaterial({color:0x5c708c,roughness:1}));r.position.set(x,height(x,z)+h*.3,z);r.scale.set(1.5,.85,1);scene.add(r)}
+function addEastRidge(){
+ // One connected rock face with snow shelves. The toe sinks behind the tree line.
+ const columns=[0,.9,2.6,4.1,5.7,7.8,11,16,24];
+ const levels=[-.35,.13,.17,.40,.45,.76,.96,1.03,.74];
+ const cols=columns.length, positions=[],indices=[];
+ const stone=new T.Color(),snow=new T.Color(0x9aabc1),rock=new T.Color(0x344761);
+ const noise=(row,col)=>{const n=Math.sin(row*127.1+col*311.7)*43758.5453;return n-Math.floor(n)};
+ const colors=[];
+ for(let row=0;row<=198;row++){
+  const z=16-row*.85;
+  const toe=10.2+1.15*Math.sin(z*.095)+.65*Math.cos(z*.23);
+  const crest=12.5+2.1*Math.sin(z*.075)+1.9*Math.cos(z*.16)+1.1*Math.sin(z*.37);
+  for(let col=0;col<cols;col++){
+   const grain=noise(row,col),x=toe+columns[col]+(grain-.5)*.65;
+   const h=col===0?height(x,z)-.28:crest*levels[col]+(grain-.5)*(.48+col*.12);
+   positions.push(x,h,z);
+  }
+ }
+ for(let row=0;row<198;row++)for(let col=0;col<cols-1;col++){
+  const a=row*cols+col,b=a+1,c=a+cols,d=c+1;
+  indices.push(a,b,c,b,d,c);
+  const ledge=col===1||col===3||col>=6;
+  for(let face=0;face<2;face++){
+   const tone=noise(row, col*2+face);
+   stone.copy(rock).lerp(snow,ledge?.67+tone*.24:.04+tone*.27);
+   if(!ledge&&noise(row,col*4+face)>.85)stone.lerp(snow,.38);
+   for(let vertex=0;vertex<3;vertex++)colors.push(stone.r,stone.g,stone.b);
+  }
+ }
+ const indexed=new T.BufferGeometry();
+ indexed.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+ indexed.setIndex(indices);
+ const geometry=indexed.toNonIndexed();
+ indexed.dispose();
+ geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ geometry.computeVertexNormals();
+ const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.96,flatShading:true,side:T.DoubleSide});
+ scene.add(new T.Mesh(geometry,material));
+}
 function landscape(models,house){const {tree,boulder,cliff,factory}=models; if(cliff)cliff.mat.color.set(0xa8badc);if(boulder)boulder.mat.color.set(0xbccceb);if(tree)tree.mat.color.set(0xb2c8e5);
  // Chunked authored route. Each prop type shares geometry and materials; instance batches
  // have deterministic transforms and are culled as whole sections beyond the view.
@@ -328,7 +367,7 @@ function frame(ms){
 async function start(){const creditImage=new Image();creditImage.onload=()=>{};creditImage.onerror=()=>{creditReady=false;$('creditArt').classList.add('fallback');lastCredit=-2};creditImage.src=CREDIT_URL;const [atlas,tm,tree,boulder,cliff,factory,house]=await Promise.all([checked('MAGITEK ATLAS',async()=>animationFrames(await tex(URLS.atlas))),checked('TERRAIN ATLAS',async()=>materials(await tex(URLS.terrain))),...['tree','boulder','cliff','factory'].map(k=>checked(k.toUpperCase(),()=>model(URLS[k]))),checked('HOUSE ART',()=>tex(URLS.house))]);let frames=atlas,escorts=atlas;
  if(!frames){frames=await checked('ORIGINAL TERRA',async()=>legacyFrames(await tex(URLS.originalTerra)));escorts=await checked('ORIGINAL ESCORTS',async()=>legacyFrames(await tex(URLS.originalEscort)))}if(!frames||!escorts)throw Error('No usable character atlas');
  let mats=tm;if(!mats){let snow=await checked('ORIGINAL SNOW',async()=>tiled(await tex(URLS.originalSnow)));mats=[snow,null,null,snow]}
- terrain(mats);landscape({tree,boulder,cliff,factory},house);actor(escorts,-2.28,-3.10,0,2.42);actor(escorts,2.25,-1.50,2,2.35);actor(frames,0,1.75,4,2.18);resetEffects(0);ready=true;$('review').disabled=false;$('play').disabled=false;$('play').textContent='PLAY OPENING ▶';$('loadNote').textContent=loaded.length+' ASSETS READY'+(failed.length?' · '+failed.length+' FALLBACKS':' · ALL PRIMARY ASSETS LOADED');$('status').textContent='HD-2D / '+loaded.length+' ASSETS / V4 BLIZZARD';update(0,0);$('fade').style.opacity='0';requestAnimationFrame(frame)}
+ terrain(mats);addEastRidge();landscape({tree,boulder,cliff,factory},house);actor(escorts,-2.28,-3.10,0,2.42);actor(escorts,2.25,-1.50,2,2.35);actor(frames,0,1.75,4,2.18);resetEffects(0);ready=true;$('review').disabled=false;$('play').disabled=false;$('play').textContent='PLAY OPENING ▶';$('loadNote').textContent=loaded.length+' ASSETS READY'+(failed.length?' · '+failed.length+' FALLBACKS':' · ALL PRIMARY ASSETS LOADED');$('status').textContent='HD-2D / '+loaded.length+' ASSETS / V4 BLIZZARD';update(0,0);$('fade').style.opacity='0';requestAnimationFrame(frame)}
 start().catch(e=>{console.error(e);$('loadNote').textContent='PREVIEW ERROR: '+e.message});
 })();
 </script></body></html>
