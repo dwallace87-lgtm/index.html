@@ -78,11 +78,11 @@ const pondWindows=[
  new T.Vector3(16.98,4.55,-127.38)
 ];
 const furnacePulse={value:1}, furnaceGlows=[], stackMarkers=[];
-const stackMouths=[new T.Vector3(17.85,11.45,-130.05),new T.Vector3(18.95,9.60,-130.7)];
+const stackMouths=[new T.Vector3(17.85,10.25,-130.05),new T.Vector3(18.95,8.95,-130.7)];
 function addIndustrialSkyline(){
- const iron=new T.MeshStandardMaterial({color:0x242c39,roughness:.91,fog:false});
- const rimSteel=new T.MeshStandardMaterial({color:0x525465,roughness:.84,emissive:0x4f3021,emissiveIntensity:.31,fog:false});
- const roof=new T.MeshStandardMaterial({color:0x465269,roughness:.94,fog:false});
+ const iron=new T.MeshStandardMaterial({color:0x202937,roughness:.91,fog:true});
+ const rimSteel=new T.MeshStandardMaterial({color:0x525465,roughness:.84,emissive:0x744429,emissiveIntensity:.38,fog:true});
+ const roof=new T.MeshStandardMaterial({color:0x465269,roughness:.94,fog:true});
  const rock=new T.MeshStandardMaterial({color:0x374a62,roughness:1,flatShading:true});
  const glass=new T.MeshBasicMaterial({color:0xffb04f,toneMapped:false,fog:false});
  const dimGlass=new T.MeshBasicMaterial({color:0xd98138,toneMapped:false});
@@ -96,16 +96,25 @@ function addIndustrialSkyline(){
   const rim=new T.Mesh(new T.CylinderGeometry(r*1.15,r*1.15,.22,8),rimSteel);
   rim.position.set(x,base+h,z);scene.add(rim);
  }
- const shelf=new T.Mesh(new T.CylinderGeometry(4.9,6.5,2.8,10),rock);
- shelf.scale.z=1.34;shelf.rotation.y=.25;shelf.position.set(16.0,1.0,-130);scene.add(shelf);
+ const shelf=new T.Mesh(new T.CylinderGeometry(5.1,6.6,3.9,9),rock);
+ shelf.scale.z=1.42;shelf.rotation.y=.25;shelf.position.set(16.0,.52,-129.3);scene.add(shelf);
+ const snowShelf=new T.Mesh(new T.CylinderGeometry(5.09,5.22,.23,9),roof);
+ snowShelf.scale.z=1.42;snowShelf.rotation.y=.25;snowShelf.position.set(16.0,2.39,-129.3);scene.add(snowShelf);
+ const lowerShelf=new T.Mesh(new T.CylinderGeometry(5.4,6.6,1.35,10),rock);
+ lowerShelf.scale.z=1.43;lowerShelf.rotation.y=.11;lowerShelf.position.set(16.5,.5,-126.9);scene.add(lowerShelf);
+ for(const mat of [iron,roof,rimSteel,rock]){
+  mat.onBeforeCompile=shader=>{
+   shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>',T.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb, fogColor, fogFactor','gl_FragColor.rgb, fogColor, fogFactor * 0.65'));
+  };
+ }
  box(14.70,3.65,-126.0,4.3,2.5,3.2,iron);
  box(17.15,4.02,-129.0,3.6,3.20,3.2,iron);
  box(19.6,3.8,-131.7,2.9,2.9,3.3,iron);
  box(14.7,4.93,-126.0,4.46,.22,3.34,roof);
  box(17.15,5.68,-129.0,3.78,.24,3.34,roof);
  box(17.43,6.05,-129.7,1.94,.63,1.37,iron);
- stack(17.85,-130.05,6.3,5.15,.38);
- stack(18.95,-130.7,5.3,4.30,.29);
+ stack(17.85,-130.05,6.3,3.95,.38);
+ stack(18.95,-130.7,5.3,3.65,.29);
  stack(20.2,-132.4,5.12,1.73,.24);
  for(const p of pondWindows){
   const window=new T.Mesh(new T.PlaneGeometry(.36,.48),glass);
@@ -534,13 +543,13 @@ function updateIndustrial(t){
   const p=smoke[i],mouth=stackMouths[i%2];
   const life=(t*(i%2?.154:.169)+Math.floor(i/2)/16)%1;
   const plume=Math.sin(t*.82+i*1.23)*life;
-  const rise=6.8*life;
-  p.position.set(mouth.x+5.6*life+2.3*life*life+plume*.66,
+  const rise=4.5*life;
+  p.position.set(mouth.x+6.6*life+2.5*life*life+plume*.66,
    mouth.y+.17+rise,mouth.z-1.8*life+plume*.40);
   p.scale.set(.54+2.9*life,.75+2.6*life,1);
   p.material.rotation=.28+plume*.46;
   p.material.color.setRGB(.66+.30*(1-life),.70+.05*(1-life),.82-.25*(1-life));
-  p.material.opacity=(i%2?.32:.41)*smooth(0,.08,life)*(1-smooth(.50,1,life))*smooth(54,83,t);
+  p.material.opacity=(i%2?.45:.54)*smooth(0,.08,life)*(1-smooth(.50,1,life))*smooth(54,83,t);
  }
 }
 
