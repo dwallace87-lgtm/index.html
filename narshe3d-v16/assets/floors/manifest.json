@@ -1,0 +1,16 @@
+{
+  "version": "1.6",
+  "source": "Procedural original 128×128 repeatable PNG tiles, no paid generation",
+  "roles": [
+    "cobblestone",
+    "frosted-cobble",
+    "flagstone",
+    "packed-snow",
+    "stair-tread",
+    "timber-deck",
+    "iron-grate",
+    "snow-transition"
+  ],
+  "maps": "Runtime-derived tangent normal and packed occlusion/roughness; source PNGs are color maps.",
+  "note": "Original surfaces and collision retained. Terrain kit is decorative and does not add walkable areas."
+}
