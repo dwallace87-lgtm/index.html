@@ -77,9 +77,12 @@ const pondWindows=[
  new T.Vector3(14.93,4.05,-124.38),
  new T.Vector3(16.98,4.55,-127.38)
 ];
+const furnacePulse={value:1}, furnaceGlows=[], stackMarkers=[];
+const stackMouths=[new T.Vector3(17.85,11.45,-130.05),new T.Vector3(18.95,9.60,-130.7)];
 function addIndustrialSkyline(){
- const iron=new T.MeshStandardMaterial({color:0x303846,roughness:.91});
- const roof=new T.MeshStandardMaterial({color:0x405069,roughness:.94});
+ const iron=new T.MeshStandardMaterial({color:0x242c39,roughness:.91,fog:false});
+ const rimSteel=new T.MeshStandardMaterial({color:0x525465,roughness:.84,emissive:0x4f3021,emissiveIntensity:.31,fog:false});
+ const roof=new T.MeshStandardMaterial({color:0x465269,roughness:.94,fog:false});
  const rock=new T.MeshStandardMaterial({color:0x374a62,roughness:1,flatShading:true});
  const glass=new T.MeshBasicMaterial({color:0xffb04f,toneMapped:false,fog:false});
  const dimGlass=new T.MeshBasicMaterial({color:0xd98138,toneMapped:false});
@@ -90,7 +93,7 @@ function addIndustrialSkyline(){
  function stack(x,z,base,h,r){
   const tube=new T.Mesh(new T.CylinderGeometry(r*.88,r,h,8),iron);
   tube.position.set(x,base+h/2,z);scene.add(tube);
-  const rim=new T.Mesh(new T.CylinderGeometry(r*1.15,r*1.15,.18,8),roof);
+  const rim=new T.Mesh(new T.CylinderGeometry(r*1.15,r*1.15,.22,8),rimSteel);
   rim.position.set(x,base+h,z);scene.add(rim);
  }
  const shelf=new T.Mesh(new T.CylinderGeometry(4.9,6.5,2.8,10),rock);
@@ -101,14 +104,18 @@ function addIndustrialSkyline(){
  box(14.7,4.93,-126.0,4.46,.22,3.34,roof);
  box(17.15,5.68,-129.0,3.78,.24,3.34,roof);
  box(17.43,6.05,-129.7,1.94,.63,1.37,iron);
- stack(17.85,-130.05,6.3,3.05,.31);
- stack(18.95,-130.7,5.3,3.06,.24);
+ stack(17.85,-130.05,6.3,5.15,.38);
+ stack(18.95,-130.7,5.3,4.30,.29);
  stack(20.2,-132.4,5.12,1.73,.24);
  for(const p of pondWindows){
   const window=new T.Mesh(new T.PlaneGeometry(.36,.48),glass);
   window.position.copy(p);scene.add(window);
   const glow=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.62}));
-  glow.position.copy(p);glow.position.z+=.06;glow.scale.set(1.05,.94,1);scene.add(glow);
+  glow.position.copy(p);glow.position.z+=.06;glow.scale.set(1.05,.94,1);scene.add(glow);furnaceGlows.push(glow);
+ }
+ for(const p of stackMouths){
+  const lamp=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:0xffc384,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,opacity:.25}));
+  lamp.position.copy(p);lamp.position.z+=.36;lamp.scale.set(.64,.45,1);scene.add(lamp);stackMarkers.push(lamp);
  }
  for(const [x,y,z] of [[13.29,4.05,-124.38],[15.7,4.05,-124.38],[17.8,4.55,-127.38],[18.55,4.55,-127.38],[19.55,4.18,-130.03],[20.25,4.18,-130.03]]){
   const window=new T.Mesh(new T.PlaneGeometry(.25,.31),dimGlass);
@@ -122,9 +129,9 @@ function terrain(mats,paintedIce){
  const surfaceMat=new T.MeshStandardMaterial({map:snowTile,bumpMap:mats[0],bumpScale:.025,color:0xb3c5e9,vertexColors:true,roughness:.72,metalness:.025});
  const pathTex=mats[3]||snowTile,iceTex=mats[1]||snowTile;
  surfaceMat.onBeforeCompile=shader=>{
-  shader.uniforms.pondWindows={value:pondWindows};shader.uniforms.paintedIce={value:paintedIce||iceTex};shader.uniforms.usePaintedIce={value:paintedIce?1:0};shader.uniforms.pathTex={value:pathTex};shader.uniforms.iceTex={value:iceTex};shader.uniforms.marchZ=marchUniform;shader.uniforms.ridgeZ=ridgeLightUniform;
+  shader.uniforms.furnacePulse=furnacePulse;shader.uniforms.pondWindows={value:pondWindows};shader.uniforms.paintedIce={value:paintedIce||iceTex};shader.uniforms.usePaintedIce={value:paintedIce?1:0};shader.uniforms.pathTex={value:pathTex};shader.uniforms.iceTex={value:iceTex};shader.uniforms.marchZ=marchUniform;shader.uniforms.ridgeZ=ridgeLightUniform;
   shader.vertexShader='attribute float routeMix;attribute float iceMix;varying float vRouteMix;varying float vIceMix;varying vec2 vSnowWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRouteMix=routeMix;vIceMix=iceMix;vSnowWorld=position.xz;');
-  shader.fragmentShader='uniform vec3 pondWindows[3];uniform sampler2D pathTex;uniform sampler2D iceTex,paintedIce;uniform float usePaintedIce;uniform float marchZ,ridgeZ;varying float vRouteMix;varying float vIceMix;varying vec2 vSnowWorld;\nfloat grainHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n'+shader.fragmentShader
+  shader.fragmentShader='uniform vec3 pondWindows[3];uniform float furnacePulse;uniform sampler2D pathTex;uniform sampler2D iceTex,paintedIce;uniform float usePaintedIce;uniform float marchZ,ridgeZ;varying float vRouteMix;varying float vIceMix;varying vec2 vSnowWorld;\nfloat grainHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n'+shader.fragmentShader
    .replace('#include <map_fragment>','#include <map_fragment>\nvec3 path=texture2D(pathTex,vMapUv*1.14).rgb;vec3 ice=texture2D(iceTex,vMapUv*.85).rgb;\nfloat eastPond=usePaintedIce*smoothstep(1.,5.,vSnowWorld.x)*(1.-smoothstep(12.,15.,abs(vSnowWorld.y+91.)));\nvec2 eastUV=(vSnowWorld-vec2(8.2,-91.))/vec2(7.,23.)+.5;\nice=mix(ice,texture2D(paintedIce,eastUV).rgb*vec3(.49,.57,.69),eastPond);diffuseColor.rgb=mix(diffuseColor.rgb,path*vec3(.72,.81,.96),vRouteMix*.78);diffuseColor.rgb=mix(diffuseColor.rgb,ice*vec3(.70,.86,1.),vIceMix*.76);\nfloat stratum=smoothstep(.28,.73,sin(floor(vSnowWorld.y*12.)*.33+floor(abs(vSnowWorld.x)*17.)*.23));\nfloat snowbank=smoothstep(8.,9.8,abs(vSnowWorld.x))*(1.-smoothstep(10.,13.,abs(vSnowWorld.x)));\ndiffuseColor.rgb*=1.-snowbank*stratum*.24*(1.-vIceMix);')
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.31,vIceMix);')
    .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.24,vIceMix);')
@@ -154,7 +161,7 @@ function terrain(mats,paintedIce){
     '}',
     'float pondEdge=smoothstep(.25,.84,vIceMix)*eastPond;',
     'outgoingLight+=vec3(.50,.25,.07)*edgeGlow*.17+vec3(.68,.32,.075)*townReflection*vIceMix*(1.-eastPond)*.14;',
-    'outgoingLight+=vec3(1.,.50,.15)*reflection*pondEdge*1.20;',
+    'outgoingLight+=vec3(1.,.50,.15)*reflection*pondEdge*1.20*furnacePulse;',
     '#include <opaque_fragment>'].join('\n'));
  };
  for(let i=0;i<9;i++){
@@ -504,7 +511,39 @@ function updateBlizzard(t,z){
  scene.fog.density=snow.visible ? .026+gust*.012 : .018;
  stormHaze.style.opacity=String(.12+gust*.16);
 }
-const smokeTex=ctex(canvas(64,64,c=>{let g=c.createRadialGradient(32,32,3,32,32,32);g.addColorStop(0,'rgba(158,176,200,.43)');g.addColorStop(1,'rgba(158,176,200,0)');c.fillStyle=g;c.fillRect(0,0,64,64)}));const smoke=[];for(let i=0;i<24;i++){let p=new T.Sprite(new T.SpriteMaterial({map:smokeTex,transparent:true,depthWrite:false,opacity:.30,color:0x8ea2be}));scene.add(p);smoke.push(p)}
+const smokeTex=ctex(canvas(64,64,c=>{let g=c.createRadialGradient(32,32,3,32,32,32);g.addColorStop(0,'rgba(158,176,200,.43)');g.addColorStop(1,'rgba(158,176,200,0)');c.fillStyle=g;c.fillRect(0,0,64,64)}));const stackPuffTex=ctex(canvas(96,96,c=>{
+ for(const [x,y,r,a] of [[46,50,39,.44],[32,51,26,.28],[63,40,24,.26],[56,66,20,.14]]){
+  const g=c.createRadialGradient(x,y,2,x,y,r);
+  g.addColorStop(0,'rgba(192,204,219,'+a+')');
+  g.addColorStop(.52,'rgba(145,164,188,'+(a*.60)+')');
+  g.addColorStop(1,'rgba(145,164,188,0)');
+  c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);
+ }
+}));
+const smoke=[];
+for(let i=0;i<32;i++){
+ const puff=new T.Sprite(new T.SpriteMaterial({map:stackPuffTex,transparent:true,depthWrite:false,fog:false,opacity:0}));
+ puff.renderOrder=3;scene.add(puff);smoke.push(puff);
+}
+function updateIndustrial(t){
+ const heat=.90+.072*Math.sin(t*2.7)+.039*Math.sin(t*5.9+.4);
+ furnacePulse.value=heat;
+ furnaceGlows.forEach((g,i)=>{g.material.opacity=.62*heat+.055*Math.sin(t*2.4+i*1.6)});
+ stackMarkers.forEach((g,i)=>{g.material.opacity=(.25+.13*Math.sin(t*3.3+i))*heat});
+ for(let i=0;i<smoke.length;i++){
+  const p=smoke[i],mouth=stackMouths[i%2];
+  const life=(t*(i%2?.154:.169)+Math.floor(i/2)/16)%1;
+  const plume=Math.sin(t*.82+i*1.23)*life;
+  const rise=6.8*life;
+  p.position.set(mouth.x+5.6*life+2.3*life*life+plume*.66,
+   mouth.y+.17+rise,mouth.z-1.8*life+plume*.40);
+  p.scale.set(.54+2.9*life,.75+2.6*life,1);
+  p.material.rotation=.28+plume*.46;
+  p.material.color.setRGB(.66+.30*(1-life),.70+.05*(1-life),.82-.25*(1-life));
+  p.material.opacity=(i%2?.32:.41)*smooth(0,.08,life)*(1-smooth(.50,1,life))*smooth(54,83,t);
+ }
+}
+
 const puffs=[];for(let i=0;i<18;i++){let s=new T.Sprite(new T.SpriteMaterial({map:smokeTex,transparent:true,depthWrite:false,opacity:0,color:0xe1eaf9}));scene.add(s);puffs.push({s,life:0})}let puffIndex=0;function puff(x,z){let p=puffs[puffIndex++%puffs.length];p.life=.6;p.s.position.set(x,height(x,z)+.15,z);p.s.material.opacity=.5}
 let running=false,paused=false,done=false,ready=false,sound=true,elapsed=0,last=0,audioMaster=false,seekActive=false;const duration=DURATION,music=$('music');music.volume=.68;let fx=null,fxEnabled=true;
 // A small depth-aware lens pass. It uses the actual scene depth rather than a global CSS blur.
@@ -573,7 +612,7 @@ function update(t,dt){const z=-SPEED*t;let reveal=smooth(79,110,t),intro=smooth(
  // Source-like continuous tracking shot. Keep the horizon and the credit safe zone stable.
  camera.position.set(.08*Math.sin(t*.047),mix(3.80,3.65,reveal)+.08*(1-intro),z+12.5);camera.lookAt(.20,-.55,z-6.0);
  updateBlizzard(t,z);
- for(let i=0;i<smoke.length;i++){let p=smoke[i],a=(t*.12+i/12)%1,x=i%2?18.95:17.85;p.position.set(x+a*4.8,9.2+a*6.4,TOWN_Z-3-a*1.8);p.scale.setScalar(.7+a*3.8);p.material.opacity=.30*Math.sin(a*Math.PI)*smooth(55,90,t)}
+ updateIndustrial(t);
  for(let p of puffs){p.life=Math.max(0,p.life-dt);p.s.material.opacity=p.life*.60;p.s.scale.setScalar(.20+(1-p.life)*.75);p.s.position.y+=dt*.34}
  const idx=creditAt(t);let opacity=0;if(idx>=0){let a=credits[idx][0],b=credits[idx+1]?.[0]??duration;opacity=smooth(a,a+.64,t)*(idx===21?1:1-smooth(b-.69,b,t))}
  if(idx!==lastCredit){lastCredit=idx;let card=idx>=0?credits[idx].slice(1):[];$('captionText').textContent=card.join(' — ');$('creditArt').style.backgroundPosition='center '+(idx<0?0:idx/21*100)+'%';if(!creditReady)$('creditArt').textContent=card.join('\n')}
