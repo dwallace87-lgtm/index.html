@@ -1,0 +1,29 @@
+{
+  "source": "Generated Terra Magitek directional sheet, processed into isolated transparent frames",
+  "width": 960,
+  "height": 448,
+  "cellWidth": 96,
+  "cellHeight": 112,
+  "rows": [
+    "south/front",
+    "west/left",
+    "east/right",
+    "north/rear"
+  ],
+  "idle": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "walk": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "footPadding": 6,
+  "notes": "Four directions, side views are three-quarter art. Optional turn columns excluded; no interpolation or new artwork. Extracted sprites retain some generated variation."
+}
