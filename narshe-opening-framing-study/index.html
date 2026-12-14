@@ -19,10 +19,8 @@ const URLS={
  tree:'https://v3b.fal.media/files/b/0ab668ab/ducfrtSQju_NwLxf1ED1O_model.glb',
  boulder:'https://v3b.fal.media/files/b/0ab668a8/sMndnQZTJO7DASfdUVZgK_model.glb',
  cliff:'https://v3b.fal.media/files/b/0ab668d5/d11nF1UVa6T-texYL7IsM_model.glb',
- factory:'https://v3b.fal.media/files/b/0ab668d5/B1lzuivXYRvinFJxftknL_model.glb',
  atlas:'https://v3b.fal.media/files/b/0ab668d2/KA8v0g53e98AHMfBYcmGa_5zxY53oB.png',
  terrain:'https://v3b.fal.media/files/b/0ab668d1/teq0FKpxvLuXc3_C2hN2n_25SzF3BP.png',
- house:'https://v3b.fal.media/files/b/0ab6691b/pxb70xhEp9MgIcoMRn8PZ_house.png',
  originalTerra:'../narshe3d-v10/assets/terra-directional.png',originalEscort:'../narshe3d-v12/assets/imperial-magitek-directional.png',originalSnow:'../narshe3d-v16/assets/floors/packed-snow.png'};
 let renderer;try{renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){$('loadNote').textContent='WebGL unavailable. Use a WebGL-capable browser.';return}
 const host=$('stage');renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setClearColor(0x101e35,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;host.appendChild(renderer.domElement);
@@ -30,7 +28,7 @@ const scene=new T.Scene();scene.fog=new T.FogExp2(0x243b66,.0125);
 const camera=new T.PerspectiveCamera(43,1,.30,190);const hemi=new T.HemisphereLight(0x8aafff,0x142039,.76);scene.add(hemi);
 const moon=new T.DirectionalLight(0x95b4ff,1.52);moon.position.set(7,11,-16);scene.add(moon);
 const warm=new T.DirectionalLight(0xffb56e,1.36);warm.position.set(-12,5,-4);scene.add(warm);
-const townLight=new T.PointLight(0xffb359,75,22,2);townLight.position.set(11,5,-126);scene.add(townLight);
+const townLight=new T.PointLight(0xffb359,75,22,2);townLight.position.set(16,5,-126);scene.add(townLight);
 let seed=973881;function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const loader=new T.TextureLoader();loader.setCrossOrigin('anonymous');
 const loaded=[],failed=[];const chunks=[];const marchUniform={value:0};const ridgeLightUniform={value:-45};const DURATION=114.01,SPEED=.94,TOWN_Z=-128;const CREDIT_URL='https://v3b.fal.media/files/b/0ab66aac/26Y4jdY4auPkYbL7blm7H_credits-22.png';const credits=[ [12,'PRODUCER','HIRONOBU SAKAGUCHI'],[16.9,'DIRECTOR','YOSHINORI KITASE','HIROYUKI ITOU'],[21.5,'MAIN PROGRAMMER','KEN NARITA','KIYOSHI YOSHII'],[26.3,'GRAPHIC DIRECTOR','TETSUYA TAKAHASHI','KAZUKO SHIBUYA'],[31,'GRAPHIC DIRECTOR','HIDEO MINABA','TETSUYA NOMURA'],[35.8,'MUSIC','NOBUO UEMATSU'],[40.4,'IMAGE DESIGNER','YOSHITAKA AMANO'],[45,'BATTLE PLANNER','YASUYUKI HASEBE','AKIYOSHI OOTA'],[49.8,'FIELD PLANNER','YOSHIHIKO MAEKAWA','KEITA ETOH'],[54.6,'FIELD PLANNER','SATORU TSUJI','HIDETOSHI KEZUKA'],[59.2,'EVENT PLANNER','TSUKASA FUJITA','KEISUKE MATSUHARA'],[63.9,'EFFECT PROGRAMMER','HIROSHI HARATA','SATOSHI OGATA'],[68.6,'BATTLE PROGRAMMER','AKIHIRO YAMAGUCHI'],[73.4,'SOUND PROGRAMMER','MINORU AKAO'],[77.9,'EFFECT GRAPHIC DESIGNER','HIROKATSU SASAKI'],[82.6,'FIELD GRAPHIC DESIGNER','TAKAHARU MATSUO','YUSUKE NAORA','NOBUYUKI IKEDA'],[87.4,'FIELD GRAPHIC DESIGNER','TOMOE INAZAWA','KAORI TANAKA','TAKAMICHI SHIBUYA'],[92.1,'FIELD GRAPHIC DESIGNER','SHINICHIROU HAMASAKA','AKIYOSHI MASUDA'],[96.9,'MONSTER GRAPHIC DESIGNER','HITOSHI SASAKI'],[101.4,'OBJECT GRAPHIC DESIGNER','KAZUHIRO OHKAWA'],[106.3,'SOUND ENGINEER','EIJI NAKAMURA'],[111,'REMAKE PLANNER','WEIMIN LI','AIKO ITO'] ];let creditReady=true,lastCredit=-2;function logAsset(name,ok){(ok?loaded:failed).push(name);$('loadNote').textContent=loaded.length+' ASSETS READY · '+failed.length+' FALLBACKS';}
@@ -75,23 +73,46 @@ async function loadPaintedSwatches(){
  return textures;
 }
 const pondWindows=[
- new T.Vector3(10.55,2.32,-105.25),
- new T.Vector3(11.15,2.34,-105.25),
- new T.Vector3(12.28,2.62,-107.25)
+ new T.Vector3(14.10,4.05,-124.38),
+ new T.Vector3(14.93,4.05,-124.38),
+ new T.Vector3(16.98,4.55,-127.38)
 ];
-function addPondTown(){
- const wall=new T.MeshStandardMaterial({color:0x243348,roughness:.94});
- const roof=new T.MeshStandardMaterial({color:0x50627b,roughness:.91});
- const windowMat=new T.MeshBasicMaterial({color:0xffb65d,toneMapped:false});
- for(const [x,y,z,w] of [[10.85,2.0,-106,2.0],[12.28,2.30,-108,1.35]]){
-  const house=new T.Mesh(new T.BoxGeometry(w,1.8,1.44),wall);house.position.set(x,y,z);scene.add(house);
-  const top=new T.Mesh(new T.CylinderGeometry(.07,.94,.83,4),roof);
-  top.scale.x=w*.76;top.position.set(x,y+1.05,z);top.rotation.y=Math.PI/4;scene.add(top);
+function addIndustrialSkyline(){
+ const iron=new T.MeshStandardMaterial({color:0x303846,roughness:.91});
+ const roof=new T.MeshStandardMaterial({color:0x405069,roughness:.94});
+ const rock=new T.MeshStandardMaterial({color:0x374a62,roughness:1,flatShading:true});
+ const glass=new T.MeshBasicMaterial({color:0xffb04f,toneMapped:false,fog:false});
+ const dimGlass=new T.MeshBasicMaterial({color:0xd98138,toneMapped:false});
+ function box(x,y,z,w,h,d,mat){
+  const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),mat);
+  mesh.position.set(x,y,z);scene.add(mesh);return mesh;
  }
+ function stack(x,z,base,h,r){
+  const tube=new T.Mesh(new T.CylinderGeometry(r*.88,r,h,8),iron);
+  tube.position.set(x,base+h/2,z);scene.add(tube);
+  const rim=new T.Mesh(new T.CylinderGeometry(r*1.15,r*1.15,.18,8),roof);
+  rim.position.set(x,base+h,z);scene.add(rim);
+ }
+ const shelf=new T.Mesh(new T.CylinderGeometry(4.9,6.5,2.8,10),rock);
+ shelf.scale.z=1.34;shelf.rotation.y=.25;shelf.position.set(16.0,1.0,-130);scene.add(shelf);
+ box(14.70,3.65,-126.0,4.3,2.5,3.2,iron);
+ box(17.15,4.02,-129.0,3.6,3.20,3.2,iron);
+ box(19.6,3.8,-131.7,2.9,2.9,3.3,iron);
+ box(14.7,4.93,-126.0,4.46,.22,3.34,roof);
+ box(17.15,5.68,-129.0,3.78,.24,3.34,roof);
+ box(17.43,6.05,-129.7,1.94,.63,1.37,iron);
+ stack(17.85,-130.05,6.3,3.05,.31);
+ stack(18.95,-130.7,5.3,3.06,.24);
+ stack(20.2,-132.4,5.12,1.73,.24);
  for(const p of pondWindows){
-  const window=new T.Mesh(new T.PlaneGeometry(.29,.36),windowMat);window.position.copy(p);scene.add(window);
-  const glow=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.72}));
-  glow.position.copy(p);glow.position.z+=.02;glow.scale.set(1.05,.95,1);scene.add(glow);
+  const window=new T.Mesh(new T.PlaneGeometry(.36,.48),glass);
+  window.position.copy(p);scene.add(window);
+  const glow=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.62}));
+  glow.position.copy(p);glow.position.z+=.06;glow.scale.set(1.05,.94,1);scene.add(glow);
+ }
+ for(const [x,y,z] of [[13.29,4.05,-124.38],[15.7,4.05,-124.38],[17.8,4.55,-127.38],[18.55,4.55,-127.38],[19.55,4.18,-130.03],[20.25,4.18,-130.03]]){
+  const window=new T.Mesh(new T.PlaneGeometry(.25,.31),dimGlass);
+  window.position.set(x,y,z);scene.add(window);
  }
 }
 function terrain(mats,paintedIce){
@@ -146,7 +167,6 @@ function terrain(mats,paintedIce){
  // Broad blue ice glints use geometry-free material blending; localized warm sheen above each pond.
  for(let i=0;i<ponds.length-1;i++){const p=ponds[i],g=new T.Mesh(new T.PlaneGeometry(1.7,p.rz*.92),new T.MeshBasicMaterial({map:glowTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.19}));g.rotation.x=-Math.PI/2;g.position.set(p.x,-.056,p.z);g.renderOrder=3;scene.add(g)}
 }
-function billboard(texture,x,z,h,w,base=0){if(!texture)return;let m=new T.SpriteMaterial({map:texture,alphaTest:.12,transparent:false,fog:true,color:0xc7d3e6});let s=new T.Sprite(m);s.center.set(.5,0);s.scale.set(w,h,1);s.position.set(x,height(x,z)+base,z);scene.add(s);return s}
 function fallbackTree(x,z,h){let mat=new T.MeshStandardMaterial({color:0x29475a,roughness:1}),snow=new T.MeshStandardMaterial({color:0xc3d4e5,roughness:1});for(let i=0;i<4;i++){let f=1-i*.19,r=h*.26*f,a=new T.Mesh(new T.ConeGeometry(r,h*.40,7),mat);a.position.set(x,height(x,z)+h*(.25+.19*i),z);scene.add(a);let b=new T.Mesh(new T.ConeGeometry(r*.88,h*.28,7),snow);b.position.copy(a.position).add(new T.Vector3(0,h*.065,0));scene.add(b)}}
 function fallbackRock(x,z,h){let r=new T.Mesh(new T.DodecahedronGeometry(h*.64,0),new T.MeshStandardMaterial({color:0x5c708c,roughness:1}));r.position.set(x,height(x,z)+h*.3,z);r.scale.set(1.5,.85,1);scene.add(r)}
 function addEastRidge(slate,shelfSnow){
@@ -159,8 +179,9 @@ function addEastRidge(slate,shelfSnow){
  const colors=[],shelfMasks=[];
  for(let row=0;row<=198;row++){
   const z=16-row*.85;
-  const toe=10.2+1.15*Math.sin(z*.095)+.65*Math.cos(z*.23);
-  const crest=12.5+2.1*Math.sin(z*.075)+1.9*Math.cos(z*.16)+1.1*Math.sin(z*.37);
+  const skylineGap=(1-smooth(12,30,Math.abs(z+124)))*smooth(0,4,-z-101);
+  const toe=10.2+1.15*Math.sin(z*.095)+.65*Math.cos(z*.23)+skylineGap*12;
+  const crest=(12.5+2.1*Math.sin(z*.075)+1.9*Math.cos(z*.16)+1.1*Math.sin(z*.37))*(1-.27*skylineGap);
   for(let col=0;col<cols;col++){
    const grain=noise(row,col),x=toe+columns[col]+(grain-.5)*.65;
    const h=col===0?height(x,z)-.28:crest*levels[col]+(grain-.5)*(.21+col*.055);
@@ -356,7 +377,7 @@ function addStudyShelves(tree,slate,shelfSnow){
  const warmShelf=new T.PointLight(0xffb578,60,13,2);
  warmShelf.position.set(-3.3,2.05,-88);scene.add(warmShelf);
 }
-function landscape(models,house,talus){const {tree,boulder,cliff,factory}=models; if(cliff)cliff.mat.color.set(0xa8badc);if(boulder)boulder.mat.color.set(0xbccceb);if(tree)tree.mat.color.set(0xb2c8e5);
+function landscape(models,talus){const {tree,boulder,cliff}=models; if(cliff)cliff.mat.color.set(0xa8badc);if(boulder)boulder.mat.color.set(0xbccceb);if(tree)tree.mat.color.set(0xb2c8e5);
  // Chunked authored route. Each prop type shares geometry and materials; instance batches
  // have deterministic transforms and are culled as whole sections beyond the view.
  function batch(model,items,group,fallback){
@@ -372,7 +393,7 @@ function landscape(models,house,talus){const {tree,boulder,cliff,factory}=models
   // Deliberate alternating open fields, cliff corridors and wooded stretches.
   const density=[.95,1,.82,1,.87,1,.93,.75][i];
   for(const side of [-1,1]){
-   for(let j=0;j<Math.ceil(7*density);j++){let z=zc-11+j*3.3+rnd()*1.5,x=side*(7.5+rnd()*6);const windowSightline=side>0&&z< -94&&z> -106&&Math.abs(x-(-z-72)*.35)<2.35;if(pondMask(x,z)>.25||windowSightline||(side<0&&z< -78&&z> -101&&x> -11.7))continue;trees.push([x,z,3.8+rnd()*4.2,rnd()*6.28])}
+   for(let j=0;j<Math.ceil(7*density);j++){let z=zc-11+j*3.3+rnd()*1.5,x=side*(7.5+rnd()*6);const skylineSightline=side>0&&z< -94&&z> -132&&Math.abs(x-(-z-72)*.279)<3.5;if(pondMask(x,z)>.25||skylineSightline||(side<0&&z< -78&&z> -101&&x> -11.7))continue;trees.push([x,z,3.8+rnd()*4.2,rnd()*6.28])}
    for(let j=0;j<6;j++){let z=zc-11+j*4.2+rnd()*1.5,x=side*(8.8+rnd()*3.5);if(pondMask(x,z)>.4)continue;rocks.push([x,z,.45+rnd()*.9,rnd()*6.28,1+rnd()*.18])}
    for(let j=0;j<Math.ceil(3*density);j++){let z=zc-9+j*8+rnd()*2.4,x=side*(16+rnd()*4);if(pondMask(x,z)>.3)continue;cliffs.push([x,z,3.6+rnd()*2.5,(side===1?2.25:.45)+(rnd()-.5)*.45,1.1+rnd()*.15]);if(j%2===0&&side<0)cliffs.push([x-3,z+2,7.8+rnd()*3.0,.55+rnd()*.4,1.1])}
   }
@@ -383,20 +404,6 @@ function landscape(models,house,talus){const {tree,boulder,cliff,factory}=models
   const rubble=[[-4.9,-80.1,.30,.8,1.4],[-5.3,-82.5,.46,1.6,1.2],[-5,-85.8,.35,.5,1.5],[-5.7,-88,.47,2.3,1.4],[11.2,-90.7,.42,2.6,1.2],[11.7,-95.5,.37,.3,1.5]];
   batch(source,rubble,scene);
  }
- // Fixed skyline at the end of the world, growing naturally in perspective as the patrol approaches.
- if(factory){place(factory,10.8,TOWN_Z,8.8,-.30);place(factory,17.5,TOWN_Z-7,7.6,.2);place(factory,5.5,TOWN_Z-10,6.2,.5);place(factory,23.5,TOWN_Z-11,7.0,-.4)}
- else for(let i=0;i<4;i++)fallbackRock(10+i*5,TOWN_Z-i*3,6);
- for(let i=0;i<9;i++)billboard(house,3+i*2.6,TOWN_Z-5-(i%3)*4,3.4+(i%3)*.5,3.4);
- // Elevated industrial outposts, separate from the final town. They provide
- // a distant golden skyline along the route instead of an empty horizon.
- const outposts=[-45,-86];for(let i=0;i<outposts.length;i++){
-   const z=outposts[i]-7,x=23+i*3;
-   if(cliff){place(cliff,x,z,4.8,.6,1.55);place(cliff,x+5,z-5,6.4,1.1,1.3)}
-   if(factory){let a=place(factory,x,z,5.9,-.23);if(a)a.position.y+=3.4;let b=place(factory,x+5,z-5,5.2,.2);if(b)b.position.y+=4.8}
-   if(house){billboard(house,x-4,z+2,3.8,3.8,2.0)}
-   for(let k=0;k<5;k++){let lamp=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:0xffbd65,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.72}));lamp.position.set(x-2+k*1.4,4.8+(k%2)*1.2,z+1.9);lamp.scale.setScalar(1.05+(k%2)*.4);scene.add(lamp)}
- }
-
  // A sparse distant cliff line anchors the horizon without covering the credits.
  if(cliff)for(let i=0;i<8;i++)place(cliff,(i-3.5)*7,TOWN_Z-22-3*Math.sin(i),5.8+rnd()*3.0,i*.64,1.4)
 }
@@ -566,7 +573,7 @@ function update(t,dt){const z=-SPEED*t;let reveal=smooth(79,110,t),intro=smooth(
  // Source-like continuous tracking shot. Keep the horizon and the credit safe zone stable.
  camera.position.set(.08*Math.sin(t*.047),mix(3.80,3.65,reveal)+.08*(1-intro),z+12.5);camera.lookAt(.20,-.55,z-6.0);
  updateBlizzard(t,z);
- for(let i=0;i<smoke.length;i++){let p=smoke[i],a=(t*.12+i/12)%1,x=i%2?12.1:10.4;p.position.set(x+a*4.8,8.1+a*6.4,TOWN_Z-a*1.8);p.scale.setScalar(.7+a*3.8);p.material.opacity=.30*Math.sin(a*Math.PI)*smooth(55,90,t)}
+ for(let i=0;i<smoke.length;i++){let p=smoke[i],a=(t*.12+i/12)%1,x=i%2?18.95:17.85;p.position.set(x+a*4.8,9.2+a*6.4,TOWN_Z-3-a*1.8);p.scale.setScalar(.7+a*3.8);p.material.opacity=.30*Math.sin(a*Math.PI)*smooth(55,90,t)}
  for(let p of puffs){p.life=Math.max(0,p.life-dt);p.s.material.opacity=p.life*.60;p.s.scale.setScalar(.20+(1-p.life)*.75);p.s.position.y+=dt*.34}
  const idx=creditAt(t);let opacity=0;if(idx>=0){let a=credits[idx][0],b=credits[idx+1]?.[0]??duration;opacity=smooth(a,a+.64,t)*(idx===21?1:1-smooth(b-.69,b,t))}
  if(idx!==lastCredit){lastCredit=idx;let card=idx>=0?credits[idx].slice(1):[];$('captionText').textContent=card.join(' — ');$('creditArt').style.backgroundPosition='center '+(idx<0?0:idx/21*100)+'%';if(!creditReady)$('creditArt').textContent=card.join('\n')}
@@ -587,11 +594,11 @@ function frame(ms){
   if(elapsed>=duration-.005){elapsed=duration;done=true;audioMaster=false;music.pause();update(duration,0);$('enter').textContent='ENTER NARSHE ›';$('pause').textContent='FINISHED'}
  }requestAnimationFrame(frame)
 }
-async function start(){const creditImage=new Image();creditImage.onload=()=>{};creditImage.onerror=()=>{creditReady=false;$('creditArt').classList.add('fallback');lastCredit=-2};creditImage.src=CREDIT_URL;const [atlas,tm,tree,boulder,cliff,factory,house,painted]=await Promise.all([checked('MAGITEK ATLAS',async()=>animationFrames(await tex(URLS.atlas))),checked('TERRAIN ATLAS',async()=>materials(await tex(URLS.terrain))),...['tree','boulder','cliff','factory'].map(k=>checked(k.toUpperCase(),()=>model(URLS[k]))),checked('HOUSE ART',()=>tex(URLS.house)),checked('PAINTED MATERIALS',loadPaintedSwatches)]);let frames=atlas,escorts=atlas;
+async function start(){const creditImage=new Image();creditImage.onload=()=>{};creditImage.onerror=()=>{creditReady=false;$('creditArt').classList.add('fallback');lastCredit=-2};creditImage.src=CREDIT_URL;const [atlas,tm,tree,boulder,cliff,painted]=await Promise.all([checked('MAGITEK ATLAS',async()=>animationFrames(await tex(URLS.atlas))),checked('TERRAIN ATLAS',async()=>materials(await tex(URLS.terrain))),...['tree','boulder','cliff'].map(k=>checked(k.toUpperCase(),()=>model(URLS[k]))),checked('PAINTED MATERIALS',loadPaintedSwatches)]);let frames=atlas,escorts=atlas;
  if(!frames){frames=await checked('ORIGINAL TERRA',async()=>legacyFrames(await tex(URLS.originalTerra)));escorts=await checked('ORIGINAL ESCORTS',async()=>legacyFrames(await tex(URLS.originalEscort)))}if(!frames||!escorts)throw Error('No usable character atlas');
  let mats=tm;if(!mats){let snow=await checked('ORIGINAL SNOW',async()=>tiled(await tex(URLS.originalSnow)));mats=[snow,null,null,snow]}
  const [basalt,slate,shelfSnow,frost,paintedIce,talus]=painted||[];
- terrain(mats,paintedIce);addEastRidge(slate,shelfSnow);landscape({tree,boulder,cliff,factory},house,talus);addStudyShelves(tree,slate,shelfSnow);addWestCliff(basalt,shelfSnow,frost);addPondTown();actor(escorts,-2.28,-3.10,0,2.42);actor(escorts,2.25,-1.50,2,2.35);actor(frames,0,1.75,4,2.18);resetEffects(0);ready=true;$('review').disabled=false;$('play').disabled=false;$('play').textContent='PLAY OPENING ▶';$('loadNote').textContent=loaded.length+' ASSETS READY'+(failed.length?' · '+failed.length+' FALLBACKS':' · ALL PRIMARY ASSETS LOADED');$('status').textContent='HD-2D / '+loaded.length+' ASSETS / FRAMING STUDY';update(0,0);$('fade').style.opacity='0';requestAnimationFrame(frame)}
+ terrain(mats,paintedIce);addEastRidge(slate,shelfSnow);landscape({tree,boulder,cliff},talus);addStudyShelves(tree,slate,shelfSnow);addWestCliff(basalt,shelfSnow,frost);addIndustrialSkyline();actor(escorts,-2.28,-3.10,0,2.42);actor(escorts,2.25,-1.50,2,2.35);actor(frames,0,1.75,4,2.18);resetEffects(0);ready=true;$('review').disabled=false;$('play').disabled=false;$('play').textContent='PLAY OPENING ▶';$('loadNote').textContent=loaded.length+' ASSETS READY'+(failed.length?' · '+failed.length+' FALLBACKS':' · ALL PRIMARY ASSETS LOADED');$('status').textContent='HD-2D / '+loaded.length+' ASSETS / FRAMING STUDY';update(0,0);$('fade').style.opacity='0';requestAnimationFrame(frame)}
 start().catch(e=>{console.error(e);$('loadNote').textContent='PREVIEW ERROR: '+e.message});
 })();
 </script></body></html>
