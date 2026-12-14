@@ -141,14 +141,44 @@ function addEastRidge(){
  scene.add(new T.Mesh(geometry,material));
 }
 function addWestCliff(){
- const positions=[],colors=[];
+ const positions=[],colors=[],snowMasks=[];
  const coldStone=new T.Color(0x34465b),deepJoint=new T.Color(0x111e2c);
  const warmStone=new T.Color(0x9f7351),coldSnow=new T.Color(0x819bbc),warmSnow=new T.Color(0xe7bc91);
- const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.91,side:T.DoubleSide});
+ const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide});
+ material.onBeforeCompile=shader=>{
+  shader.vertexShader='attribute float snowMask; varying float vSnowMask; varying vec3 vCliffPosition;\n'+shader.vertexShader
+   .replace('#include <begin_vertex>','#include <begin_vertex>\nvSnowMask=snowMask; vCliffPosition=position;');
+  shader.fragmentShader='varying float vSnowMask; varying vec3 vCliffPosition;\nfloat cliffHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n'+shader.fragmentShader
+   .replace('#include <color_fragment>',[
+    '#include <color_fragment>',
+    'vec3 p=vCliffPosition;',
+    'float v=p.z*10.8+p.x*1.3+sin(p.y*3.5+p.z*1.4)*.16;',
+    'float rib=abs(fract(v)-.5);',
+    'float sharp=max(fwidth(v),.017);',
+    'float fissure=1.-smoothstep(.045,.10+sharp,rib);',
+    'float shelfBreak=cliffHash(vec2(floor(v),floor(p.y*2.6+p.z*.22)));',
+    'float fault=1.-smoothstep(.025,.09+fwidth(p.y*1.4),abs(fract(p.y*1.4+floor(v)*.13)-.5));',
+    'float grain=cliffHash(floor(vec2(p.z*24.+p.x*8.,p.y*28.)));',
+    'float micro=1.-smoothstep(.25,.85,max(fwidth(p.z*24.+p.x*8.),fwidth(p.y*28.)));',
+    'float frost=smoothstep(.70,.92,cliffHash(vec2(floor(v*2.),floor(p.y*5.1))))*(.38+.62*micro);',
+    'vec3 stone=diffuseColor.rgb*(.81+.25*shelfBreak+micro*(grain-.5)*.25);',
+    'stone*=1.-fissure*(.46+.24*shelfBreak)-fault*.13;',
+    'stone=mix(stone,vec3(.27,.35,.49),frost*.25*(1.-fissure));',
+    'vec3 snow=diffuseColor.rgb*(.89+.20*micro*grain+.11*cliffHash(floor(p.xz*8.)));',
+    'diffuseColor.rgb=mix(stone,snow,vSnowMask);'
+   ].join('\n'))
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(.56,.96,shelfBreak),.88,vSnowMask);')
+   .replace('#include <opaque_fragment>',[
+    'float graze=exp(-pow((p.z+87.6)*.19,2.));',
+    'float rim=(1.-smoothstep(.025,.11+sharp,abs(fract(v)-.66)))*(1.-fissure);',
+    'outgoingLight+=vec3(.31,.14,.051)*rim*graze*shelfBreak*(1.-vSnowMask)*.40;',
+    '#include <opaque_fragment>'
+   ].join('\n'));
+ };
  const blend=(a,b,t)=>a.clone().lerp(b,cl(t,0,1));
- function quad(a,b,c,d,shade){
+ function quad(a,b,c,d,shade,snow=0){
   for(const point of [a,b,c,a,c,d]){
-   positions.push(...point);colors.push(shade.r,shade.g,shade.b);
+   positions.push(...point);colors.push(shade.r,shade.g,shade.b);snowMasks.push(snow);
   }
  }
  // Lower steps come into the shot first. Each tread has a deep irregular snow lip.
@@ -159,7 +189,7 @@ function addWestCliff(){
   {x:-12.0,z:-79.4,end:-109.6,top:8.0,bottom:3.8,width:4.7,cap:.55}
  ];
  for(let n=0;n<tiers.length;n++){
-  const t=tiers[n],steps=Math.ceil((t.z-t.end)/.22);
+  const t=tiers[n],steps=Math.ceil((t.z-t.end)/.17);
   function section(j){
    const z=mix(t.z,t.end,j/steps);
    const joint=j%5===0;
@@ -172,7 +202,7 @@ function addWestCliff(){
   for(let j=0;j<steps;j++){
    const a=section(j),b=section(j+1);
    const falloff=Math.exp(-(((a.z+88-n*1.4)/6.1)**2));
-   const warm=falloff*(j%5===0?.08:.36+.33*Math.sin(j*1.87)**2);
+   const warm=falloff*(j%5===0?.025:.10+.21*Math.sin(j*1.87)**4);
    const rock=blend(j%5===0?deepJoint:coldStone,warmStone,warm);
    const weather=blend(rock,deepJoint,.24);
    const topA=[a.x,a.y,a.z],topB=[b.x,b.y,b.z];
@@ -181,8 +211,13 @@ function addWestCliff(){
    quad([a.x-.12,t.bottom,a.z],[b.x-.12,t.bottom,b.z],midB,midA,weather);
    quad(midA,midB,topB,topA,rock);
    const capA=[a.x+.12,a.y+a.lip,a.z],capB=[b.x+.12,b.y+b.lip,b.z];
-   quad(topA,topB,capB,capA,blend(coldSnow,warmSnow,falloff*.73));
-   quad(capA,capB,[b.x-t.width,b.y+b.lip+.07,b.z],[a.x-t.width,a.y+a.lip+.07,a.z],blend(coldSnow,warmSnow,falloff*.42));
+   quad(topA,topB,capB,capA,blend(coldSnow,warmSnow,falloff*.69),1);
+   quad(capA,capB,[b.x-t.width,b.y+b.lip+.07,b.z],[a.x-t.width,a.y+a.lip+.07,a.z],blend(coldSnow,warmSnow,falloff*.39),1);
+   if((j+2*n)%7===0&&j>0&&falloff>.17){
+    const drop=.10+.25*Math.sin(j*1.4)**4;
+    const base=[a.x+.135,a.y+a.lip*.57,a.z],tip=[a.x+.10,a.y-drop,a.z-.015];
+    quad(base,[base[0],base[1]-.03,base[2]-.055],tip,[tip[0],tip[1]+.038,tip[2]+.016],blend(coldSnow,warmSnow,falloff*.42),1);
+   }
    if(j===0||j===steps-1){
     const e=j===0?a:b;
     quad([e.x,t.bottom,e.z],[e.x-t.width,t.bottom,e.z],[e.x-t.width,e.y+e.lip,e.z],[e.x+.12,e.y+e.lip,e.z],weather);
@@ -192,6 +227,7 @@ function addWestCliff(){
  const g=new T.BufferGeometry();
  g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ g.setAttribute('snowMask',new T.Float32BufferAttribute(snowMasks,1));
  g.computeVertexNormals();scene.add(new T.Mesh(g,material));
 }
 function addStudyShelves(tree){
@@ -221,7 +257,7 @@ function addStudyShelves(tree){
  wall.computeBoundingSphere();tops.computeBoundingSphere();scene.add(wall,tops);
  const planted=[[-8.8,-81.4,1.35,2.9],[-12.0,-84.1,3.4,3.9],[13.1,-89.6,1.45,3.1],[16.0,-95.3,3.6,3.7]];
  for(const [x,z,lift,h] of planted){const spruce=place(tree,x,z,h,.4);if(spruce)spruce.position.y+=lift}
- const warmShelf=new T.PointLight(0xffad65,105,15,2);
+ const warmShelf=new T.PointLight(0xffb578,60,13,2);
  warmShelf.position.set(-3.3,2.05,-88);scene.add(warmShelf);
 }
 function landscape(models,house){const {tree,boulder,cliff,factory}=models; if(cliff)cliff.mat.color.set(0xa8badc);if(boulder)boulder.mat.color.set(0xbccceb);if(tree)tree.mat.color.set(0xb2c8e5);
