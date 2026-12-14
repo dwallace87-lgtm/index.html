@@ -164,7 +164,7 @@ function addWestCliff(){
     'vec3 stone=diffuseColor.rgb*(.81+.25*shelfBreak+micro*(grain-.5)*.25);',
     'stone*=1.-fissure*(.46+.24*shelfBreak)-fault*.13;',
     'stone=mix(stone,vec3(.27,.35,.49),frost*.25*(1.-fissure));',
-    'vec3 snow=diffuseColor.rgb*(.89+.20*micro*grain+.11*cliffHash(floor(p.xz*8.)));',
+    'float snowGrain=cliffHash(floor(vec2(p.x*33.+p.y*9.,p.z*36.))); vec3 snow=diffuseColor.rgb*(.85+.24*micro*snowGrain+.13*cliffHash(floor(p.xz*8.)));',
     'diffuseColor.rgb=mix(stone,snow,vSnowMask);'
    ].join('\n'))
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(.56,.96,shelfBreak),.88,vSnowMask);')
@@ -196,8 +196,8 @@ function addWestCliff(){
    const chipped=.15*Math.sin(j*2.9+n)+.11*Math.cos(j*1.2);
    const x=t.x+.68*Math.sin(z*.38+n)+chipped-(joint?.24:0);
    const y=t.top+.19*Math.sin(z*.69+n)+.13*Math.cos(j*1.73);
-   const lip=t.cap*(.75+.32*Math.sin(j*.93+n)**2)+(joint?.09:0);
-   return {z,x,y,lip};
+   const lip=t.cap*(.68+.49*Math.sin(j*.72+n)**2)+.12*Math.sin(z*1.57+n)**2+(joint?.11:0);
+   return {z,x,y,lip,overhang:.10+.17*Math.sin(z*2.25+n)**2+.055*Math.sin(j*2.4)};
   }
   for(let j=0;j<steps;j++){
    const a=section(j),b=section(j+1);
@@ -210,12 +210,25 @@ function addWestCliff(){
    const midB=[b.x-.08,t.bottom+(b.y-t.bottom)*.39,b.z];
    quad([a.x-.12,t.bottom,a.z],[b.x-.12,t.bottom,b.z],midB,midA,weather);
    quad(midA,midB,topB,topA,rock);
-   const capA=[a.x+.12,a.y+a.lip,a.z],capB=[b.x+.12,b.y+b.lip,b.z];
-   quad(topA,topB,capB,capA,blend(coldSnow,warmSnow,falloff*.69),1);
-   quad(capA,capB,[b.x-t.width,b.y+b.lip+.07,b.z],[a.x-t.width,a.y+a.lip+.07,a.z],blend(coldSnow,warmSnow,falloff*.39),1);
+   const lowerLip=p=>[p.x+p.overhang,p.y+p.lip*.36,p.z];
+   const capPoint=(p,u)=>{
+    const peak=Math.sin(p.z*1.19+n*2.1+u*4)*.5+.5;
+    const ripple=Math.sin(p.z*5.4-u*7+n)*Math.sin(u*Math.PI)*.055;
+    const drift=Math.sin(u*Math.PI)*(.12+.39*peak)+ripple;
+    return [p.x+mix(p.overhang*.77,-t.width,u),p.y+p.lip+drift,p.z];
+   };
+   const lowerA=lowerLip(a),lowerB=lowerLip(b);
+   quad(topA,topB,lowerB,lowerA,blend(coldSnow,deepJoint,.52-falloff*.19),1);
+   quad(lowerA,lowerB,capPoint(b,0),capPoint(a,0),blend(coldSnow,warmSnow,falloff*.64),1);
+   for(let k=0;k<5;k++){
+    const u=k/5,v=(k+1)/5;
+    const sheen=falloff*(.20+.22*Math.sin(j*.53+k*.91)**2)*(1-u*.68);
+    const shade=blend(coldSnow,warmSnow,sheen);
+    quad(capPoint(a,u),capPoint(b,u),capPoint(b,v),capPoint(a,v),shade,1);
+   }
    if((j+2*n)%7===0&&j>0&&falloff>.17){
     const drop=.10+.25*Math.sin(j*1.4)**4;
-    const base=[a.x+.135,a.y+a.lip*.57,a.z],tip=[a.x+.10,a.y-drop,a.z-.015];
+    const base=[a.x+a.overhang,a.y+a.lip*.43,a.z],tip=[a.x+a.overhang*.8,a.y-drop,a.z-.015];
     quad(base,[base[0],base[1]-.03,base[2]-.055],tip,[tip[0],tip[1]+.038,tip[2]+.016],blend(coldSnow,warmSnow,falloff*.42),1);
    }
    if(j===0||j===steps-1){
