@@ -140,6 +140,60 @@ function addEastRidge(){
  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.96,flatShading:true,side:T.DoubleSide});
  scene.add(new T.Mesh(geometry,material));
 }
+function addWestCliff(){
+ const positions=[],colors=[];
+ const coldStone=new T.Color(0x34465b),deepJoint=new T.Color(0x111e2c);
+ const warmStone=new T.Color(0x9f7351),coldSnow=new T.Color(0x819bbc),warmSnow=new T.Color(0xe7bc91);
+ const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.91,side:T.DoubleSide});
+ const blend=(a,b,t)=>a.clone().lerp(b,cl(t,0,1));
+ function quad(a,b,c,d,shade){
+  for(const point of [a,b,c,a,c,d]){
+   positions.push(...point);colors.push(shade.r,shade.g,shade.b);
+  }
+ }
+ // Lower steps come into the shot first. Each tread has a deep irregular snow lip.
+ const tiers=[
+  {x:-5.15,z:-80.4,end:-99.4,top:1.35,bottom:-.18,width:2.8,cap:.29},
+  {x:-7.10,z:-78.8,end:-101.5,top:3.04,bottom:.55,width:2.8,cap:.35},
+  {x:-9.2,z:-77.9,end:-103.8,top:5.23,bottom:1.95,width:3.4,cap:.43},
+  {x:-12.0,z:-79.4,end:-109.6,top:8.0,bottom:3.8,width:4.7,cap:.55}
+ ];
+ for(let n=0;n<tiers.length;n++){
+  const t=tiers[n],steps=Math.ceil((t.z-t.end)/.22);
+  function section(j){
+   const z=mix(t.z,t.end,j/steps);
+   const joint=j%5===0;
+   const chipped=.15*Math.sin(j*2.9+n)+.11*Math.cos(j*1.2);
+   const x=t.x+.68*Math.sin(z*.38+n)+chipped-(joint?.24:0);
+   const y=t.top+.19*Math.sin(z*.69+n)+.13*Math.cos(j*1.73);
+   const lip=t.cap*(.75+.32*Math.sin(j*.93+n)**2)+(joint?.09:0);
+   return {z,x,y,lip};
+  }
+  for(let j=0;j<steps;j++){
+   const a=section(j),b=section(j+1);
+   const falloff=Math.exp(-(((a.z+88-n*1.4)/6.1)**2));
+   const warm=falloff*(j%5===0?.08:.36+.33*Math.sin(j*1.87)**2);
+   const rock=blend(j%5===0?deepJoint:coldStone,warmStone,warm);
+   const weather=blend(rock,deepJoint,.24);
+   const topA=[a.x,a.y,a.z],topB=[b.x,b.y,b.z];
+   const midA=[a.x-.08,t.bottom+(a.y-t.bottom)*.39,a.z];
+   const midB=[b.x-.08,t.bottom+(b.y-t.bottom)*.39,b.z];
+   quad([a.x-.12,t.bottom,a.z],[b.x-.12,t.bottom,b.z],midB,midA,weather);
+   quad(midA,midB,topB,topA,rock);
+   const capA=[a.x+.12,a.y+a.lip,a.z],capB=[b.x+.12,b.y+b.lip,b.z];
+   quad(topA,topB,capB,capA,blend(coldSnow,warmSnow,falloff*.73));
+   quad(capA,capB,[b.x-t.width,b.y+b.lip+.07,b.z],[a.x-t.width,a.y+a.lip+.07,a.z],blend(coldSnow,warmSnow,falloff*.42));
+   if(j===0||j===steps-1){
+    const e=j===0?a:b;
+    quad([e.x,t.bottom,e.z],[e.x-t.width,t.bottom,e.z],[e.x-t.width,e.y+e.lip,e.z],[e.x+.12,e.y+e.lip,e.z],weather);
+   }
+  }
+ }
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+ g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ g.computeVertexNormals();scene.add(new T.Mesh(g,material));
+}
 function addStudyShelves(tree){
  const face=new T.MeshStandardMaterial({color:0x293949,roughness:.88,flatShading:true});
  const snowCap=new T.MeshStandardMaterial({color:0xa8bed6,roughness:.83,flatShading:true});
@@ -147,8 +201,6 @@ function addStudyShelves(tree){
  const cap=new T.CylinderGeometry(.89,.99,1,7);
  // Overlap uneven columns so each row reads as one shelf with chipped risers.
  const shelves=[
-  [-8.3,-80.3,1.35,2.4,7],[-10.6,-82.0,3.4,2.7,8],
-  [-13.2,-83.7,5.6,2.9,8],[-15.5,-86.0,8.0,2.7,7],
   [12.4,-90.2,1.45,2.1,8],[14.3,-93.4,3.6,2.4,9],
   [16.6,-96.3,6.2,2.8,8],[19.0,-100.0,8.7,2.9,8]
  ];
@@ -169,8 +221,8 @@ function addStudyShelves(tree){
  wall.computeBoundingSphere();tops.computeBoundingSphere();scene.add(wall,tops);
  const planted=[[-8.8,-81.4,1.35,2.9],[-12.0,-84.1,3.4,3.9],[13.1,-89.6,1.45,3.1],[16.0,-95.3,3.6,3.7]];
  for(const [x,z,lift,h] of planted){const spruce=place(tree,x,z,h,.4);if(spruce)spruce.position.y+=lift}
- const warmShelf=new T.PointLight(0xffbb72,76,16,2);
- warmShelf.position.set(-5,3.3,-87);scene.add(warmShelf);
+ const warmShelf=new T.PointLight(0xffad65,105,15,2);
+ warmShelf.position.set(-3.3,2.05,-88);scene.add(warmShelf);
 }
 function landscape(models,house){const {tree,boulder,cliff,factory}=models; if(cliff)cliff.mat.color.set(0xa8badc);if(boulder)boulder.mat.color.set(0xbccceb);if(tree)tree.mat.color.set(0xb2c8e5);
  // Chunked authored route. Each prop type shares geometry and materials; instance batches
@@ -188,7 +240,7 @@ function landscape(models,house){const {tree,boulder,cliff,factory}=models; if(c
   // Deliberate alternating open fields, cliff corridors and wooded stretches.
   const density=[.95,1,.82,1,.87,1,.93,.75][i];
   for(const side of [-1,1]){
-   for(let j=0;j<Math.ceil(7*density);j++){let z=zc-11+j*3.3+rnd()*1.5,x=side*(7.5+rnd()*6);if(pondMask(x,z)>.25)continue;trees.push([x,z,3.8+rnd()*4.2,rnd()*6.28])}
+   for(let j=0;j<Math.ceil(7*density);j++){let z=zc-11+j*3.3+rnd()*1.5,x=side*(7.5+rnd()*6);if(pondMask(x,z)>.25||(side<0&&z< -78&&z> -101&&x> -11.7))continue;trees.push([x,z,3.8+rnd()*4.2,rnd()*6.28])}
    for(let j=0;j<6;j++){let z=zc-11+j*4.2+rnd()*1.5,x=side*(8.8+rnd()*3.5);if(pondMask(x,z)>.4)continue;rocks.push([x,z,.45+rnd()*.9,rnd()*6.28,1+rnd()*.18])}
    for(let j=0;j<Math.ceil(3*density);j++){let z=zc-9+j*8+rnd()*2.4,x=side*(16+rnd()*4);if(pondMask(x,z)>.3)continue;cliffs.push([x,z,3.6+rnd()*2.5,(side===1?2.25:.45)+(rnd()-.5)*.45,1.1+rnd()*.15]);if(j%2===0&&side<0)cliffs.push([x-3,z+2,7.8+rnd()*3.0,.55+rnd()*.4,1.1])}
   }
@@ -401,7 +453,7 @@ function frame(ms){
 async function start(){const creditImage=new Image();creditImage.onload=()=>{};creditImage.onerror=()=>{creditReady=false;$('creditArt').classList.add('fallback');lastCredit=-2};creditImage.src=CREDIT_URL;const [atlas,tm,tree,boulder,cliff,factory,house]=await Promise.all([checked('MAGITEK ATLAS',async()=>animationFrames(await tex(URLS.atlas))),checked('TERRAIN ATLAS',async()=>materials(await tex(URLS.terrain))),...['tree','boulder','cliff','factory'].map(k=>checked(k.toUpperCase(),()=>model(URLS[k]))),checked('HOUSE ART',()=>tex(URLS.house))]);let frames=atlas,escorts=atlas;
  if(!frames){frames=await checked('ORIGINAL TERRA',async()=>legacyFrames(await tex(URLS.originalTerra)));escorts=await checked('ORIGINAL ESCORTS',async()=>legacyFrames(await tex(URLS.originalEscort)))}if(!frames||!escorts)throw Error('No usable character atlas');
  let mats=tm;if(!mats){let snow=await checked('ORIGINAL SNOW',async()=>tiled(await tex(URLS.originalSnow)));mats=[snow,null,null,snow]}
- terrain(mats);addEastRidge();landscape({tree,boulder,cliff,factory},house);addStudyShelves(tree);actor(escorts,-2.28,-3.10,0,2.42);actor(escorts,2.25,-1.50,2,2.35);actor(frames,0,1.75,4,2.18);resetEffects(0);ready=true;$('review').disabled=false;$('play').disabled=false;$('play').textContent='PLAY OPENING ▶';$('loadNote').textContent=loaded.length+' ASSETS READY'+(failed.length?' · '+failed.length+' FALLBACKS':' · ALL PRIMARY ASSETS LOADED');$('status').textContent='HD-2D / '+loaded.length+' ASSETS / FRAMING STUDY';update(0,0);$('fade').style.opacity='0';requestAnimationFrame(frame)}
+ terrain(mats);addEastRidge();landscape({tree,boulder,cliff,factory},house);addStudyShelves(tree);addWestCliff();actor(escorts,-2.28,-3.10,0,2.42);actor(escorts,2.25,-1.50,2,2.35);actor(frames,0,1.75,4,2.18);resetEffects(0);ready=true;$('review').disabled=false;$('play').disabled=false;$('play').textContent='PLAY OPENING ▶';$('loadNote').textContent=loaded.length+' ASSETS READY'+(failed.length?' · '+failed.length+' FALLBACKS':' · ALL PRIMARY ASSETS LOADED');$('status').textContent='HD-2D / '+loaded.length+' ASSETS / FRAMING STUDY';update(0,0);$('fade').style.opacity='0';requestAnimationFrame(frame)}
 start().catch(e=>{console.error(e);$('loadNote').textContent='PREVIEW ERROR: '+e.message});
 })();
 </script></body></html>
