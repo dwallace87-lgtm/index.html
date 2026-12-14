@@ -1,0 +1,334 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><base href="https://dwallace87-lgtm.github.io/index.html/narshe-opening-v4/"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>FINAL FANTASY VI — NORTHERN MARCH | HD-2D V4 — BLUE HOUR · BLIZZARD</title><style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#060e1b;color:#f1e4ce;overflow:hidden;font-family:Georgia,serif}#stage{position:absolute;inset:0;background:#091427 url('https://v3b.fal.media/files/b/0ab668d1/8gzKG9dXwU61TAQrZMlLy_rSf09BmR.png') center 35%/cover no-repeat}canvas{width:100%;height:100%;display:block}#vignette,#fade,#credits{position:absolute;inset:0;pointer-events:none}#vignette{box-shadow:inset 0 0 11vw #020612b0;background:linear-gradient(180deg,#03081344 0%,transparent 35%,transparent 77%,#03081366 100%)}#fade{background:#030711;opacity:1}#credits{display:flex;justify-content:center;align-items:flex-start;padding-top:5vh;opacity:0}#creditArt{width:min(73vw,980px);aspect-ratio:1440/230;background-image:url('https://v3b.fal.media/files/b/0ab66aac/26Y4jdY4auPkYbL7blm7H_credits-22.png');background-size:100% 2200%;background-repeat:no-repeat;filter:drop-shadow(0 2px 5px #020711) drop-shadow(0 0 8px #ffd8a349)}#credits.title{align-items:center;padding-top:0}#credits.title #creditArt{width:min(84vw,980px)}#ui{position:absolute;bottom:max(13px,env(safe-area-inset-bottom));left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;gap:8px;font:12px system-ui,sans-serif}#ui>div{display:flex;gap:7px}button,a{border:1px solid #dfecfa60;background:#0a1424c9;color:#e9e5dc;border-radius:5px;padding:10px 13px;min-height:40px;font:inherit;text-decoration:none;cursor:pointer}#progress{position:absolute;bottom:0;left:0;width:0;height:2px;background:#e0b47a}#seekbar{position:absolute;bottom:calc(max(13px,env(safe-area-inset-bottom)) + 47px);left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));display:flex;align-items:center;gap:9px;font:11px system-ui,sans-serif;opacity:.85}#seekbar input{flex:1;min-width:40px;accent-color:#d0aa77}#clock{font-variant-numeric:tabular-nums;white-space:nowrap}#captionText{position:absolute;left:-10000px}#creditArt.fallback{background:none!important;font-family:Georgia,serif;text-align:center;font-size:clamp(12px,2vw,26px);letter-spacing:.16em;line-height:1.3;white-space:pre-line}#ui button,#ui a{touch-action:manipulation} @media(max-aspect-ratio:4/5){#stage,#vignette,#fade,#credits{top:50%;bottom:auto;height:56.25vw;transform:translateY(-50%)}#credits{padding-top:3vw!important}#creditArt{width:77vw!important}#seekbar{bottom:calc(max(13px,env(safe-area-inset-bottom)) + 49px)}}#splash{position:absolute;inset:0;background:radial-gradient(ellipse at center,#101d32a0,#050a14ed);display:grid;place-content:center;text-align:center;z-index:10;padding:24px}#splash[hidden]{display:none}#splash h1{font-size:clamp(24px,5vw,56px);letter-spacing:.15em;font-weight:400;margin:0 0 14px}#splash p{font:12px system-ui,sans-serif;color:#a9b9cf;letter-spacing:.12em;margin:0 0 18px}#splash button{font:600 13px system-ui,sans-serif;min-width:200px;margin:auto}#status{font:10px system-ui,sans-serif;position:absolute;left:15px;top:max(12px,env(safe-area-inset-top));color:#b7c7da9a;letter-spacing:.1em}#soundHint{font:10px system-ui,sans-serif;color:#bac4d1}#splash button:disabled{opacity:.45} @media(orientation:portrait){#credits{padding-top:13vh}#creditArt{width:90vw}#ui button,#ui a{padding:8px}#splash h1{letter-spacing:.06em}}
+/* Protect the composition on ultrawide phones, tablets and monitors. */
+#stage,#vignette,#fade,#credits{inset:auto;left:50%;top:50%;width:min(100vw,177.7778vh);height:min(100vh,56.25vw);transform:translate(-50%,-50%)}
+#stage{background-color:#070f23;background-size:100% 53%;background-position:center top}
+#vignette{box-shadow:inset 0 0 6vw #03091872;background:linear-gradient(180deg,#02071448,transparent 33%,transparent 75%,#02071438)}
+#credits{padding-top:min(5.4vh,3.05vw)!important}
+#creditArt{width:min(67vw,118vh);filter:drop-shadow(0 1px 3px #081126) drop-shadow(0 0 6px #ffc98466)}
+#ui,#seekbar,#status{transition:opacity .35s}
+body.clean #ui,body.clean #seekbar,body.clean #status{opacity:0;pointer-events:none}
+#stage{touch-action:manipulation}
+@media(max-width:520px){#ui{flex-wrap:wrap;justify-content:flex-start}#seekbar{bottom:calc(max(13px,env(safe-area-inset-bottom)) + 90px)}}
+#stormHaze{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 13%,#95abc8 43%,#819bb754 68%,transparent 91%);opacity:0}@media(max-aspect-ratio:4/5){#stormHaze{top:50%;bottom:auto;height:56.25vw;transform:translateY(-50%)}}
+</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / REAL-TIME / V4</div><div id="ui"><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:40</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="clean">CINEMA</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><div id="seekbar"><input id="seek" type="range" min="0" max="114.01" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 1:54</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>1:54 · BLUE HOUR · HD-2D V4</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab66aad/EIeP-u1XFP9ZTqeMlei1g_Distant%20Worlds%20II%20Terra_s_%20Theme.mp3"></audio><script src="../narshe3d/three.min.js"></script><script>
+(()=>{'use strict';
+const T=THREE,$=s=>document.getElementById(s),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=(a,b,v)=>{const q=cl((v-a)/(b-a),0,1);return q*q*(3-2*q)},mix=(a,b,t)=>a+(b-a)*t;
+const URLS={
+ tree:'https://v3b.fal.media/files/b/0ab668ab/ducfrtSQju_NwLxf1ED1O_model.glb',
+ boulder:'https://v3b.fal.media/files/b/0ab668a8/sMndnQZTJO7DASfdUVZgK_model.glb',
+ cliff:'https://v3b.fal.media/files/b/0ab668d5/d11nF1UVa6T-texYL7IsM_model.glb',
+ factory:'https://v3b.fal.media/files/b/0ab668d5/B1lzuivXYRvinFJxftknL_model.glb',
+ atlas:'https://v3b.fal.media/files/b/0ab668d2/KA8v0g53e98AHMfBYcmGa_5zxY53oB.png',
+ terrain:'https://v3b.fal.media/files/b/0ab668d1/teq0FKpxvLuXc3_C2hN2n_25SzF3BP.png',
+ house:'https://v3b.fal.media/files/b/0ab6691b/pxb70xhEp9MgIcoMRn8PZ_house.png',
+ originalTerra:'../narshe3d-v10/assets/terra-directional.png',originalEscort:'../narshe3d-v12/assets/imperial-magitek-directional.png',originalSnow:'../narshe3d-v16/assets/floors/packed-snow.png'};
+let renderer;try{renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){$('loadNote').textContent='WebGL unavailable. Use a WebGL-capable browser.';return}
+const host=$('stage');renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setClearColor(0x101e35,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;host.appendChild(renderer.domElement);
+const scene=new T.Scene();scene.fog=new T.FogExp2(0x243b66,.0125);
+const camera=new T.PerspectiveCamera(43,1,.30,190);const hemi=new T.HemisphereLight(0x8aafff,0x142039,.76);scene.add(hemi);
+const moon=new T.DirectionalLight(0x95b4ff,1.52);moon.position.set(7,11,-16);scene.add(moon);
+const warm=new T.DirectionalLight(0xffb56e,1.36);warm.position.set(-12,5,-4);scene.add(warm);
+const townLight=new T.PointLight(0xffb359,75,22,2);townLight.position.set(11,5,-126);scene.add(townLight);
+let seed=973881;function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const loader=new T.TextureLoader();loader.setCrossOrigin('anonymous');
+const loaded=[],failed=[];const chunks=[];const marchUniform={value:0};const ridgeLightUniform={value:-45};const DURATION=114.01,SPEED=.94,TOWN_Z=-128;const CREDIT_URL='https://v3b.fal.media/files/b/0ab66aac/26Y4jdY4auPkYbL7blm7H_credits-22.png';const credits=[ [12,'PRODUCER','HIRONOBU SAKAGUCHI'],[16.9,'DIRECTOR','YOSHINORI KITASE','HIROYUKI ITOU'],[21.5,'MAIN PROGRAMMER','KEN NARITA','KIYOSHI YOSHII'],[26.3,'GRAPHIC DIRECTOR','TETSUYA TAKAHASHI','KAZUKO SHIBUYA'],[31,'GRAPHIC DIRECTOR','HIDEO MINABA','TETSUYA NOMURA'],[35.8,'MUSIC','NOBUO UEMATSU'],[40.4,'IMAGE DESIGNER','YOSHITAKA AMANO'],[45,'BATTLE PLANNER','YASUYUKI HASEBE','AKIYOSHI OOTA'],[49.8,'FIELD PLANNER','YOSHIHIKO MAEKAWA','KEITA ETOH'],[54.6,'FIELD PLANNER','SATORU TSUJI','HIDETOSHI KEZUKA'],[59.2,'EVENT PLANNER','TSUKASA FUJITA','KEISUKE MATSUHARA'],[63.9,'EFFECT PROGRAMMER','HIROSHI HARATA','SATOSHI OGATA'],[68.6,'BATTLE PROGRAMMER','AKIHIRO YAMAGUCHI'],[73.4,'SOUND PROGRAMMER','MINORU AKAO'],[77.9,'EFFECT GRAPHIC DESIGNER','HIROKATSU SASAKI'],[82.6,'FIELD GRAPHIC DESIGNER','TAKAHARU MATSUO','YUSUKE NAORA','NOBUYUKI IKEDA'],[87.4,'FIELD GRAPHIC DESIGNER','TOMOE INAZAWA','KAORI TANAKA','TAKAMICHI SHIBUYA'],[92.1,'FIELD GRAPHIC DESIGNER','SHINICHIROU HAMASAKA','AKIYOSHI MASUDA'],[96.9,'MONSTER GRAPHIC DESIGNER','HITOSHI SASAKI'],[101.4,'OBJECT GRAPHIC DESIGNER','KAZUHIRO OHKAWA'],[106.3,'SOUND ENGINEER','EIJI NAKAMURA'],[111,'REMAKE PLANNER','WEIMIN LI','AIKO ITO'] ];let creditReady=true,lastCredit=-2;function logAsset(name,ok){(ok?loaded:failed).push(name);$('loadNote').textContent=loaded.length+' ASSETS READY · '+failed.length+' FALLBACKS';}
+async function tex(url){const t=await loader.loadAsync(url);t.colorSpace=T.SRGBColorSpace;return t}
+function canvas(w,h,paint){let c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);return c}
+function ctex(c){const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
+function tiled(t){t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;return t}
+async function checked(name,fn){try{let r=await fn();logAsset(name,true);return r}catch(e){console.warn(name,e);logAsset(name,false);return null}}
+async function imageMap(b,j,i,srgb){let im=j.images[j.textures[i].source],v=j.bufferViews[im.bufferView];let u=URL.createObjectURL(new Blob([b.slice((v.byteOffset||0),(v.byteOffset||0)+v.byteLength)],{type:im.mimeType}));try{let t=await loader.loadAsync(u);t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.flipY=false;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;return t}finally{URL.revokeObjectURL(u)}}
+// The supplied Tripo GLBs are ordinary indexed triangle meshes with embedded PBR images.
+// Read only supported attributes, validate bounds, retain normals, UVs and materials.
+async function model(url){let res=await fetch(url);if(!res.ok)throw Error('GLB HTTP '+res.status);let f=await res.arrayBuffer(),d=new DataView(f);if(d.getUint32(0,true)!==0x46546c67||d.getUint32(4,true)!==2)throw Error('GLB header');let jl=d.getUint32(12,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(f,20,jl))),off=20+jl+8,b=f.slice(off);if(j.meshes.length!==1||j.meshes[0].primitives.length!==1)throw Error('Unsupported mesh');let p=j.meshes[0].primitives[0];if((p.mode??4)!==4)throw Error('Unsupported primitive');
+ function attr(i){let a=j.accessors[i],v=j.bufferViews[a.bufferView],n={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type],C={5121:Uint8Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array}[a.componentType];if(!n||!C||v.byteStride||a.sparse)throw Error('Unsupported accessor');let start=(v.byteOffset||0)+(a.byteOffset||0),len=a.count*n*C.BYTES_PER_ELEMENT;if(start+len>b.byteLength)throw Error('GLB bounds');return new T.BufferAttribute(new C(b.slice(start,start+len)),n,!!a.normalized)}
+ let g=new T.BufferGeometry();g.setAttribute('position',attr(p.attributes.POSITION));if(p.attributes.NORMAL!=null)g.setAttribute('normal',attr(p.attributes.NORMAL));else g.computeVertexNormals();if(p.attributes.TEXCOORD_0!=null)g.setAttribute('uv',attr(p.attributes.TEXCOORD_0));if(p.indices!=null)g.setIndex(attr(p.indices));g.computeBoundingBox();let a=g.boundingBox,sz=a.getSize(new T.Vector3()),mid=a.getCenter(new T.Vector3());g.translate(-mid.x,-a.min.y,-mid.z);g.computeBoundingSphere();let m=j.materials[p.material],q=m.pbrMetallicRoughness,ids=[q.baseColorTexture?.index,q.metallicRoughnessTexture?.index,m.normalTexture?.index];let maps=await Promise.all(ids.map((i,k)=>i==null?null:imageMap(b,j,i,k===0)));let mat=new T.MeshStandardMaterial({map:maps[0],roughnessMap:maps[1],metalnessMap:maps[1],normalMap:maps[2],normalScale:new T.Vector2(.62,.62),roughness:.95,metalness:.12,side:m.doubleSided?T.DoubleSide:T.FrontSide,color:0xffffff});return {g,mat,sz}}
+function place(m,x,z,h,rot=0,sx=1,parent=scene){if(!m)return null;let o=new T.Mesh(m.g,m.mat),s=h/Math.max(m.sz.y,.001);o.scale.set(s*sx,s,s);o.position.set(x,height(x,z)-.045,z);o.rotation.y=rot;parent.add(o);return o}
+const ponds=[{x:11.7,z:-22,rx:6.1,rz:9.0},{x:-11.3,z:-58,rx:5.3,rz:8.5},{x:12.8,z:-91,rx:6.2,rz:9.2}];
+function pondMask(x,z){let k=0;for(const p of ponds){let r=((x-p.x)/p.rx)**2+((z-p.z)/p.rz)**2+.07*Math.sin(z*2.1+x*.7)+.04*Math.cos(x*2.9-z*.9);k=Math.max(k,1-smooth(.83,1.15,r))}return k}
+const height=(x,z)=>{let base=.025*Math.sin(z*.3)+.018*Math.cos(x*.6+z*.4)+smooth(4.1,13,Math.abs(x))*(.40+.25*Math.sin(z*.2+x*.45)+.12*Math.sin(z*.65));const edge=8.7+Math.sin(z*.18+Math.sign(x))*1.05+Math.sin(z*.49)*.32;const bank=smooth(edge,edge+3.4,Math.abs(x))*(.55+.55*Math.sin(z*.27)**2);return mix(base+bank,-.085,pondMask(x,z))};
+function cropTexture(im,x,y,w,h){return ctex(canvas(w,h,c=>c.drawImage(im,x,y,w,h,0,0,w,h)))}
+function materials(t){let im=t.image,w=Math.floor(im.width/2),h=Math.floor(im.height/2);return [cropTexture(im,0,0,w,h),cropTexture(im,w,0,w,h),cropTexture(im,0,h,w,h),cropTexture(im,w,h,w,h)].map(tiled)}
+function packedSnow(){
+ const tile=canvas(48,48,c=>{
+  c.fillStyle='#9baebf';c.fillRect(0,0,48,48);
+  for(let i=0;i<220;i++){
+   const x=(i*29+i*i*7)%48,y=(i*17+Math.floor(i/9)*11)%48;
+   c.fillStyle=['#91a5b7','#a8b9c8','#9fb2c3','#879eaf'][i%4];
+   c.fillRect(x,y,1+i%4,i%8===0?2:1);
+  }
+ });
+ const t=tiled(ctex(tile));t.magFilter=T.NearestFilter;t.minFilter=T.NearestMipmapLinearFilter;return t;
+}
+function terrain(mats){
+ // All chunks share world coordinates, including UVs and edge vertices. The path and ice
+ // are shaded on the same surface, not stacked planes, avoiding z-fighting.
+ const snowTile=packedSnow();
+ const surfaceMat=new T.MeshStandardMaterial({map:snowTile,bumpMap:mats[0],bumpScale:.025,color:0xb3c5e9,vertexColors:true,roughness:.72,metalness:.025});
+ const pathTex=mats[3]||snowTile,iceTex=mats[1]||snowTile;
+ surfaceMat.onBeforeCompile=shader=>{
+  shader.uniforms.pathTex={value:pathTex};shader.uniforms.iceTex={value:iceTex};shader.uniforms.marchZ=marchUniform;shader.uniforms.ridgeZ=ridgeLightUniform;
+  shader.vertexShader='attribute float routeMix;attribute float iceMix;varying float vRouteMix;varying float vIceMix;varying vec2 vSnowWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRouteMix=routeMix;vIceMix=iceMix;vSnowWorld=position.xz;');
+  shader.fragmentShader='uniform sampler2D pathTex;uniform sampler2D iceTex;uniform float marchZ,ridgeZ;varying float vRouteMix;varying float vIceMix;varying vec2 vSnowWorld;\nfloat grainHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n'+shader.fragmentShader
+   .replace('#include <map_fragment>','#include <map_fragment>\nvec3 path=texture2D(pathTex,vMapUv*1.14).rgb;vec3 ice=texture2D(iceTex,vMapUv*.85).rgb;diffuseColor.rgb=mix(diffuseColor.rgb,path*vec3(.72,.81,.96),vRouteMix*.78);diffuseColor.rgb=mix(diffuseColor.rgb,ice*vec3(.70,.86,1.),vIceMix*.76);\nfloat stratum=smoothstep(.28,.73,sin(floor(vSnowWorld.y*12.)*.33+floor(abs(vSnowWorld.x)*17.)*.23));\nfloat snowbank=smoothstep(8.,9.8,abs(vSnowWorld.x))*(1.-smoothstep(10.,13.,abs(vSnowWorld.x)));\ndiffuseColor.rgb*=1.-snowbank*stratum*.24*(1.-vIceMix);')
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.31,vIceMix);')
+   .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.24,vIceMix);')
+   .replace('#include <opaque_fragment>',[
+    'vec2 q=vSnowWorld; float amberL=exp(-dot((q-vec2(-2.28,marchZ-3.10))/vec2(2.0,2.7),(q-vec2(-2.28,marchZ-3.10))/vec2(2.0,2.7)));',
+    'float amberR=exp(-dot((q-vec2(2.25,marchZ-1.50))/vec2(2.0,2.7),(q-vec2(2.25,marchZ-1.50))/vec2(2.0,2.7)));',
+    'float amberC=exp(-dot((q-vec2(0.,marchZ+1.75))/vec2(2.3,2.9),(q-vec2(0.,marchZ+1.75))/vec2(2.3,2.9)));',
+    'float amber=clamp(amberL+amberR+amberC,0.,1.);vec2 eg=vec2((q.x+6.8)/2.9,(q.y-marchZ+2.)/9.);float edgeGlow=exp(-dot(eg,eg));',
+    'vec2 cell=q*37.;float g=grainHash(floor(cell));float aa=clamp(1.-max(fwidth(cell.x),fwidth(cell.y))*.65,0.,1.);',
+    'float scintilla=smoothstep(.86,.995,g)*aa;vec2 rg=vec2((q.x-(ridgeZ< -40. && ridgeZ> -70.?-11.:12.))/1.1,(q.y-ridgeZ)/10.);float townReflection=exp(-dot(rg,rg));',
+    'outgoingLight=outgoingLight*mix(vec3(.87,.91,1.15),vec3(1.),amber*.6);',
+    'outgoingLight+=vec3(.69,.33,.095)*amber*(.33+scintilla*1.6)*(1.-vIceMix*.5);',
+    'outgoingLight+=vec3(.24,.42,.78)*scintilla*.26*(1.-vIceMix);',
+    'outgoingLight+=vec3(.50,.25,.07)*edgeGlow*.27+vec3(.68,.32,.075)*townReflection*vIceMix*(.24+.5*grainHash(floor(q*vec2(12.,3.))));',
+    '#include <opaque_fragment>'].join('\n'));
+ };
+ for(let i=0;i<9;i++){
+  const center=12-i*24,group=new T.Group();group.name='terrain-section-'+i;scene.add(group);chunks.push({group,center,kind:'ground'});
+  const g=new T.PlaneGeometry(84,24,112,48);g.rotateX(-Math.PI/2);g.translate(0,0,center);
+  let p=g.attributes.position,u=g.attributes.uv,c=[],path=[],ice=[];
+  for(let j=0;j<p.count;j++){let x=p.getX(j),z=p.getZ(j);p.setY(j,height(x,z));u.setXY(j,x/3.5,-z/3.5);let a=.88+.09*Math.sin(x*.13+z*.16);c.push(a*.94,a*.98,a);path.push(1-smooth(2.9,4.5,Math.abs(x)));ice.push(pondMask(x,z))}
+  g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setAttribute('routeMix',new T.Float32BufferAttribute(path,1));g.setAttribute('iceMix',new T.Float32BufferAttribute(ice,1));g.computeVertexNormals();const normals=g.attributes.normal;for(let j=0;j<p.count;j++){let x=p.getX(j),z=p.getZ(j),nx=(height(x-.06,z)-height(x+.06,z))/.12,nz=(height(x,z-.06)-height(x,z+.06))/.12,k=1/Math.hypot(nx,1,nz);normals.setXYZ(j,nx*k,k,nz*k)}group.add(new T.Mesh(g,surfaceMat));
+ }
+ // Broad blue ice glints use geometry-free material blending; localized warm sheen above each pond.
+ for(let i=0;i<ponds.length;i++){const p=ponds[i],g=new T.Mesh(new T.PlaneGeometry(1.7,p.rz*.92),new T.MeshBasicMaterial({map:glowTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.19}));g.rotation.x=-Math.PI/2;g.position.set(p.x,-.056,p.z);g.renderOrder=3;scene.add(g)}
+}
+function billboard(texture,x,z,h,w,base=0){if(!texture)return;let m=new T.SpriteMaterial({map:texture,alphaTest:.12,transparent:false,fog:true,color:0xc7d3e6});let s=new T.Sprite(m);s.center.set(.5,0);s.scale.set(w,h,1);s.position.set(x,height(x,z)+base,z);scene.add(s);return s}
+function fallbackTree(x,z,h){let mat=new T.MeshStandardMaterial({color:0x29475a,roughness:1}),snow=new T.MeshStandardMaterial({color:0xc3d4e5,roughness:1});for(let i=0;i<4;i++){let f=1-i*.19,r=h*.26*f,a=new T.Mesh(new T.ConeGeometry(r,h*.40,7),mat);a.position.set(x,height(x,z)+h*(.25+.19*i),z);scene.add(a);let b=new T.Mesh(new T.ConeGeometry(r*.88,h*.28,7),snow);b.position.copy(a.position).add(new T.Vector3(0,h*.065,0));scene.add(b)}}
+function fallbackRock(x,z,h){let r=new T.Mesh(new T.DodecahedronGeometry(h*.64,0),new T.MeshStandardMaterial({color:0x5c708c,roughness:1}));r.position.set(x,height(x,z)+h*.3,z);r.scale.set(1.5,.85,1);scene.add(r)}
+function landscape(models,house){const {tree,boulder,cliff,factory}=models; if(cliff)cliff.mat.color.set(0xa8badc);if(boulder)boulder.mat.color.set(0xbccceb);if(tree)tree.mat.color.set(0xb2c8e5);
+ // Chunked authored route. Each prop type shares geometry and materials; instance batches
+ // have deterministic transforms and are culled as whole sections beyond the view.
+ function batch(model,items,group,fallback){
+  if(!model){for(const p of items)fallback?.(p[0],p[1],p[2]);return}
+  if(!items.length)return;
+  const mesh=new T.InstancedMesh(model.g,model.mat,items.length);const d=new T.Object3D();
+  for(let i=0;i<items.length;i++){let [x,z,h,r,stretch=1]=items[i],k=h/Math.max(model.sz.y,.001);d.position.set(x,height(x,z)-.045,z);d.rotation.set(0,r,0);d.scale.set(k*stretch,k,k);d.updateMatrix();mesh.setMatrixAt(i,d.matrix)}
+  mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();group.add(mesh)
+ }
+ for(let i=0;i<8;i++){
+  const zc=12-i*24,group=new T.Group();group.name='scenery-section-'+i;scene.add(group);chunks.push({group,center:zc,kind:'scenery'});
+  let trees=[],rocks=[],cliffs=[];
+  // Deliberate alternating open fields, cliff corridors and wooded stretches.
+  const density=[.95,1,.82,1,.87,1,.93,.75][i];
+  for(const side of [-1,1]){
+   for(let j=0;j<Math.ceil(7*density);j++){let z=zc-11+j*3.3+rnd()*1.5,x=side*(7.5+rnd()*6);if(pondMask(x,z)>.25)continue;trees.push([x,z,3.8+rnd()*4.2,rnd()*6.28])}
+   for(let j=0;j<6;j++){let z=zc-11+j*4.2+rnd()*1.5,x=side*(8.8+rnd()*3.5);if(pondMask(x,z)>.4)continue;rocks.push([x,z,.45+rnd()*.9,rnd()*6.28,1+rnd()*.18])}
+   for(let j=0;j<Math.ceil(3*density);j++){let z=zc-9+j*8+rnd()*2.4,x=side*(16+rnd()*4);if(pondMask(x,z)>.3)continue;cliffs.push([x,z,3.6+rnd()*2.5,(side===1?2.25:.45)+(rnd()-.5)*.45,1.1+rnd()*.15]);if(j%2===0&&side<0)cliffs.push([x-3,z+2,7.8+rnd()*3.0,.55+rnd()*.4,1.1])}
+  }
+  batch(tree,trees,group,fallbackTree);batch(boulder,rocks,group,fallbackRock);batch(cliff,cliffs,group,fallbackRock);
+ }
+ // Fixed skyline at the end of the world, growing naturally in perspective as the patrol approaches.
+ if(factory){place(factory,10.8,TOWN_Z,8.8,-.30);place(factory,17.5,TOWN_Z-7,7.6,.2);place(factory,5.5,TOWN_Z-10,6.2,.5);place(factory,23.5,TOWN_Z-11,7.0,-.4)}
+ else for(let i=0;i<4;i++)fallbackRock(10+i*5,TOWN_Z-i*3,6);
+ for(let i=0;i<9;i++)billboard(house,3+i*2.6,TOWN_Z-5-(i%3)*4,3.4+(i%3)*.5,3.4);
+ // Elevated industrial outposts, separate from the final town. They provide
+ // a distant golden skyline along the route instead of an empty horizon.
+ const outposts=[-45,-86];for(let i=0;i<outposts.length;i++){
+   const z=outposts[i]-7,x=23+i*3;
+   if(cliff){place(cliff,x,z,4.8,.6,1.55);place(cliff,x+5,z-5,6.4,1.1,1.3)}
+   if(factory){let a=place(factory,x,z,5.9,-.23);if(a)a.position.y+=3.4;let b=place(factory,x+5,z-5,5.2,.2);if(b)b.position.y+=4.8}
+   if(house){billboard(house,x-4,z+2,3.8,3.8,2.0)}
+   for(let k=0;k<5;k++){let lamp=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:0xffbd65,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.72}));lamp.position.set(x-2+k*1.4,4.8+(k%2)*1.2,z+1.9);lamp.scale.setScalar(1.05+(k%2)*.4);scene.add(lamp)}
+ }
+
+ // A sparse distant cliff line anchors the horizon without covering the credits.
+ if(cliff)for(let i=0;i<8;i++)place(cliff,(i-3.5)*7,TOWN_Z-22-3*Math.sin(i),5.8+rnd()*3.0,i*.64,1.4)
+}
+function cullSections(z){for(const c of chunks)c.group.visible=c.center>z-83&&c.center<z+32}
+// Crop each reference-based frame individually. Normalize all poses to a common cell and foot baseline.
+function cleanSprite(ctx,w,h){
+ const image=ctx.getImageData(0,0,w,h),p=image.data;
+ const seen=new Uint8Array(w*h),groups=[];
+ for(let start=0;start<w*h;start++){
+  if(seen[start]||p[start*4+3]<36)continue;
+  const group=[start];seen[start]=1;
+  for(let i=0;i<group.length;i++){
+   const k=group[i],x=k%w,y=Math.floor(k/w);
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+    if(x+dx<0||x+dx>=w||y+dy<0||y+dy>=h)continue;
+    const n=k+dy*w+dx;
+    if(!seen[n]&&p[n*4+3]>=36){seen[n]=1;group.push(n)}
+   }
+  }
+  groups.push(group);
+ }
+ const cutoff=Math.max(4,Math.ceil(groups.reduce((n,g)=>Math.max(n,g.length),0)*.003));
+ for(const group of groups)if(group.length<cutoff)for(const k of group)p[k*4+3]=0;
+ ctx.putImageData(image,0,0);return p;
+}
+function animationFrames(t){let im=t.image,cw=Math.floor(im.width/3),ch=Math.floor(im.height/2),out=[];for(let i=0;i<6;i++){let c=canvas(cw,ch,c=>c.drawImage(im,i%3*cw,Math.floor(i/3)*ch,cw,ch,0,0,cw,ch));let ctx=c.getContext('2d'),p=cleanSprite(ctx,cw,ch),x0=cw,y0=ch,x1=0,y1=0,transparent=0;for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){let a=p[(y*cw+x)*4+3];if(a<16)transparent++;if(a>80){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}}if(transparent<cw*ch*.10||x1<=x0||y1<=y0)throw Error('Sprite alpha invalid');let w=x1-x0+1,h=y1-y0+1,ratio=Math.min(192/cw,190/ch);let tile=canvas(208,208,ctx=>{ctx.imageSmoothingEnabled=false;ctx.drawImage(c,x0,y0,w,h,Math.round((208-w*ratio)/2),Math.round(201-h*ratio),Math.round(w*ratio),Math.round(h*ratio))});let f=ctex(tile);f.magFilter=f.minFilter=T.NearestFilter;f.generateMipmaps=false;out.push(f)}return out}
+function legacyFrames(t){let im=t.image,frames=[];for(let i=0;i<6;i++){let f=cropTexture(im,(i+4)*96,3*112,96,112);f.magFilter=f.minFilter=T.NearestFilter;f.generateMipmaps=false;frames.push(f)}return frames}
+const shadowTex=ctex(canvas(128,64,c=>{let g=c.createRadialGradient(64,32,0,64,32,64);g.addColorStop(0,'rgba(6,12,31,.78)');g.addColorStop(.44,'rgba(6,12,31,.52)');g.addColorStop(1,'rgba(6,12,31,0)');c.fillStyle=g;c.fillRect(0,0,128,64)}));
+const glowTex=ctex(canvas(64,64,c=>{let g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,195,105,.75)');g.addColorStop(.24,'rgba(255,146,49,.35)');g.addColorStop(1,'rgba(255,110,20,0)');c.fillStyle=g;c.fillRect(0,0,64,64)}));
+const actors=[];function actor(frames,x,z,phase,h){let root=new T.Group();scene.add(root);let m=new T.SpriteMaterial({map:frames[0],color:0xf0e5e5,transparent:false,alphaTest:.24,fog:true,toneMapped:false});let sp=new T.Sprite(m);sp.center.set(.5,.035);sp.scale.set(h,h,1);root.add(sp);
+ let sh=new T.Mesh(new T.PlaneGeometry(1.8,3.2),new T.MeshBasicMaterial({map:shadowTex,color:0x182745,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));sh.rotation.x=-Math.PI/2;sh.rotation.z=.33;sh.position.set(.22,.035,1.1);root.add(sh);
+ let light=new T.PointLight(0xffb45c,18,6.4,2);light.position.set(0,.52,-.34);root.add(light);let glow=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.55}));glow.scale.set(.67,.39,1);glow.position.set(0,h*.70,.08);root.add(glow);
+ // Project the actual sprite silhouette onto the snow, in the direction opposite the warm key.
+ const shadowGeo=new T.BufferGeometry(),L=h*1.60,W=h*.92;shadowGeo.setAttribute('position',new T.Float32BufferAttribute([-W*.5,.018,.06, W*.5,.018,.06, -W*.5-1.25,.028,L, W*.5-1.25,.028,L],3));shadowGeo.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,0,1,1,1],2));shadowGeo.setIndex([0,2,1,1,2,3]);
+ const shadowMat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,uniforms:{mask:{value:frames[0]}},vertexShader:'varying vec2 vUV;void main(){vUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D mask;varying vec2 vUV;void main(){float a=texture2D(mask,vUV).a;gl_FragColor=vec4(.055,.098,.195,smoothstep(.12,.70,a)*mix(.73,.39,vUV.y));}'});
+ const silhouette=new T.Mesh(shadowGeo,shadowMat);silhouette.renderOrder=1;root.add(silhouette);
+ actors.push({root,sp,frames,x,z,phase,h,light,glow,silhouette,lastStep:-1})}
+const footTex=ctex(canvas(32,32,c=>{
+ const rows=[[13,19],[10,22],[8,24],[8,23],[9,22],[10,21],[11,20],[12,19]];
+ rows.forEach(([l,r],i)=>{
+  const y=4+i*3;
+  c.fillStyle='#30436145';c.fillRect(l-1,y,r-l+2,3);
+  c.fillStyle=i%2?'#34496370':'#41587579';c.fillRect(l+1,y+1,r-l-2,2);
+ });
+ c.fillStyle='#abc1d060';c.fillRect(13,28,5,1);
+}));
+const footprints=new T.InstancedMesh(new T.PlaneGeometry(.28,.38),new T.MeshBasicMaterial({map:footTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,opacity:.70}),240);footprints.frustumCulled=false;footprints.renderOrder=2;scene.add(footprints);let footIndex=0,footCount=0;const dummy=new T.Object3D();function stamp(x,z,side){const fx=x+side*.32,fz=z+.15;dummy.position.set(fx,height(fx,fz)+.025,fz);dummy.rotation.set(-Math.PI/2,0,side*.11);dummy.scale.setScalar(1);dummy.updateMatrix();footprints.setMatrixAt(footIndex,dummy.matrix);footIndex=(footIndex+1)%240;footCount=Math.min(240,footCount+1);footprints.count=footCount;footprints.instanceMatrix.needsUpdate=true}
+const count=2600,sp=new Float32Array(count*3),psize=new Float32Array(count);
+const pa=new Float32Array(count),vel=new Float32Array(count),origin=new Float32Array(count*3);
+for(let i=0;i<count;i++){
+ const j=i*3;
+ origin[j]=rnd()*46;origin[j+1]=rnd()*14;origin[j+2]=rnd()*61;
+ psize[i]=.022+rnd()*.093;
+ pa[i]=.32+rnd()*.60;
+ vel[i]=.75+rnd()*1.65;
+}
+const sg=new T.BufferGeometry();
+sg.setAttribute('position',new T.BufferAttribute(sp,3));
+sg.setAttribute('size',new T.BufferAttribute(psize,1));
+sg.setAttribute('alpha',new T.BufferAttribute(pa,1));
+const sm=new T.ShaderMaterial({
+ uniforms:{pixels:{value:700},gust:{value:0}},
+ vertexShader:`attribute float size,alpha;uniform float pixels;varying float a,nearBlur;
+ void main(){
+  vec4 p=modelViewMatrix*vec4(position,1.);float d=max(.4,-p.z);
+  gl_Position=projectionMatrix*p;
+  gl_PointSize=clamp(size*pixels*2.5/d,2.,34.);
+  a=alpha*smoothstep(.8,3.8,d)*(1.-smoothstep(32.,64.,d)*.62);
+  nearBlur=1.-smoothstep(3.,12.,d);
+ }`,
+ fragmentShader:`uniform float gust;varying float a,nearBlur;
+ void main(){
+  vec2 p=gl_PointCoord-.5;
+  vec2 dir=normalize(vec2(1.,mix(.43,.22,gust)));
+  float along=dot(p,dir),across=dot(p,vec2(-dir.y,dir.x));
+  float d=length(vec2(along*2.15,across*mix(8.,5.,nearBlur)));
+  float alpha=a*(1.-smoothstep(.29,1.,d))*mix(.67,.96,gust);
+  gl_FragColor=vec4(.88,.94,1.,alpha);
+ }`,
+ transparent:true,depthWrite:false
+});
+const snow=new T.Points(sg,sm);snow.frustumCulled=false;snow.renderOrder=5;scene.add(snow);
+const stormHaze=$('stormHaze');
+const wrap=(value,span)=>((value%span)+span)%span;
+function updateBlizzard(t,z){
+ const gust=.5+.33*Math.sin(t*.86)+.17*Math.sin(t*1.81+.5);
+ const travel=7.1*t-2.4*Math.cos(t*.86)-.48*Math.cos(t*1.81+.5);
+ for(let i=0;i<count;i++){
+  const j=i*3,depth=origin[j+2];
+  const near=1-depth/61;
+  sp[j]=wrap(origin[j]+travel*(.65+near*.95)+Math.sin(i+t*.8)*.28,46)-23;
+  sp[j+1]=wrap(origin[j+1]-t*vel[i],14)+.16;
+  sp[j+2]=z+13-depth;
+ }
+ sg.attributes.position.needsUpdate=true;
+ sm.uniforms.gust.value=gust;
+ scene.fog.density=.029+gust*.016;
+ stormHaze.style.opacity=String(.12+gust*.16);
+}
+const smokeTex=ctex(canvas(64,64,c=>{let g=c.createRadialGradient(32,32,3,32,32,32);g.addColorStop(0,'rgba(158,176,200,.43)');g.addColorStop(1,'rgba(158,176,200,0)');c.fillStyle=g;c.fillRect(0,0,64,64)}));const smoke=[];for(let i=0;i<24;i++){let p=new T.Sprite(new T.SpriteMaterial({map:smokeTex,transparent:true,depthWrite:false,opacity:.30,color:0x8ea2be}));scene.add(p);smoke.push(p)}
+const puffs=[];for(let i=0;i<18;i++){let s=new T.Sprite(new T.SpriteMaterial({map:smokeTex,transparent:true,depthWrite:false,opacity:0,color:0xe1eaf9}));scene.add(s);puffs.push({s,life:0})}let puffIndex=0;function puff(x,z){let p=puffs[puffIndex++%puffs.length];p.life=.6;p.s.position.set(x,height(x,z)+.15,z);p.s.material.opacity=.5}
+let running=false,paused=false,done=false,ready=false,sound=true,elapsed=0,last=0,audioMaster=false,seekActive=false;const duration=DURATION,music=$('music');music.volume=.68;let fx=null,fxEnabled=true;
+// A small depth-aware lens pass. It uses the actual scene depth rather than a global CSS blur.
+// If the GPU or render target cannot support it, the direct antialiased render stays available.
+function initFX(){
+ if(!renderer.capabilities.isWebGL2)return null;
+ const rt=new T.WebGLRenderTarget(1,1,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:true,stencilBuffer:false});rt.texture.colorSpace=T.LinearSRGBColorSpace;
+ rt.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType);
+ const qScene=new T.Scene(),qCam=new T.Camera();
+ const mat=new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,uniforms:{colorTex:{value:rt.texture},depthTex:{value:rt.depthTexture},px:{value:new T.Vector2(1,1)},near:{value:camera.near},far:{value:camera.far},focus:{value:11},strength:{value:1}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:[
+ 'uniform sampler2D colorTex,depthTex;uniform vec2 px;uniform float near,far,focus,strength;varying vec2 vUv;',
+ 'float linearDepth(float d){return (near*far)/(far-(far-near)*d);}',
+ 'void main(){vec4 c=texture2D(colorTex,vUv);if(c.a<.01){gl_FragColor=vec4(0.);return;}float z=linearDepth(texture2D(depthTex,vUv).r);',
+ 'float coc=(smoothstep(19.,65.,z)*2.6+(1.-smoothstep(3.0,9.5,z))*8.2)*strength;vec4 sum=c*4.;float wt=4.;vec3 bloom=max(c.rgb-vec3(.75),0.);',
+ 'for(int i=0;i<8;i++){float a=float(i)*.785398;vec2 o=vec2(cos(a),sin(a))*px*max(coc,.65);vec4 b=texture2D(colorTex,vUv+o);float bz=linearDepth(texture2D(depthTex,vUv+o).r);float w=step(.02,b.a)*(1.-smoothstep(3.,17.,abs(z-bz)));sum+=b*w;wt+=w;bloom+=max(b.rgb-vec3(.75),0.)*.125;}',
+ 'vec3 base=mix(c.rgb,sum.rgb/wt,clamp(coc*.39,0.,.88));gl_FragColor=vec4(base+bloom*.15,c.a);',
+ '#include <tonemapping_fragment>','#include <colorspace_fragment>','}'].join('\n')});
+ qScene.add(new T.Mesh(new T.PlaneGeometry(2,2),mat));return {rt,qScene,qCam,mat,w:0,h:0}
+}
+try{fx=initFX()}catch(e){console.warn('Lens unavailable',e)}
+if(!fx){fxEnabled=false;$('fxToggle').textContent='LENS OFF'}
+function renderWorld(){
+ if(!fx||!fxEnabled){renderer.setRenderTarget(null);renderer.render(scene,camera);return}
+ try{let v=new T.Vector2();renderer.getDrawingBufferSize(v);const ratio=Math.min(1,1440/Math.max(v.x,v.y)),w=Math.max(2,Math.round(v.x*ratio)),h=Math.max(2,Math.round(v.y*ratio));if(w!==fx.w||h!==fx.h){fx.w=w;fx.h=h;fx.rt.setSize(w,h);fx.mat.uniforms.px.value.set(1/w,1/h)}
+ sm.uniforms.pixels.value=h/(2*Math.tan(camera.fov*Math.PI/360));renderer.setRenderTarget(fx.rt);renderer.clear();renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.clear();renderer.render(fx.qScene,fx.qCam)}
+ catch(e){fxEnabled=false;$('fxToggle').textContent='LENS OFF';renderer.setRenderTarget(null);renderer.render(scene,camera)}
+}
+$('clean').onclick=()=>document.body.classList.add('clean');$('stage').addEventListener('pointerdown',()=>document.body.classList.remove('clean'));document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('clean')});$('fxToggle').onclick=()=>{if(!fx)return;fxEnabled=!fxEnabled;$('fxToggle').textContent=fxEnabled?'LENS ON':'LENS OFF';if(paused||done)renderWorld()};
+function resize(){let w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=43;camera.updateProjectionMatrix();let v=new T.Vector2();renderer.getDrawingBufferSize(v);sm.uniforms.pixels.value=v.y/(2*Math.tan(camera.fov*Math.PI/360));if(ready&&(paused||done))renderWorld()}
+window.addEventListener('resize',resize);new ResizeObserver(resize).observe(host);resize();
+function playMusic(){if(!sound||!running||paused||done||document.hidden)return;audioMaster=false;music.play().then(()=>{if(sound&&running&&!paused&&!done)audioMaster=true;else music.pause()}).catch(()=>{$('soundHint').textContent='MUSIC BLOCKED — USE MUSIC ON CONTROL';audioMaster=false})}
+function reset(){if(!ready)return;running=true;paused=false;done=false;elapsed=0;last=0;audioMaster=false;music.currentTime=0;music.volume=.68;resetEffects(0);lastCredit=-2;$('splash').hidden=true;$('pause').textContent='PAUSE';$('enter').textContent='SKIP ›';playMusic();update(0,0)}
+function seek(t){
+ if(!ready)return;elapsed=cl(Number(t)||0,0,duration);done=false;last=0;audioMaster=false;try{music.currentTime=elapsed}catch(e){}resetEffects(elapsed);lastCredit=-2;update(elapsed,0);if(!paused&&running)playMusic()
+}
+function stepZ(actor,step){return actor.z-SPEED*((step-actor.phase/3)/3.1)}
+function resetEffects(t){footIndex=footCount=0;footprints.count=0;
+ for(let a of actors){let step=Math.floor(t*3.1+a.phase/3);a.lastStep=step;for(let k=Math.max(0,step-28);k<=step;k++)stamp(a.x,stepZ(a,k),k%2?1:-1)}
+ for(let p of puffs){p.life=0;p.s.material.opacity=0}
+
+}
+let reviewLoop=false;
+function setReview(active){
+ reviewLoop=active;$('review').setAttribute('aria-pressed',String(active));
+ $('review').textContent=active?'EXIT LOOP':'LOOP 1:30–1:40';
+}
+$('review').onclick=()=>{
+ setReview(!reviewLoop);
+ if(!reviewLoop)return;
+ if(!running||done)reset();
+ seek(90);
+};
+$('play').onclick=reset;$('replay').onclick=()=>{setReview(false);reset()};
+$('pause').onclick=()=>{if(!running||done)return;paused=!paused;last=0;$('pause').textContent=paused?'RESUME':'PAUSE';if(paused){music.pause();audioMaster=false}else{try{music.currentTime=elapsed}catch(e){}playMusic()}};
+$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'MUSIC ON':'MUSIC OFF';audioMaster=false;if(sound&&running&&!paused&&!done){try{music.currentTime=elapsed}catch(e){}playMusic()}else music.pause()};
+$('seek').oninput=()=>{seekActive=true;setReview(false);seek($('seek').value)};$('seek').onchange=()=>{seekActive=false};
+document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden){music.pause();audioMaster=false}else if(running&&!paused&&!done){try{music.currentTime=elapsed}catch(e){}playMusic()}});
+music.addEventListener('error',()=>{audioMaster=false;$('sound').textContent='MUSIC UNAVAILABLE'});
+function creditAt(t){let i=-1;for(let k=0;k<credits.length;k++){if(t>=credits[k][0])i=k;else break}return i}
+function clockText(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
+function update(t,dt){const z=-SPEED*t;let reveal=smooth(79,110,t),intro=smooth(0,6,t);marchUniform.value=z;ridgeLightUniform.value=t<43?-22:t<79?-58:-91;
+ cullSections(z);townLight.intensity=35+42*reveal;
+ for(let a of actors){let zz=z+a.z,step=Math.floor(t*3.1+a.phase/3),frame=Math.floor(t*6.2+a.phase)%6;
+ a.root.position.set(a.x+.019*Math.sin(t*3.1*Math.PI+a.phase),height(a.x,zz),zz);if(a.sp.material.map!==a.frames[frame]){a.sp.material.map=a.frames[frame];a.sp.material.needsUpdate=true;a.silhouette.material.uniforms.mask.value=a.frames[frame]}
+ a.light.intensity=16+1.4*Math.sin(t*3+a.phase);if(step!==a.lastStep){if(a.lastStep>=0){let first=Math.max(a.lastStep+1,step-8);for(let k=first;k<=step;k++){let footZ=stepZ(a,k);stamp(a.x,footZ,k%2?1:-1)}puff(a.x+(step%2?.32:-.32),zz)}a.lastStep=step}}
+ // Source-like continuous tracking shot. Keep the horizon and the credit safe zone stable.
+ camera.position.set(.08*Math.sin(t*.047),mix(3.80,3.65,reveal)+.08*(1-intro),z+12.5);camera.lookAt(.13*reveal,1.0,z-6.0);
+ updateBlizzard(t,z);
+ for(let i=0;i<smoke.length;i++){let p=smoke[i],a=(t*.12+i/12)%1,x=i%2?12.1:10.4;p.position.set(x+a*4.8,8.1+a*6.4,TOWN_Z-a*1.8);p.scale.setScalar(.7+a*3.8);p.material.opacity=.30*Math.sin(a*Math.PI)*smooth(55,90,t)}
+ for(let p of puffs){p.life=Math.max(0,p.life-dt);p.s.material.opacity=p.life*.60;p.s.scale.setScalar(.20+(1-p.life)*.75);p.s.position.y+=dt*.34}
+ const idx=creditAt(t);let opacity=0;if(idx>=0){let a=credits[idx][0],b=credits[idx+1]?.[0]??duration;opacity=smooth(a,a+.64,t)*(idx===21?1:1-smooth(b-.69,b,t))}
+ if(idx!==lastCredit){lastCredit=idx;let card=idx>=0?credits[idx].slice(1):[];$('captionText').textContent=card.join(' — ');$('creditArt').style.backgroundPosition='center '+(idx<0?0:idx/21*100)+'%';if(!creditReady)$('creditArt').textContent=card.join('\n')}
+ $('credits').style.opacity=String(opacity);
+ // Do not invent a title or fade to black over the final source credit. Hold at end.
+ $('fade').style.opacity=String(1-smooth(.7,5,t));$('progress').style.width=t/duration*100+'%';if(!seekActive)$('seek').value=t;$('clock').textContent=clockText(t)+' / 1:54';
+ if(sound)music.volume=.68*(1-.95*smooth(111,114.01,t));
+ renderWorld()
+}
+function frame(ms){
+ const raw=last?Math.max(0,(ms-last)/1000):0;last=ms;
+ if(running&&!paused&&!done&&!document.hidden){let before=elapsed;
+  if(sound&&audioMaster&&!music.paused&&Number.isFinite(music.currentTime))elapsed=cl(music.currentTime,0,duration);
+  else elapsed=Math.min(duration,elapsed+Math.min(raw,.25));
+  if(reviewLoop&&elapsed>=100){seek(90);requestAnimationFrame(frame);return}
+  let d=elapsed-before;if(Math.abs(d)>.8)resetEffects(elapsed);
+  update(elapsed,cl(d,0,.12));
+  if(elapsed>=duration-.005){elapsed=duration;done=true;audioMaster=false;music.pause();update(duration,0);$('enter').textContent='ENTER NARSHE ›';$('pause').textContent='FINISHED'}
+ }requestAnimationFrame(frame)
+}
+async function start(){const creditImage=new Image();creditImage.onload=()=>{};creditImage.onerror=()=>{creditReady=false;$('creditArt').classList.add('fallback');lastCredit=-2};creditImage.src=CREDIT_URL;const [atlas,tm,tree,boulder,cliff,factory,house]=await Promise.all([checked('MAGITEK ATLAS',async()=>animationFrames(await tex(URLS.atlas))),checked('TERRAIN ATLAS',async()=>materials(await tex(URLS.terrain))),...['tree','boulder','cliff','factory'].map(k=>checked(k.toUpperCase(),()=>model(URLS[k]))),checked('HOUSE ART',()=>tex(URLS.house))]);let frames=atlas,escorts=atlas;
+ if(!frames){frames=await checked('ORIGINAL TERRA',async()=>legacyFrames(await tex(URLS.originalTerra)));escorts=await checked('ORIGINAL ESCORTS',async()=>legacyFrames(await tex(URLS.originalEscort)))}if(!frames||!escorts)throw Error('No usable character atlas');
+ let mats=tm;if(!mats){let snow=await checked('ORIGINAL SNOW',async()=>tiled(await tex(URLS.originalSnow)));mats=[snow,null,null,snow]}
+ terrain(mats);landscape({tree,boulder,cliff,factory},house);actor(escorts,-2.28,-3.10,0,2.42);actor(escorts,2.25,-1.50,2,2.35);actor(frames,0,1.75,4,2.18);resetEffects(0);ready=true;$('review').disabled=false;$('play').disabled=false;$('play').textContent='PLAY OPENING ▶';$('loadNote').textContent=loaded.length+' ASSETS READY'+(failed.length?' · '+failed.length+' FALLBACKS':' · ALL PRIMARY ASSETS LOADED');$('status').textContent='HD-2D / '+loaded.length+' ASSETS / V4 BLIZZARD';update(0,0);$('fade').style.opacity='0';requestAnimationFrame(frame)}
+start().catch(e=>{console.error(e);$('loadNote').textContent='PREVIEW ERROR: '+e.message});
+})();
+</script></body></html>
