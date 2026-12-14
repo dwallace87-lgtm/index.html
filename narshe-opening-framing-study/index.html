@@ -372,7 +372,7 @@ function landscape(models,house,talus){const {tree,boulder,cliff,factory}=models
   // Deliberate alternating open fields, cliff corridors and wooded stretches.
   const density=[.95,1,.82,1,.87,1,.93,.75][i];
   for(const side of [-1,1]){
-   for(let j=0;j<Math.ceil(7*density);j++){let z=zc-11+j*3.3+rnd()*1.5,x=side*(7.5+rnd()*6);if(pondMask(x,z)>.25||(side<0&&z< -78&&z> -101&&x> -11.7))continue;trees.push([x,z,3.8+rnd()*4.2,rnd()*6.28])}
+   for(let j=0;j<Math.ceil(7*density);j++){let z=zc-11+j*3.3+rnd()*1.5,x=side*(7.5+rnd()*6);const windowSightline=side>0&&z< -94&&z> -106&&Math.abs(x-(-z-72)*.35)<2.35;if(pondMask(x,z)>.25||windowSightline||(side<0&&z< -78&&z> -101&&x> -11.7))continue;trees.push([x,z,3.8+rnd()*4.2,rnd()*6.28])}
    for(let j=0;j<6;j++){let z=zc-11+j*4.2+rnd()*1.5,x=side*(8.8+rnd()*3.5);if(pondMask(x,z)>.4)continue;rocks.push([x,z,.45+rnd()*.9,rnd()*6.28,1+rnd()*.18])}
    for(let j=0;j<Math.ceil(3*density);j++){let z=zc-9+j*8+rnd()*2.4,x=side*(16+rnd()*4);if(pondMask(x,z)>.3)continue;cliffs.push([x,z,3.6+rnd()*2.5,(side===1?2.25:.45)+(rnd()-.5)*.45,1.1+rnd()*.15]);if(j%2===0&&side<0)cliffs.push([x-3,z+2,7.8+rnd()*3.0,.55+rnd()*.4,1.1])}
   }
