@@ -74,6 +74,26 @@ async function loadPaintedSwatches(){
  }
  return textures;
 }
+const pondWindows=[
+ new T.Vector3(10.55,2.32,-105.25),
+ new T.Vector3(11.15,2.34,-105.25),
+ new T.Vector3(12.28,2.62,-107.25)
+];
+function addPondTown(){
+ const wall=new T.MeshStandardMaterial({color:0x243348,roughness:.94});
+ const roof=new T.MeshStandardMaterial({color:0x50627b,roughness:.91});
+ const windowMat=new T.MeshBasicMaterial({color:0xffb65d,toneMapped:false});
+ for(const [x,y,z,w] of [[10.85,2.0,-106,2.0],[12.28,2.30,-108,1.35]]){
+  const house=new T.Mesh(new T.BoxGeometry(w,1.8,1.44),wall);house.position.set(x,y,z);scene.add(house);
+  const top=new T.Mesh(new T.CylinderGeometry(.07,.94,.83,4),roof);
+  top.scale.x=w*.76;top.position.set(x,y+1.05,z);top.rotation.y=Math.PI/4;scene.add(top);
+ }
+ for(const p of pondWindows){
+  const window=new T.Mesh(new T.PlaneGeometry(.29,.36),windowMat);window.position.copy(p);scene.add(window);
+  const glow=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.72}));
+  glow.position.copy(p);glow.position.z+=.02;glow.scale.set(1.05,.95,1);scene.add(glow);
+ }
+}
 function terrain(mats,paintedIce){
  // All chunks share world coordinates, including UVs and edge vertices. The path and ice
  // are shaded on the same surface, not stacked planes, avoiding z-fighting.
@@ -81,10 +101,10 @@ function terrain(mats,paintedIce){
  const surfaceMat=new T.MeshStandardMaterial({map:snowTile,bumpMap:mats[0],bumpScale:.025,color:0xb3c5e9,vertexColors:true,roughness:.72,metalness:.025});
  const pathTex=mats[3]||snowTile,iceTex=mats[1]||snowTile;
  surfaceMat.onBeforeCompile=shader=>{
-  shader.uniforms.paintedIce={value:paintedIce||iceTex};shader.uniforms.usePaintedIce={value:paintedIce?1:0};shader.uniforms.pathTex={value:pathTex};shader.uniforms.iceTex={value:iceTex};shader.uniforms.marchZ=marchUniform;shader.uniforms.ridgeZ=ridgeLightUniform;
+  shader.uniforms.pondWindows={value:pondWindows};shader.uniforms.paintedIce={value:paintedIce||iceTex};shader.uniforms.usePaintedIce={value:paintedIce?1:0};shader.uniforms.pathTex={value:pathTex};shader.uniforms.iceTex={value:iceTex};shader.uniforms.marchZ=marchUniform;shader.uniforms.ridgeZ=ridgeLightUniform;
   shader.vertexShader='attribute float routeMix;attribute float iceMix;varying float vRouteMix;varying float vIceMix;varying vec2 vSnowWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRouteMix=routeMix;vIceMix=iceMix;vSnowWorld=position.xz;');
-  shader.fragmentShader='uniform sampler2D pathTex;uniform sampler2D iceTex,paintedIce;uniform float usePaintedIce;uniform float marchZ,ridgeZ;varying float vRouteMix;varying float vIceMix;varying vec2 vSnowWorld;\nfloat grainHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n'+shader.fragmentShader
-   .replace('#include <map_fragment>','#include <map_fragment>\nvec3 path=texture2D(pathTex,vMapUv*1.14).rgb;vec3 ice=texture2D(iceTex,vMapUv*.85).rgb;\nfloat eastPond=usePaintedIce*smoothstep(1.,5.,vSnowWorld.x)*(1.-smoothstep(12.,15.,abs(vSnowWorld.y+91.)));\nvec2 eastUV=(vSnowWorld-vec2(8.2,-91.))/vec2(7.,23.)+.5;\nice=mix(ice,texture2D(paintedIce,eastUV).rgb,eastPond);diffuseColor.rgb=mix(diffuseColor.rgb,path*vec3(.72,.81,.96),vRouteMix*.78);diffuseColor.rgb=mix(diffuseColor.rgb,ice*vec3(.70,.86,1.),vIceMix*.76);\nfloat stratum=smoothstep(.28,.73,sin(floor(vSnowWorld.y*12.)*.33+floor(abs(vSnowWorld.x)*17.)*.23));\nfloat snowbank=smoothstep(8.,9.8,abs(vSnowWorld.x))*(1.-smoothstep(10.,13.,abs(vSnowWorld.x)));\ndiffuseColor.rgb*=1.-snowbank*stratum*.24*(1.-vIceMix);')
+  shader.fragmentShader='uniform vec3 pondWindows[3];uniform sampler2D pathTex;uniform sampler2D iceTex,paintedIce;uniform float usePaintedIce;uniform float marchZ,ridgeZ;varying float vRouteMix;varying float vIceMix;varying vec2 vSnowWorld;\nfloat grainHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n'+shader.fragmentShader
+   .replace('#include <map_fragment>','#include <map_fragment>\nvec3 path=texture2D(pathTex,vMapUv*1.14).rgb;vec3 ice=texture2D(iceTex,vMapUv*.85).rgb;\nfloat eastPond=usePaintedIce*smoothstep(1.,5.,vSnowWorld.x)*(1.-smoothstep(12.,15.,abs(vSnowWorld.y+91.)));\nvec2 eastUV=(vSnowWorld-vec2(8.2,-91.))/vec2(7.,23.)+.5;\nice=mix(ice,texture2D(paintedIce,eastUV).rgb*vec3(.49,.57,.69),eastPond);diffuseColor.rgb=mix(diffuseColor.rgb,path*vec3(.72,.81,.96),vRouteMix*.78);diffuseColor.rgb=mix(diffuseColor.rgb,ice*vec3(.70,.86,1.),vIceMix*.76);\nfloat stratum=smoothstep(.28,.73,sin(floor(vSnowWorld.y*12.)*.33+floor(abs(vSnowWorld.x)*17.)*.23));\nfloat snowbank=smoothstep(8.,9.8,abs(vSnowWorld.x))*(1.-smoothstep(10.,13.,abs(vSnowWorld.x)));\ndiffuseColor.rgb*=1.-snowbank*stratum*.24*(1.-vIceMix);')
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.31,vIceMix);')
    .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.24,vIceMix);')
    .replace('#include <opaque_fragment>',[
@@ -97,7 +117,23 @@ function terrain(mats,paintedIce){
     'outgoingLight=outgoingLight*mix(vec3(.87,.91,1.15),vec3(1.),amber*.6);',
     'outgoingLight+=vec3(.69,.33,.095)*amber*(.33+scintilla*1.6)*(1.-vIceMix*.5);',
     'outgoingLight+=vec3(.24,.42,.78)*scintilla*.26*(1.-vIceMix);',
-    'outgoingLight+=vec3(.50,.25,.07)*edgeGlow*.27+vec3(.68,.32,.075)*townReflection*vIceMix*(.24+.5*grainHash(floor(q*vec2(12.,3.))));',
+    'float reflection=0.;',
+    'for(int i=0;i<3;i++){vec3 lamp=pondWindows[i];',
+    'float t=(cameraPosition.y+.085)/(cameraPosition.y+lamp.y+.17);',
+    'vec2 center=mix(cameraPosition.xz,lamp.xz,t);',
+    'vec2 toward=normalize(cameraPosition.xz-center);',
+    'vec2 across=vec2(-toward.y,toward.x);vec2 d=q-center;',
+    'float along=dot(d,toward);float side=dot(d,across);',
+    'float row=floor(along*3.8);float shimmer=grainHash(vec2(row,float(i)+19.));',
+    'float width=.20+.13*shimmer+.07*max(along,0.);',
+    'float streak=exp(-pow(abs(side+(shimmer-.5)*.23)/width,2.));',
+    'float tail=exp(-pow(abs(along)/(along>0.?3.7:1.05),2.));',
+    'float flecks=.17+.83*smoothstep(.31,.91,shimmer);',
+    'reflection+=streak*tail*flecks;',
+    '}',
+    'float pondEdge=smoothstep(.25,.84,vIceMix)*eastPond;',
+    'outgoingLight+=vec3(.50,.25,.07)*edgeGlow*.17+vec3(.68,.32,.075)*townReflection*vIceMix*(1.-eastPond)*.14;',
+    'outgoingLight+=vec3(1.,.50,.15)*reflection*pondEdge*1.20;',
     '#include <opaque_fragment>'].join('\n'));
  };
  for(let i=0;i<9;i++){
@@ -108,7 +144,7 @@ function terrain(mats,paintedIce){
   g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setAttribute('routeMix',new T.Float32BufferAttribute(path,1));g.setAttribute('iceMix',new T.Float32BufferAttribute(ice,1));g.computeVertexNormals();const normals=g.attributes.normal;for(let j=0;j<p.count;j++){let x=p.getX(j),z=p.getZ(j),nx=(height(x-.06,z)-height(x+.06,z))/.12,nz=(height(x,z-.06)-height(x,z+.06))/.12,k=1/Math.hypot(nx,1,nz);normals.setXYZ(j,nx*k,k,nz*k)}group.add(new T.Mesh(g,surfaceMat));
  }
  // Broad blue ice glints use geometry-free material blending; localized warm sheen above each pond.
- for(let i=0;i<ponds.length;i++){const p=ponds[i],g=new T.Mesh(new T.PlaneGeometry(1.7,p.rz*.92),new T.MeshBasicMaterial({map:glowTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.19}));g.rotation.x=-Math.PI/2;g.position.set(p.x,-.056,p.z);g.renderOrder=3;scene.add(g)}
+ for(let i=0;i<ponds.length-1;i++){const p=ponds[i],g=new T.Mesh(new T.PlaneGeometry(1.7,p.rz*.92),new T.MeshBasicMaterial({map:glowTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.19}));g.rotation.x=-Math.PI/2;g.position.set(p.x,-.056,p.z);g.renderOrder=3;scene.add(g)}
 }
 function billboard(texture,x,z,h,w,base=0){if(!texture)return;let m=new T.SpriteMaterial({map:texture,alphaTest:.12,transparent:false,fog:true,color:0xc7d3e6});let s=new T.Sprite(m);s.center.set(.5,0);s.scale.set(w,h,1);s.position.set(x,height(x,z)+base,z);scene.add(s);return s}
 function fallbackTree(x,z,h){let mat=new T.MeshStandardMaterial({color:0x29475a,roughness:1}),snow=new T.MeshStandardMaterial({color:0xc3d4e5,roughness:1});for(let i=0;i<4;i++){let f=1-i*.19,r=h*.26*f,a=new T.Mesh(new T.ConeGeometry(r,h*.40,7),mat);a.position.set(x,height(x,z)+h*(.25+.19*i),z);scene.add(a);let b=new T.Mesh(new T.ConeGeometry(r*.88,h*.28,7),snow);b.position.copy(a.position).add(new T.Vector3(0,h*.065,0));scene.add(b)}}
@@ -127,7 +163,7 @@ function addEastRidge(slate,shelfSnow){
   const crest=12.5+2.1*Math.sin(z*.075)+1.9*Math.cos(z*.16)+1.1*Math.sin(z*.37);
   for(let col=0;col<cols;col++){
    const grain=noise(row,col),x=toe+columns[col]+(grain-.5)*.65;
-   const h=col===0?height(x,z)-.28:crest*levels[col]+(grain-.5)*(.48+col*.12);
+   const h=col===0?height(x,z)-.28:crest*levels[col]+(grain-.5)*(.21+col*.055);
    positions.push(x,h,z);
   }
  }
@@ -145,11 +181,11 @@ function addEastRidge(slate,shelfSnow){
  const indexed=new T.BufferGeometry();
  indexed.setAttribute('position',new T.Float32BufferAttribute(positions,3));
  indexed.setIndex(indices);
+ indexed.computeVertexNormals();
  const geometry=indexed.toNonIndexed();
  indexed.dispose();
  geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
- geometry.computeVertexNormals();
- const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.96,flatShading:true,side:T.DoubleSide});
+ const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.96,side:T.DoubleSide});
  if(slate&&shelfSnow){
   geometry.setAttribute('shelfMask',new T.Float32BufferAttribute(shelfMasks,1));
   material.onBeforeCompile=shader=>{
@@ -172,7 +208,7 @@ function addWestCliff(basalt,shelfSnow,frost){
  const positions=[],colors=[],snowMasks=[],lipMasks=[];
  const coldStone=new T.Color(0x34465b),deepJoint=new T.Color(0x111e2c);
  const warmStone=new T.Color(0x9f7351),coldSnow=new T.Color(0x819bbc),warmSnow=new T.Color(0xe7bc91);
- const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide});
+ const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide,flatShading:false});
  material.onBeforeCompile=shader=>{
   shader.uniforms.paintedBasalt={value:basalt};shader.uniforms.paintedSnow={value:shelfSnow};shader.uniforms.paintedFrost={value:frost};shader.uniforms.paintEnabled={value:basalt&&shelfSnow&&frost?1:0};
   shader.vertexShader='attribute float lipMask; varying float vLipMask; attribute float snowMask; varying float vSnowMask; varying vec3 vCliffPosition;\n'+shader.vertexShader
@@ -227,9 +263,9 @@ function addWestCliff(basalt,shelfSnow,frost){
   function section(j){
    const z=mix(t.z,t.end,j/steps);
    const joint=j%5===0;
-   const chipped=.15*Math.sin(j*2.9+n)+.11*Math.cos(j*1.2);
+   const chipped=.07*Math.sin(j*2.9+n)+.11*Math.cos(j*.79);
    const x=t.x+.68*Math.sin(z*.38+n)+chipped-(joint?.24:0);
-   const y=t.top+.19*Math.sin(z*.69+n)+.13*Math.cos(j*1.73);
+   const y=t.top+.19*Math.sin(z*.69+n)+.055*Math.cos(j*1.16);
    const lip=t.cap*(.68+.49*Math.sin(j*.72+n)**2)+.12*Math.sin(z*1.57+n)**2+(joint?.11:0);
    return {z,x,y,lip,overhang:.10+.17*Math.sin(z*2.25+n)**2+.055*Math.sin(j*2.4)};
   }
@@ -254,8 +290,8 @@ function addWestCliff(basalt,shelfSnow,frost){
    const lowerA=lowerLip(a),lowerB=lowerLip(b);
    quad(topA,topB,lowerB,lowerA,blend(coldSnow,deepJoint,.52-falloff*.19),1,1);
    quad(lowerA,lowerB,capPoint(b,0),capPoint(a,0),blend(coldSnow,warmSnow,falloff*.64),1,1);
-   for(let k=0;k<5;k++){
-    const u=k/5,v=(k+1)/5;
+   for(let k=0;k<9;k++){
+    const u=k/9,v=(k+1)/9;
     const sheen=falloff*(.20+.22*Math.sin(j*.53+k*.91)**2)*(1-u*.68);
     const shade=blend(coldSnow,warmSnow,sheen);
     quad(capPoint(a,u),capPoint(b,u),capPoint(b,v),capPoint(a,v),shade,1);
@@ -276,13 +312,25 @@ function addWestCliff(basalt,shelfSnow,frost){
  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
  g.setAttribute('snowMask',new T.Float32BufferAttribute(snowMasks,1));
  g.setAttribute('lipMask',new T.Float32BufferAttribute(lipMasks,1));
- g.computeVertexNormals();scene.add(new T.Mesh(g,material));
+ g.computeVertexNormals();
+ // Smooth the snow across duplicate triangle vertices while keeping rock joints crisp.
+ const normals=g.attributes.normal, shared=new Map();
+ function snowKey(i){return positions.slice(i*3,i*3+3).map(n=>Math.round(n*10000)).join(',')+'|'+lipMasks[i]}
+ for(let i=0;i<snowMasks.length;i++)if(snowMasks[i]){
+  const key=snowKey(i),sum=shared.get(key)||new T.Vector3();
+  sum.x+=normals.getX(i);sum.y+=normals.getY(i);sum.z+=normals.getZ(i);shared.set(key,sum);
+ }
+ for(let i=0;i<snowMasks.length;i++)if(snowMasks[i]){
+  const n=shared.get(snowKey(i)).normalize();
+  if(n.lengthSq()>.1)normals.setXYZ(i,n.x,n.y,n.z);
+ }
+ scene.add(new T.Mesh(g,material));
 }
 function addStudyShelves(tree,slate,shelfSnow){
- const face=new T.MeshStandardMaterial({color:slate?0xa0afc5:0x293949,map:slate||null,roughness:.88,flatShading:true});
- const snowCap=new T.MeshStandardMaterial({color:0xa8bed6,map:shelfSnow||null,roughness:.83,flatShading:true});
- const stone=new T.CylinderGeometry(.91,1.02,1,6);
- const cap=new T.CylinderGeometry(.89,.99,1,7);
+ const face=new T.MeshStandardMaterial({color:slate?0xa0afc5:0x293949,map:slate||null,roughness:.88});
+ const snowCap=new T.MeshStandardMaterial({color:0xa8bed6,map:shelfSnow||null,roughness:.83});
+ const stone=new T.CylinderGeometry(.91,1.02,1,10);
+ const cap=new T.SphereGeometry(1,14,8);cap.scale(.94,.63,.94);
  // Overlap uneven columns so each row reads as one shelf with chipped risers.
  const shelves=[
   [12.4,-90.2,1.45,2.1,8],[14.3,-93.4,3.6,2.4,9],
@@ -543,7 +591,7 @@ async function start(){const creditImage=new Image();creditImage.onload=()=>{};c
  if(!frames){frames=await checked('ORIGINAL TERRA',async()=>legacyFrames(await tex(URLS.originalTerra)));escorts=await checked('ORIGINAL ESCORTS',async()=>legacyFrames(await tex(URLS.originalEscort)))}if(!frames||!escorts)throw Error('No usable character atlas');
  let mats=tm;if(!mats){let snow=await checked('ORIGINAL SNOW',async()=>tiled(await tex(URLS.originalSnow)));mats=[snow,null,null,snow]}
  const [basalt,slate,shelfSnow,frost,paintedIce,talus]=painted||[];
- terrain(mats,paintedIce);addEastRidge(slate,shelfSnow);landscape({tree,boulder,cliff,factory},house,talus);addStudyShelves(tree,slate,shelfSnow);addWestCliff(basalt,shelfSnow,frost);actor(escorts,-2.28,-3.10,0,2.42);actor(escorts,2.25,-1.50,2,2.35);actor(frames,0,1.75,4,2.18);resetEffects(0);ready=true;$('review').disabled=false;$('play').disabled=false;$('play').textContent='PLAY OPENING ▶';$('loadNote').textContent=loaded.length+' ASSETS READY'+(failed.length?' · '+failed.length+' FALLBACKS':' · ALL PRIMARY ASSETS LOADED');$('status').textContent='HD-2D / '+loaded.length+' ASSETS / FRAMING STUDY';update(0,0);$('fade').style.opacity='0';requestAnimationFrame(frame)}
+ terrain(mats,paintedIce);addEastRidge(slate,shelfSnow);landscape({tree,boulder,cliff,factory},house,talus);addStudyShelves(tree,slate,shelfSnow);addWestCliff(basalt,shelfSnow,frost);addPondTown();actor(escorts,-2.28,-3.10,0,2.42);actor(escorts,2.25,-1.50,2,2.35);actor(frames,0,1.75,4,2.18);resetEffects(0);ready=true;$('review').disabled=false;$('play').disabled=false;$('play').textContent='PLAY OPENING ▶';$('loadNote').textContent=loaded.length+' ASSETS READY'+(failed.length?' · '+failed.length+' FALLBACKS':' · ALL PRIMARY ASSETS LOADED');$('status').textContent='HD-2D / '+loaded.length+' ASSETS / FRAMING STUDY';update(0,0);$('fade').style.opacity='0';requestAnimationFrame(frame)}
 start().catch(e=>{console.error(e);$('loadNote').textContent='PREVIEW ERROR: '+e.message});
 })();
 </script></body></html>
