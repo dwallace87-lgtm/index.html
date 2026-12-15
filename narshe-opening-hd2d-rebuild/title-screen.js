@@ -124,13 +124,18 @@ function frameIndex(gif,ms){const t=mod(ms,gif.total);let i=gif.frames.findIndex
 function loadImage(url){return new Promise((resolve,reject)=>{const im=new Image();im.crossOrigin='anonymous';const timer=setTimeout(()=>{im.onload=im.onerror=null;reject(Error('Image timeout: '+url))},18000);im.onload=()=>{clearTimeout(timer);resolve(im)};im.onerror=()=>{clearTimeout(timer);reject(Error('Image failed: '+url))};im.src=url})}
 function saveSettings(s){try{localStorage.setItem('ff6TitleSettingsV1',JSON.stringify(s))}catch(e){}}
 function getSettings(){let p={};try{p=JSON.parse(localStorage.getItem('ff6TitleSettingsV1')||'{}')}catch(e){}return{music:p.music!==false,reduced:typeof p.reduced==='boolean'?p.reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,quality:p.quality==='auto'?'auto':'high'}}
+// V2 pass 4: cursor anchored to the measured label; selection never lands on a disabled row.
+function nextEnabled(disabled,start,dir){for(let i=1;i<=disabled.length;i++){const j=mod(start+i*dir,disabled.length);if(!disabled[j])return j}return -1}
+function menuCursorPosition(nav,label,size,gap){return{x:label.left-nav.left-size-gap,y:label.top-nav.top+(label.height-size)/2}}
 function mount(hooks){
  const settings=getSettings(), root=document.createElement('section');root.id='ff6-title';root.setAttribute('aria-label','Final Fantasy VI title screen');
- root.innerHTML='<div class="ff-stage"><canvas class="ff-art" aria-hidden="true"></canvas><div class="ff-native" hidden><div class="ff-native-mask"></div><div class="ff-native-line"></div></div><nav class="ff-menu" aria-label="Main menu" hidden><button data-act="new">NEW GAME</button><button data-act="continue" disabled title="No save system connected">CONTINUE</button><button data-act="options">OPTIONS</button><button data-act="watch">WATCH OPENING</button></nav><div class="ff-options" hidden><h2>OPTIONS</h2><button data-opt="music"></button><button data-opt="reduced"></button><button data-opt="quality"></button><button data-opt="audit">ASSET / RENDER STATUS</button><button data-opt="back">BACK</button><pre class="ff-audit" hidden></pre></div><div class="ff-info" role="status">Preparing the storm…</div><button class="ff-skip">SKIP REVEAL ›</button><div class="ff-credit">UNOFFICIAL FAN PROJECT · <a href="https://commons.wikimedia.org/wiki/File:Animated_fire_by_nevit.gif" target="_blank" rel="noopener">Fire: Nevit</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a> (masked / cropped)</div></div>';
- const style=document.createElement('style');style.textContent='#ff6-title{position:fixed;inset:0;background:#05070f;z-index:70;display:grid;place-items:center;font-family:Georgia,serif;color:#f2dfc2}#ff6-title[hidden],#ff6-title [hidden]{display:none!important}#ff6-title .ff-stage{position:relative;width:min(100vw,177.778vh);height:min(56.25vw,100vh);overflow:hidden;isolation:isolate;background:#05070f}#ff6-title .ff-art{position:absolute;inset:0;width:100%;height:100%}#ff6-title .ff-native{position:absolute;inset:0;pointer-events:none;z-index:1}#ff6-title .ff-native-mask{position:absolute;left:10%;top:20.96%;width:80%;height:35.63%;background-repeat:repeat-x;background-size:auto 100%;mask-size:100% 100%;-webkit-mask-size:100% 100%;mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat}#ff6-title .ff-native-line{position:absolute;left:14.8%;top:51.9%;width:70.4%;height:.65%;background-size:auto 1800%;background-position:center 78%;transform-origin:center}#ff6-title .ff-menu{position:absolute;z-index:2;left:50%;top:57%;transform:translateX(-50%);width:48%;display:flex;flex-direction:column;align-items:center;gap:0;max-height:38%;}#ff6-title button{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;min-height:0;padding:0;box-shadow:none;border-radius:0}#ff6-title .ff-menu button{position:relative;letter-spacing:.19em;font-size:clamp(11px,2.05vmin,23px);line-height:1.65;width:100%;white-space:nowrap;text-align:center;text-shadow:0 2px 5px #000}#ff6-title .ff-menu button:disabled{opacity:.36;cursor:default}#ff6-title .ff-menu button.selected{color:#fff1d5}#ff6-title .ff-menu button.selected:before{content:"";position:absolute;left:9%;top:50%;width:clamp(12px,2.2vmin,27px);height:clamp(12px,2.2vmin,27px);background:var(--ff-cursor) center/contain no-repeat;transform:translateY(-50%);animation:ffpulse 1.8s ease-in-out infinite}#ff6-title button:focus-visible,#ff6-title a:focus-visible{outline:1px solid #e4cba4;outline-offset:3px}@keyframes ffpulse{50%{opacity:.6;transform:translate(3px,-50%)}}#ff6-title .ff-options{z-index:3;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,520px);max-height:90%;overflow:auto;background:#090e1aef;padding:clamp(8px,2vmin,24px);border:1px solid #68546a;text-align:center;font-size:clamp(10px,2vmin,20px)}#ff6-title .ff-options h2{font-size:1em;letter-spacing:.2em;margin:0 0 .5em}#ff6-title .ff-options button{display:block;width:100%;padding:.3em;letter-spacing:.08em}#ff6-title .ff-audit{font:10px/1.4 system-ui;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}#ff6-title .ff-skip,#ff6-title .ff-info,#ff6-title .ff-credit{position:absolute;z-index:4;font:clamp(7px,1.2vmin,12px) system-ui;letter-spacing:.06em;text-shadow:0 1px 4px #000}#ff6-title .ff-skip{right:3%;bottom:5%;padding:8px}#ff6-title .ff-info{left:3%;bottom:5%;max-width:48%;color:#c6c9d7}#ff6-title .ff-credit{bottom:1.4%;left:50%;transform:translateX(-50%);white-space:nowrap;color:#9095a6}#ff6-title a{color:inherit;text-decoration:none;border:0;background:none;padding:0;min-height:0}#ff6-title .ff-credit a{text-decoration:underline}';
+ root.innerHTML='<div class="ff-stage"><canvas class="ff-art" aria-hidden="true"></canvas><div class="ff-native" hidden><div class="ff-native-mask"></div><div class="ff-native-line"></div></div><nav class="ff-menu" aria-label="Main menu" hidden><span class="ff-selection" aria-hidden="true"><i></i></span><button data-act="new"><span>NEW GAME</span></button><button data-act="continue" disabled title="No save system connected"><span>CONTINUE</span></button><button data-act="options"><span>OPTIONS</span></button><button data-act="watch"><span>WATCH OPENING</span></button></nav><div class="ff-options" hidden><h2>OPTIONS</h2><button data-opt="music"></button><button data-opt="reduced"></button><button data-opt="quality"></button><button data-opt="audit">ASSET / RENDER STATUS</button><button data-opt="back">BACK</button><pre class="ff-audit" hidden></pre></div><div class="ff-info" role="status">Preparing the storm…</div><button class="ff-skip">SKIP REVEAL ›</button><div class="ff-credit">UNOFFICIAL FAN PROJECT · <a href="https://commons.wikimedia.org/wiki/File:Animated_fire_by_nevit.gif" target="_blank" rel="noopener">Fire: Nevit</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a> (masked / cropped)</div></div>';
+ const style=document.createElement('style');style.textContent='#ff6-title{position:fixed;inset:0;background:#05070f;z-index:70;display:grid;place-items:center;font-family:Georgia,serif;color:#f2dfc2}#ff6-title[hidden],#ff6-title [hidden]{display:none!important}#ff6-title .ff-stage{position:relative;width:min(100vw,177.778vh);height:min(56.25vw,100vh);overflow:hidden;isolation:isolate;background:#05070f}#ff6-title .ff-art{position:absolute;inset:0;width:100%;height:100%}#ff6-title .ff-native{position:absolute;inset:0;pointer-events:none;z-index:1}#ff6-title .ff-native-mask{position:absolute;left:10%;top:20.96%;width:80%;height:35.63%;background-repeat:repeat-x;background-size:auto 100%;mask-size:100% 100%;-webkit-mask-size:100% 100%;mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat}#ff6-title .ff-native-line{position:absolute;left:14.8%;top:51.9%;width:70.4%;height:.65%;background-size:auto 1800%;background-position:center 78%;transform-origin:center}#ff6-title .ff-menu{position:absolute;z-index:2;left:50%;top:55.8%;transform:translate(-50%,6px);width:66%;display:flex;flex-direction:column;align-items:center;gap:0;opacity:0;transition:opacity .58s ease,transform .58s ease;isolation:isolate}#ff6-title .ff-menu.entered{opacity:1;transform:translate(-50%,0)}#ff6-title .ff-menu:before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-14% -18%;background:radial-gradient(ellipse at center,rgba(3,5,12,.65),rgba(3,5,12,.32) 44%,transparent 74%)}#ff6-title button{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;min-height:0;padding:0;box-shadow:none;border-radius:0}#ff6-title .ff-menu button{position:relative;letter-spacing:.155em;font-size:clamp(11px,1.75cqw,25px);line-height:1.3;min-height:clamp(25px,3.05cqw,43px);width:100%;white-space:nowrap;text-align:center;color:#d0c4b3;text-shadow:0 2px 5px #000;touch-action:manipulation;display:flex;align-items:center;justify-content:center}#ff6-title .ff-menu button span{display:inline-block;position:relative;left:.0775em}#ff6-title .ff-menu button:disabled{color:#86828a;opacity:.6;cursor:default}#ff6-title .ff-menu button.selected{color:#fff0d1;text-shadow:0 1px 4px #000,0 0 9px #bd84412a}#ff6-title .ff-selection{position:absolute;z-index:1;left:0;top:0;width:clamp(13px,1.8cqw,24px);height:clamp(13px,1.8cqw,24px);pointer-events:none;visibility:hidden;transition:transform .17s cubic-bezier(.2,.7,.25,1);will-change:transform}#ff6-title .ff-selection i{display:block;width:100%;height:100%;background:var(--ff-cursor) center/contain no-repeat;animation:ffpulse 1.8s ease-in-out infinite}#ff6-title button:focus-visible,#ff6-title a:focus-visible{outline:1px solid #e4cba4;outline-offset:-2px}#ff6-title .ff-menu button:focus-visible{outline:none}#ff6-title .ff-menu button:focus-visible span{outline:1px solid #bda47c;outline-offset:4px;border-radius:1px}@keyframes ffpulse{50%{opacity:.65;transform:translateX(2px)}}#ff6-title .ff-options{z-index:3;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,520px);max-height:90%;overflow:auto;background:#090e1aef;padding:clamp(8px,2vmin,24px);border:1px solid #68546a;text-align:center;font-size:clamp(10px,2vmin,20px)}#ff6-title .ff-options h2{font-size:1em;letter-spacing:.2em;margin:0 0 .5em}#ff6-title .ff-options button{display:block;width:100%;padding:.3em;letter-spacing:.08em}#ff6-title .ff-audit{font:10px/1.4 system-ui;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}#ff6-title .ff-skip,#ff6-title .ff-info,#ff6-title .ff-credit{position:absolute;z-index:4;font:clamp(7px,1.2vmin,12px) system-ui;letter-spacing:.06em;text-shadow:0 1px 4px #000}#ff6-title .ff-skip{right:3%;bottom:5%;padding:8px}#ff6-title .ff-info{left:3%;bottom:5%;max-width:48%;color:#c6c9d7}#ff6-title .ff-credit{bottom:1.4%;left:50%;transform:translateX(-50%);white-space:nowrap;color:#9095a6}#ff6-title a{color:inherit;text-decoration:none;border:0;background:none;padding:0;min-height:0}#ff6-title .ff-credit a{text-decoration:underline}';
+ // Keep the art's 16:9 aspect ratio. Portrait gets a separate comfortable touch area.
+ style.textContent+='#ff6-title{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#ff6-title .ff-stage{container-type:inline-size;width:min(100%,calc((100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*1.777778));height:auto;aspect-ratio:16/9}#ff6-title .ff-options button{min-height:34px;touch-action:manipulation}#ff6-title .ff-credit{max-width:96%;text-align:center;white-space:normal;line-height:1.3}#ff6-title .ff-skip{min-height:28px;touch-action:manipulation}#ff6-title.motion-reduced .ff-menu,#ff6-title.motion-reduced .ff-selection{transition:none}#ff6-title.motion-reduced .ff-selection i{animation:none}@media(prefers-reduced-motion:reduce){#ff6-title .ff-menu,#ff6-title .ff-selection{transition:none}#ff6-title .ff-selection i{animation:none}}@media(orientation:portrait) and (max-width:700px){#ff6-title .ff-stage{width:100%;height:min(100%,calc(56.25vw + 210px));aspect-ratio:auto;background:linear-gradient(#05070f,#05070f)}#ff6-title .ff-art,#ff6-title .ff-native{height:auto;aspect-ratio:16/9;bottom:auto}#ff6-title .ff-art{mask-image:linear-gradient(#000 73%,transparent 100%);-webkit-mask-image:linear-gradient(#000 73%,transparent 100%)}#ff6-title .ff-menu{top:calc(36cqw + 5px);width:84%}#ff6-title .ff-menu button{font-size:clamp(13px,4.3cqw,19px);min-height:44px}#ff6-title .ff-selection{width:20px;height:20px}#ff6-title .ff-options{font-size:14px}#ff6-title .ff-options button{min-height:44px}#ff6-title .ff-credit{font-size:9px;bottom:2%}#ff6-title .ff-skip{font-size:11px;min-height:44px;bottom:7%}#ff6-title .ff-info{font-size:10px;bottom:7%;max-width:55%}}';
  document.head.appendChild(style);document.body.appendChild(root);root.style.setProperty('--ff-cursor','url("'+ASSETS.cursor.url+'")');
  const $=s=>root.querySelector(s),art=$('.ff-art'),ctx=art.getContext('2d',{alpha:false}),nav=$('.ff-menu'),options=$('.ff-options'),info=$('.ff-info'),skip=$('.ff-skip'),audit=$('.ff-audit'),native=$('.ff-native');
- const buttons=[...nav.querySelectorAll('button')],images={},errors=[],status={loaded:0,fire:'LOADING',frames:0,period:0,draws:0,firstDraw:false,maskCheck:'PENDING',fireChange:'PENDING',fireSeams:'PENDING',emblem:'PENDING'};let gif=null,fireCanvas=null,fireCtx=null,fireTile=null,firePixels=null,fireStrip=null,fireStripCtx=null,frameNo=-1,maskCanvas=null,logoBounds={x:0,y:0,w:960,h:188},logoCanvas=null,logoCtx=null,emblemCanvas=null,emblemCtx=null,emblemMaterial=null,cursorCanvas=null,selected=0,active=true,transition=null,elapsed=0,last=0,raf=0,assetsReady=false,sceneReady=false,sceneError='',inOptions=false,gamepadLast=0,gamepadConfirm=false,shown=false;
+ const buttons=[...nav.querySelectorAll('button')],images={},errors=[],status={loaded:0,fire:'LOADING',frames:0,period:0,draws:0,firstDraw:false,maskCheck:'PENDING',fireChange:'PENDING',fireSeams:'PENDING',emblem:'PENDING'};let gif=null,fireCanvas=null,fireCtx=null,fireTile=null,firePixels=null,fireStrip=null,fireStripCtx=null,frameNo=-1,maskCanvas=null,logoBounds={x:0,y:0,w:960,h:188},logoCanvas=null,logoCtx=null,emblemCanvas=null,emblemCtx=null,emblemMaterial=null,cursorCanvas=null,selected=0,active=true,transition=null,elapsed=0,last=0,raf=0,assetsReady=false,sceneReady=false,sceneError='',inOptions=false,gamepadLast=0,gamepadConfirm=false,gamepadBack=false,shown=false,menuEpoch=0,cursorRAF=0,backgroundState=[];
  // Three reusable offscreen surfaces; no extra WebGL context competing with Narshe.
  let stormSurfaces=null;
  function stormBuffers(){
@@ -162,7 +167,7 @@ function mount(hooks){
   a.globalCompositeOperation='source-over';
   ctx.save();ctx.globalAlpha=p.opacity;ctx.drawImage(B.layer,0,0,W,H);ctx.restore();
  }
- const resize=()=>{const q=settings.quality==='auto'?Math.min(1,Math.max(.6,root.clientWidth/1280)):1;const w=Math.round(W*q),h=Math.round(H*q);if(art.width!==w||art.height!==h){art.width=w;art.height=h;ctx.setTransform(w/W,0,0,h/H,0,0)}};
+ const resize=()=>{queueCursor();const q=settings.quality==='auto'?Math.min(1,Math.max(.6,root.clientWidth/1280)):1;const w=Math.round(W*q),h=Math.round(H*q);if(art.width!==w||art.height!==h){art.width=w;art.height=h;ctx.setTransform(w/W,0,0,h/H,0,0)}};
  function img(k,x,y,w,h,a=1,mode='source-over'){let im=images[k];if(!im||a<=0)return;ctx.save();ctx.globalAlpha=cl(a);ctx.globalCompositeOperation=mode;ctx.drawImage(im,x,y,w,h);ctx.restore()}
  function drift(k,t,amp,speed,zoom,y,alpha){let im=images[k];if(!im)return;const ww=W*zoom,hh=ww*im.height/im.width,dx=Math.sin(t*speed)*amp,dy=Math.sin(t*speed*.77+1)*amp*.09;img(k,(W-ww)/2+dx,(H-hh)/2+y+dy,ww,hh,alpha)}
  // Bounded movement: no wrap/reset boundaries. Lightning events share the same deterministic clock.
@@ -272,20 +277,92 @@ function mount(hooks){
   }
   drawEmblem(t,op,useNative);
  }
- function showMenu(on){if(nav.hidden===!on)return;nav.hidden=!on;if(on)select(selected,false)}
- function select(index,focus){selected=index;buttons.forEach((b,i)=>b.classList.toggle('selected',i===index));if(focus&&!buttons[index].disabled)buttons[index].focus({preventScroll:true})}
- function step(dir){let i=selected;do{i=mod(i+dir,buttons.length)}while(buttons[i].disabled);select(i,true)}
- function refreshOptions(){for(const [key,v] of [['music',settings.music?'ON':'OFF'],['reduced',settings.reduced?'ON':'OFF'],['quality',settings.quality.toUpperCase()]])$('[data-opt="'+key+'"]').textContent=({'music':'MUSIC','reduced':'REDUCED FLASHES','quality':'QUALITY'})[key]+': '+v}
- function showOptions(on){inOptions=on;options.hidden=!on;showMenu(!on&&elapsed>=29);if(on){refreshOptions();$('[data-opt="music"]').focus({preventScroll:true})}else select(2,true)}
- function report(){return ['TITLE V2 P3 — CRIMSON EMBLEM','Assets '+status.loaded+'/13 image assets (includes still/stencil)','Fire: '+status.fire+(status.frames?' · '+status.frames+' frames · '+status.period+' ms loop':''),'Mask alpha: '+status.maskCheck,'Decoded fire variation: '+status.fireChange,'Fire seam audit: '+status.fireSeams,'Storm: layer attenuation 47 / 46 / 56% · localized density mask','Emblem: '+status.emblem,'Canvas '+art.width+'×'+art.height+' · '+status.draws+' frames submitted','Narshe: '+(sceneReady?'READY':sceneError||'LOADING'),'Continue: no connected save system',...errors].join('\n')}
- function begin(mode){if(transition||!sceneReady||!assetsReady)return;hooks.settings(settings);hooks.unlock();inOptions=false;options.hidden=true;nav.hidden=true;skip.hidden=true;transition={time:0,mode};info.textContent='';}
- function activate(act){if(act==='options'){showOptions(true);return}if(act==='new'||act==='watch')begin(act)}
- nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)activate(b.dataset.act)});
- buttons.forEach((b,i)=>{b.addEventListener('pointerenter',()=>{if(!b.disabled)select(i,false)});b.addEventListener('focus',()=>{if(!b.disabled)select(i,false)})});
- options.addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.opt;if(k==='back'){showOptions(false);return}if(k==='audit'){audit.hidden=!audit.hidden;audit.textContent=report();return}if(k==='music')settings.music=!settings.music;if(k==='reduced')settings.reduced=!settings.reduced;if(k==='quality'){settings.quality=settings.quality==='high'?'auto':'high';resize()}saveSettings(settings);hooks.settings(settings);refreshOptions()});
- skip.onclick=()=>{elapsed=Math.max(elapsed,32);skip.hidden=true;showMenu(true)};
- document.addEventListener('keydown',e=>{if(!active||transition||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='Escape'){if(inOptions)showOptions(false);else skip.click();e.preventDefault();return}if(inOptions||elapsed<29){if(!inOptions&&e.key==='Enter'){skip.click();e.preventDefault()}return}if(e.key==='ArrowDown'||e.key==='ArrowUp'){step(e.key==='ArrowDown'?1:-1);e.preventDefault()}else if(e.key==='Enter'&&!e.target.closest('button,a')){activate(buttons[selected].dataset.act);e.preventDefault()}});
- function gamepad(ms){if(inOptions||elapsed<29||transition)return;const p=navigator.getGamepads?.()[0];if(!p)return;const dir=p.buttons[13]?.pressed||p.axes[1]>.6?1:p.buttons[12]?.pressed||p.axes[1]<-.6?-1:0;if(dir&&ms-gamepadLast>200){step(dir);gamepadLast=ms}const a=!!p.buttons[0]?.pressed;if(a&&!gamepadConfirm)activate(buttons[selected].dataset.act);gamepadConfirm=a}
+ const cursor=$('.ff-selection'),optionButtons=[...options.querySelectorAll('button')];
+ function isolate(on){
+  if(on&&!backgroundState.length){
+   for(const node of document.body.children){if(node===root||!('inert' in node)||['SCRIPT','STYLE'].includes(node.tagName))continue;backgroundState.push([node,node.inert]);node.inert=true}
+  }else if(!on){for(const [node,prior] of backgroundState)node.inert=prior;backgroundState=[]}
+ }
+ function enabledButtons(){return inOptions?optionButtons:buttons}
+ function queueCursor(){
+  cancelAnimationFrame(cursorRAF);cursorRAF=requestAnimationFrame(()=>{
+   if(nav.hidden||!active||transition||buttons[selected]?.disabled){cursor.style.visibility='hidden';return}
+   const n=nav.getBoundingClientRect(),r=buttons[selected].querySelector('span').getBoundingClientRect(),size=cursor.offsetWidth;
+   if(!size||!r.width)return;
+   const gap=Math.max(5,Math.min(12,r.height*.36)),p=menuCursorPosition(n,r,size,gap);
+   cursor.style.transform='translate3d('+p.x+'px,'+p.y+'px,0)';cursor.style.visibility='visible';
+  })
+ }
+ function showMenu(on){
+  if(nav.hidden===!on)return;const token=++menuEpoch;
+  nav.hidden=!on;nav.classList.remove('entered');
+  if(on){select(selected,false);requestAnimationFrame(()=>{if(token===menuEpoch&&!nav.hidden){nav.classList.add('entered');queueCursor()}})}
+  else cursor.style.visibility='hidden';
+ }
+ function select(index,focus){
+  if(!buttons[index]||buttons[index].disabled){index=nextEnabled(buttons.map(b=>b.disabled),index,1);if(index<0)return}
+  selected=index;buttons.forEach((b,i)=>{b.classList.toggle('selected',i===index);b.tabIndex=i===index?0:-1});
+  if(focus&&!nav.hidden)buttons[index].focus({preventScroll:true});queueCursor()
+ }
+ function step(dir){
+  if(inOptions){const i=optionButtons.indexOf(document.activeElement),j=nextEnabled(optionButtons.map(b=>b.disabled),i<0?(dir===1?-1:0):i,dir);if(j>=0)optionButtons[j].focus({preventScroll:true});return}
+  const i=nextEnabled(buttons.map(b=>b.disabled),selected,dir);if(i>=0)select(i,true)
+ }
+ function refreshOptions(){for(const [key,v] of [['music',settings.music?'ON':'OFF'],['reduced',settings.reduced?'ON':'OFF'],['quality',settings.quality.toUpperCase()]])$('[data-opt="'+key+'"]').textContent=({'music':'MUSIC','reduced':'REDUCED FLASHES','quality':'QUALITY'})[key]+': '+v;root.classList.toggle('motion-reduced',settings.reduced)}
+ function showOptions(on){
+  if(!active||transition||!assetsReady)return;
+  inOptions=on;options.hidden=!on;showMenu(!on&&elapsed>=29);
+  if(on){refreshOptions();$('[data-opt="music"]').focus({preventScroll:true})}else select(2,true)
+ }
+ function report(){return ['TITLE V2 P4 — JRPG MENU','Assets '+status.loaded+'/13 image assets (includes still/stencil)','Fire: '+status.fire+(status.frames?' · '+status.frames+' frames · '+status.period+' ms loop':''),'Mask alpha: '+status.maskCheck,'Decoded fire variation: '+status.fireChange,'Fire seam audit: '+status.fireSeams,'Storm: layer attenuation 47 / 46 / 56% · localized density mask','Emblem: '+status.emblem,'Canvas '+art.width+'×'+art.height+' · '+status.draws+' frames submitted','Narshe: '+(sceneReady?'READY':sceneError||'LOADING'),'Menu: measured cursor · keyboard / touch / gamepad · responsive portrait','Continue: no connected save system',...errors].join('\n')}
+ function begin(mode){
+  if(!active||transition||!sceneReady||!assetsReady||inOptions)return;
+  // Lock before any audio or UI hook, including rapid click/key/controller repeats.
+  transition={time:0,mode};hooks.settings(settings);hooks.unlock();inOptions=false;options.hidden=true;showMenu(false);skip.hidden=true;info.textContent='';cursor.style.visibility='hidden';
+ }
+ function activate(act){
+  if(!active||transition||!assetsReady||elapsed<29)return;
+  if(act==='options'){showOptions(true);return}
+  if(act==='new'||act==='watch')begin(act)
+ }
+ nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled&&!transition&&!nav.hidden){select(buttons.indexOf(b),false);activate(b.dataset.act)}});
+ buttons.forEach((b,i)=>{b.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'&&!b.disabled&&!transition)select(i,false)});b.addEventListener('focus',()=>{if(!b.disabled&&!transition&&selected!==i)select(i,false)})});
+ options.addEventListener('click',e=>{
+  if(!active||transition||!inOptions)return;const k=e.target.closest('button')?.dataset.opt;
+  if(k==='back'){showOptions(false);return}if(k==='audit'){audit.hidden=!audit.hidden;audit.textContent=report();return}
+  if(k==='music')settings.music=!settings.music;if(k==='reduced')settings.reduced=!settings.reduced;if(k==='quality'){settings.quality=settings.quality==='high'?'auto':'high';resize()}saveSettings(settings);hooks.settings(settings);refreshOptions()
+ });
+ skip.onclick=()=>{if(!active||transition||!assetsReady)return;elapsed=Math.max(elapsed,32);skip.hidden=true;showMenu(true);select(selected,true)};
+ document.addEventListener('keydown',e=>{
+  if(!active||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='Tab'){
+   if(transition){e.preventDefault();return}
+   const list=[...root.querySelectorAll('button:not([disabled]),a[href]')].filter(b=>!b.closest('[hidden]')&&b.tabIndex>=0);
+   if(list.length){const i=list.indexOf(document.activeElement);if(i<0||(!e.shiftKey&&i===list.length-1)||(e.shiftKey&&i===0)){e.preventDefault();list[e.shiftKey?list.length-1:0].focus({preventScroll:true})}}return
+  }
+  if(!['Escape','ArrowUp','ArrowDown','Enter',' '].includes(e.key))return;
+  if(e.target.closest?.('a')&&(e.key==='Enter'||e.key===' '))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(transition)return;
+  if(e.key==='Escape'){if(!e.repeat){if(inOptions)showOptions(false);else if(elapsed<29)skip.click()}return}
+  if(!assetsReady)return;
+  if(elapsed<29){if(!e.repeat&&(e.key==='Enter'||e.key===' '))skip.click();return}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){step(e.key==='ArrowDown'?1:-1);return}
+  if(e.repeat)return;
+  if(inOptions){const b=document.activeElement;if(optionButtons.includes(b))b.click()}
+  else if(!buttons[selected].disabled)activate(buttons[selected].dataset.act);
+ },true);
+ function gamepad(ms){
+  if(!assetsReady||transition)return;const p=Array.from(navigator.getGamepads?.()||[]).find(Boolean);
+  if(!p){gamepadConfirm=gamepadBack=false;return}
+  const a=!!p.buttons[0]?.pressed,b=!!p.buttons[1]?.pressed,confirm=a&&!gamepadConfirm,back=b&&!gamepadBack;
+  gamepadConfirm=a;gamepadBack=b;
+  if(elapsed<29){if(confirm)skip.click();return}
+  if(back&&inOptions){showOptions(false);return}
+  const dir=p.buttons[13]?.pressed||p.axes[1]>.6?1:p.buttons[12]?.pressed||p.axes[1]<-.6?-1:0;
+  if(dir&&ms-gamepadLast>200){step(dir);gamepadLast=ms}
+  if(confirm){if(inOptions){const el=document.activeElement;if(optionButtons.includes(el))el.click()}else if(!buttons[selected].disabled)activate(buttons[selected].dataset.act)}
+ }
  function render(ms){
   if(!active)return;const dt=last?Math.min(.1,(ms-last)/1000):0;last=ms;if(document.hidden){last=0;raf=requestAnimationFrame(render);return}
   if(assetsReady)elapsed+=dt;
@@ -299,12 +376,12 @@ function mount(hooks){
   if(assetsReady){fireFrame(t);drawLogo(t,fade);drift('fog',t,105,.095,1.4,65,transition?.15+.28*fade:.055)}
   if(t<3){ctx.fillStyle='rgba(0,0,0,'+(1-ease(0,3,t))+')';ctx.fillRect(0,0,W,H)}
   if(black){ctx.fillStyle='rgba(0,0,0,'+black+')';ctx.fillRect(0,0,W,H)}
-  if(transition&&transition.time>=4.2){const mode=transition.mode;active=false;root.hidden=true;native.hidden=true;cancelAnimationFrame(raf);hooks.enter(mode);return}
-  if(!transition){showMenu(assetsReady&&t>=29&&!inOptions);skip.hidden=t>=29||!assetsReady;info.textContent=!assetsReady?'Preparing title assets…':sceneError?'Narshe unavailable — '+sceneError:!sceneReady?'Preparing Narshe…':status.fire==='STILL FALLBACK'?'Fire animation unavailable — still preview':!images.mask?'Title lettering mask unavailable':'';buttons[0].disabled=buttons[3].disabled=!sceneReady||!assetsReady;gamepad(ms)}
+  if(transition&&transition.time>=4.2){const mode=transition.mode;active=false;root.hidden=true;native.hidden=true;isolate(false);cancelAnimationFrame(cursorRAF);cancelAnimationFrame(raf);hooks.enter(mode);return}
+  if(!transition){const disabled=!sceneReady||!assetsReady;if(buttons[0].disabled!==disabled||buttons[3].disabled!==disabled){buttons[0].disabled=buttons[3].disabled=disabled;if(buttons[selected].disabled)select(selected,false);else queueCursor()}showMenu(assetsReady&&t>=29&&!inOptions);skip.hidden=t>=29||!assetsReady;info.textContent=!assetsReady?'Preparing title assets…':sceneError?'Narshe unavailable — '+sceneError:!sceneReady?'Preparing Narshe…':status.fire==='STILL FALLBACK'?'Fire animation unavailable — still preview':!images.mask?'Title lettering mask unavailable':'';gamepad(ms)}
   status.draws++;status.firstDraw=true;if(!audit.hidden&&inOptions&&status.draws%30===0)audit.textContent=report();raf=requestAnimationFrame(render)
  }
- function open(){active=true;root.hidden=false;elapsed=32;transition=null;last=0;inOptions=false;options.hidden=true;showMenu(true);cancelAnimationFrame(raf);resize();raf=requestAnimationFrame(render)}
- resize();window.addEventListener('resize',resize);hooks.settings(settings);raf=requestAnimationFrame(render);
+ function open(){active=true;root.hidden=false;isolate(true);elapsed=32;transition=null;last=0;inOptions=false;options.hidden=true;gamepadConfirm=gamepadBack=true;showMenu(true);select(0,false);cancelAnimationFrame(raf);resize();raf=requestAnimationFrame(render)}
+ isolate(true);refreshOptions();resize();window.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(queueCursor).observe(nav);document.fonts?.ready.then(queueCursor);hooks.settings(settings);raf=requestAnimationFrame(render);
  (async()=>{
   await Promise.all(Object.entries(ASSETS).filter(([k])=>k!=='fire').map(async([k,a])=>{try{const im=await loadImage(a.url);if(im.naturalWidth!==a.width||im.naturalHeight!==a.height)errors.push(a.name+': unexpected dimensions');images[k]=im;status.loaded++}catch(e){errors.push(a.name+': load failed')}}));
   if(images.bg){const im=images.bg,c=makeCanvas(Math.round(im.width*.65),Math.round(im.height*.65)),a=c.getContext('2d');a.imageSmoothingEnabled=true;a.imageSmoothingQuality='high';a.drawImage(im,0,0,c.width,c.height);images.bg=c;}
@@ -327,5 +404,5 @@ function mount(hooks){
  })().catch(e=>{errors.push('Title startup: '+e.message);assetsReady=true;elapsed=32;info.textContent='Title assets incomplete'});
  return {open,get active(){return active},setReady(){sceneReady=true;sceneError=''},setError(e){sceneError=String(e)},status:()=>({...status,errors:[...errors]})};
 }
-window.NarsheTitle={mount,decodeGif,frameIndex,fireSpec,prepareFireTile,alphaBounds,logoLayout,stormProfiles,stormEvent,stormPose,emblemColor,emblemLayout,assets:ASSETS};
+window.NarsheTitle={mount,decodeGif,frameIndex,fireSpec,prepareFireTile,alphaBounds,logoLayout,stormProfiles,stormEvent,stormPose,emblemColor,emblemLayout,nextEnabled,menuCursorPosition,assets:ASSETS};
 })();
