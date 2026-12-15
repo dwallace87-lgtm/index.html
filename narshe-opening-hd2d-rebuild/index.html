@@ -656,12 +656,27 @@ const shadowTex=ctex(canvas(128,64,c=>{let g=c.createRadialGradient(64,32,0,64,3
 const glowTex=ctex(canvas(64,64,c=>{let g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,195,105,.75)');g.addColorStop(.24,'rgba(255,146,49,.35)');g.addColorStop(1,'rgba(255,110,20,0)');c.fillStyle=g;c.fillRect(0,0,64,64)}));
 const actors=[];function actor(frames,x,z,phase,h){let root=new T.Group();scene.add(root);let m=new T.SpriteMaterial({map:frames[0],color:0xf0e5e5,transparent:false,alphaTest:.24,fog:true,toneMapped:false});let sp=new T.Sprite(m);sp.center.set(.5,.035);sp.scale.set(h,h,1);root.add(sp);
  let sh=new T.Mesh(new T.PlaneGeometry(1.8,3.2),new T.MeshBasicMaterial({map:shadowTex,color:0x182745,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));sh.rotation.x=-Math.PI/2;sh.rotation.z=.33;sh.position.set(.22,.035,1.1);root.add(sh);
- let light=new T.PointLight(0xffb45c,18,6.4,2);light.position.set(0,.52,-.34);root.add(light);let glow=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.55}));glow.scale.set(.67,.39,1);glow.position.set(0,h*.70,.08);root.add(glow);
+ // The old independent halo floated above the walking atlas. Illuminate the actual painted
+ // warm pixels instead, inside the sprite's own alpha-tested surface and animation frame.
+ const lampPulse={value:1};
+ m.onBeforeCompile=shader=>{
+  shader.uniforms.lampPulse=lampPulse;
+  shader.vertexShader='varying vec2 vArmorUV;\n'+shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvArmorUV=uv;');
+  shader.fragmentShader='uniform float lampPulse; varying vec2 vArmorUV;\n'+shader.fragmentShader.replace('#include <map_fragment>',[
+   '#include <map_fragment>',
+   'float amber=smoothstep(.055,.24,diffuseColor.r-diffuseColor.b)*smoothstep(.23,.75,diffuseColor.r);',
+   'float lampRegion=smoothstep(.35,.50,vArmorUV.y)*(1.-smoothstep(.94,.99,vArmorUV.y));',
+   'float lampMask=amber*lampRegion*smoothstep(.25,.75,diffuseColor.a);',
+   'diffuseColor.rgb+=vec3(.48,.20,.038)*lampMask*lampPulse;'
+  ].join('\n'));
+ };
+ m.customProgramCacheKey=()=> 'narshe-armor-attached-lamp-v1';
+ let light=new T.PointLight(0xffb45c,18,6.4,2);light.position.set(0,.52,-.34);root.add(light);
  // Project the actual sprite silhouette onto the snow, in the direction opposite the warm key.
  const shadowGeo=new T.BufferGeometry(),L=h*1.60,W=h*.92;shadowGeo.setAttribute('position',new T.Float32BufferAttribute([-W*.5,.018,.06, W*.5,.018,.06, -W*.5-1.25,.028,L, W*.5-1.25,.028,L],3));shadowGeo.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,0,1,1,1],2));shadowGeo.setIndex([0,2,1,1,2,3]);
  const shadowMat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,uniforms:{mask:{value:frames[0]}},vertexShader:'varying vec2 vUV;void main(){vUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D mask;varying vec2 vUV;void main(){float a=texture2D(mask,vUV).a;gl_FragColor=vec4(.055,.098,.195,smoothstep(.12,.70,a)*mix(.73,.39,vUV.y));}'});
  const silhouette=new T.Mesh(shadowGeo,shadowMat);silhouette.renderOrder=1;root.add(silhouette);
- actors.push({root,sp,frames,x,z,phase,h,light,glow,silhouette,lastStep:-1})}
+ actors.push({root,sp,frames,x,z,phase,h,light,lampPulse,silhouette,lastStep:-1})}
 const footTex=ctex(canvas(32,32,c=>{
  const rows=[[13,19],[10,22],[8,24],[8,23],[9,22],[10,21],[11,20],[12,19]];
  rows.forEach(([l,r],i)=>{
@@ -848,18 +863,27 @@ function initFX(){
  'vec3 warmBloom(vec3 c){float hot=smoothstep(bloomFloor,bloomFloor+.31,c.r);float warm=smoothstep(.17,.43,c.r-max(c.g,c.b));return min(max(c-vec3(bloomFloor*.72,.25,.12),vec3(0.)),vec3(1.10,.46,.16))*hot*warm;}',
  'void main(){vec4 c=texture2D(colorTex,vUv);if(c.a<.01){gl_FragColor=vec4(0.);return;}float z=linearDepth(texture2D(depthTex,vUv).r);',
  // Depth-selective miniature lens: near rocks soft, marching band sharp, distant cliffs gently soft.
- 'float nearBlur=(1.-smoothstep(max(.35,actorNear-6.),actorNear,z))*6.2;',
- 'float farBlur=smoothstep(actorFar,actorFar+38.,z)*3.8;',
+ 'float nearBlur=(1.-smoothstep(max(.35,actorNear-7.),actorNear,z))*13.0;',
+ 'float farBlur=smoothstep(actorFar,actorFar+30.,z)*7.4;',
  'float factorySharp=(1.-smoothstep(3.,16.,abs(z-focus)))*rack;',
- 'float coc=max(nearBlur,farBlur*(1.-factorySharp*.85))*strength;',
- 'float radius=coc*resolutionScale;vec4 sum=c*2.5;float wt=2.5;vec3 centerHot=warmBloom(c.rgb);vec3 bloom=centerHot*.22;',
- 'for(int i=0;i<8;i++){float a=float(i)*.785398;vec2 dir=vec2(cos(a),sin(a));',
- 'if(radius>.35){vec2 o=dir*px*radius*mix(.56,1.,mod(float(i),2.));vec4 b=texture2D(colorTex,vUv+o);float bz=linearDepth(texture2D(depthTex,vUv+o).r);',
- 'float edge=max(1.25,z*.075);float w=step(.02,b.a)*(1.-smoothstep(edge,edge*2.8,abs(z-bz)));sum+=b*w;wt+=w;}',
- 'vec2 buv=vUv+dir*px*1.65;vec4 h=texture2D(colorTex,buv);float hz=linearDepth(texture2D(depthTex,buv).r);float hw=step(.02,h.a)*(1.-smoothstep(2.,11.,abs(z-hz)));bloom+=warmBloom(h.rgb)*.0975*hw;}',
- 'float detail=clamp(max(centerHot.r,centerHot.g)*1.45,0.,1.);vec3 base=mix(c.rgb,sum.rgb/wt,smoothstep(.28,4.6,coc)*.88*(1.-detail*.84));gl_FragColor=vec4(base+bloom*.18,c.a);',
+ 'float coc=max(nearBlur,farBlur*(1.-factorySharp*.76))*strength;',
+ 'float radius=coc*resolutionScale;vec3 sum=c.rgb;float wt=1.;vec3 centerHot=warmBloom(c.rgb);vec3 bloom=centerHot*.22;',
+ // Two interleaved disk rings, not a sparse eight-point ring: a smoother lens-like footprint.
+ 'for(int i=0;i<16;i++){float fi=float(i);float a=fi*2.39996323;vec2 dir=vec2(cos(a),sin(a));',
+ 'if(radius>.35){float ring=sqrt((fi+.5)/16.);vec2 o=dir*px*radius*ring;vec2 suv=clamp(vUv+o,px*.5,vec2(1.)-px*.5);vec4 b=texture2D(colorTex,suv);float bz=linearDepth(texture2D(depthTex,suv).r);',
+ 'float edge=max(1.5,z*.10);float w=step(.02,b.a)*(1.-smoothstep(edge,edge*3.,abs(z-bz)))*(1.-ring*.28);sum+=b.rgb*w;wt+=w;}',
+ 'if(i<8){vec2 buv=vUv+dir*px*1.65;vec4 h=texture2D(colorTex,buv);float hz=linearDepth(texture2D(depthTex,buv).r);float hw=step(.02,h.a)*(1.-smoothstep(2.,11.,abs(z-hz)));bloom+=warmBloom(h.rgb)*.0975*hw;}}',
+ 'float detail=clamp(max(centerHot.r,centerHot.g)*1.45,0.,1.);vec3 base=mix(c.rgb,sum/wt,smoothstep(.22,4.8,coc)*.95*(1.-detail*.72));',
+ // A controlled near-field fringe softens rock silhouettes at the outside of the frame.
+ // Do not let foreground colors bleed over the central marching formation.
+ 'float peripheral=smoothstep(.30,.48,abs(vUv.x-.5))*smoothstep(.26,.75,1.-vUv.y);',
+ 'vec3 fringe=vec3(0.);float fw=0.;',
+ 'if(peripheral>.02){for(int j=0;j<8;j++){float a=float(j)*.785398;vec2 off=vec2(cos(a),sin(a))*px*9.*resolutionScale;vec2 uv2=clamp(vUv+off,px*.5,vec2(1.)-px*.5);',
+ 'vec4 q=texture2D(colorTex,uv2);float qz=linearDepth(texture2D(depthTex,uv2).r);float nw=(1.-smoothstep(actorNear-6.,actorNear,qz))*smoothstep(.5,4.,z-qz)*step(.02,q.a);fringe+=q.rgb*nw;fw+=nw;}}',
+ 'if(fw>.001)base=mix(base,fringe/fw,min(fw/8.*.48,.28)*peripheral);',
+ 'gl_FragColor=vec4(base+bloom*.18,c.a);',
  '#include <tonemapping_fragment>','#include <colorspace_fragment>','}'].join('\n')});
- qScene.add(new T.Mesh(new T.PlaneGeometry(2,2),mat));return {rt,qScene,qCam,mat,w:0,h:0}
+ const quad=new T.Mesh(new T.PlaneGeometry(2,2),mat);quad.frustumCulled=false;qScene.add(quad);return {rt,qScene,qCam,mat,w:0,h:0}
 }
 try{fx=initFX()}catch(e){console.warn('Lens unavailable',e)}
 if(!fx){fxEnabled=false;$('fxToggle').textContent='LENS OFF'}
@@ -960,6 +984,8 @@ function update(t,dt){const z=-SPEED*t;let reveal=smooth(79,110,t);marchUniform.
  const settle=smooth(0,.18,footPhase)*(1-smooth(.48,.89,footPhase));
  a.sp.position.y=-.158*settle+.034*smooth(.75,.89,footPhase)*(1-smooth(.90,1,footPhase));
  if(a.sp.material.map!==a.frames[frame]){a.sp.material.map=a.frames[frame];a.sp.material.needsUpdate=true;a.silhouette.material.uniforms.mask.value=a.frames[frame]}
+ a.light.position.y=.52+a.sp.position.y;
+ a.lampPulse.value=.91+.09*Math.sin(t*3+a.phase);
  a.light.intensity=16+1.4*Math.sin(t*3+a.phase);if(step!==a.lastStep){if(!rebuild.powder&&step>=0){const p=footContact(a,step);puff(p.x,p.z)}stepChanged=true;a.lastStep=step}}
  if(stepChanged)rebuildTracks(t);
  // Source-like continuous tracking shot. Keep the horizon and the credit safe zone stable.
