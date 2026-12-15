@@ -32,7 +32,7 @@ const host=$('stage');renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
 const scene=new T.Scene();scene.fog=new T.FogExp2(0x243b66,.0125);
 const camera=new T.PerspectiveCamera(43,1,.30,190);const hemi=new T.HemisphereLight(0x8aafff,0x142039,.76);scene.add(hemi);
 const moon=new T.DirectionalLight(0x95b4ff,1.52);moon.position.set(7,11,-16);scene.add(moon);
-const warm=new T.DirectionalLight(0xffb56e,1.36);warm.position.set(-12,5,-4);scene.add(warm);
+const coldFill=new T.DirectionalLight(0x9bbcff,.98);coldFill.position.set(-12,5,-4);scene.add(coldFill);
 const townLight=new T.PointLight(0xffb359,75,22,2);townLight.position.set(16,5,-126);scene.add(townLight);
 let seed=973881;function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const loader=new T.TextureLoader();loader.setCrossOrigin('anonymous');
@@ -337,8 +337,8 @@ function terrain(mats,paintedIce){
     'float amber=clamp(amberL+amberR+amberC,0.,1.);vec2 eg=vec2((q.x+6.8)/2.9,(q.y-marchZ+2.)/9.);float edgeGlow=exp(-dot(eg,eg));',
     'vec2 cell=q*37.;float g=grainHash(floor(cell));float aa=clamp(1.-max(fwidth(cell.x),fwidth(cell.y))*.65,0.,1.);',
     'float scintilla=smoothstep(.86,.995,g)*aa;vec2 rg=vec2((q.x-(ridgeZ< -40. && ridgeZ> -70.?-11.:12.))/1.1,(q.y-ridgeZ)/10.);float townReflection=exp(-dot(rg,rg));',
-    'outgoingLight=outgoingLight*mix(vec3(.87,.91,1.15),vec3(1.),amber*.6);',
-    'outgoingLight+=vec3(.69,.33,.095)*amber*(.33+scintilla*1.6)*(1.-vIceMix*.5);',
+    'outgoingLight=outgoingLight*mix(vec3(.87,.91,1.15),vec3(.94,1.02,1.13),amber*.6);',
+    'outgoingLight+=vec3(.18,.34,.64)*amber*(.28+scintilla*1.25)*(1.-vIceMix*.5);',
     'outgoingLight+=vec3(.24,.42,.78)*scintilla*.26*(1.-vIceMix);',
     'float reflection=0.;',
     'for(int i=0;i<3;i++){vec3 lamp=pondWindows[i];',
@@ -363,7 +363,7 @@ function terrain(mats,paintedIce){
 
     '}',
     'float eastReflection=smoothstep(2.5,5.,q.x)*(1.-smoothstep(31.,47.,abs(q.y+99.)));float pondEdge=smoothstep(.35,.84,vIceMix)*eastReflection;',
-    'outgoingLight+=vec3(.50,.25,.07)*edgeGlow*.17+vec3(.68,.32,.075)*townReflection*vIceMix*(1.-eastPond)*.14;',
+    'outgoingLight+=vec3(.11,.23,.48)*edgeGlow*.16+vec3(.68,.32,.075)*townReflection*vIceMix*(1.-eastPond)*.14;',
     'outgoingLight+=vec3(.88,.31,.065)*min(reflection,.94)*pondEdge*furnaceReflection*furnacePulse;',
     'vec2 runway=(q-vec2(3.6,-149.))/vec2(5.4,10.);outgoingLight+=vec3(.38,.14,.032)*exp(-dot(runway,runway))*furnaceSpill*furnacePulse*(1.-vIceMix);',
     '#include <opaque_fragment>'].join('\n'));
@@ -589,7 +589,7 @@ function addStudyShelves(tree,slate,shelfSnow){
  wall.computeBoundingSphere();tops.computeBoundingSphere();scene.add(wall,tops);
  const planted=[[-8.8,-81.4,1.35,2.9],[-12.0,-84.1,3.4,3.9],[13.1,-89.6,1.45,3.1],[16.0,-95.3,3.6,3.7]];
  for(const [i,[x,z,lift,h]] of planted.entries()){if(rebuild.fir)addEvergreen(x,z,h,i%2?2:1,scene,lift);else{const spruce=place(tree,x,z,h,.4);if(spruce)spruce.position.y+=lift}}
- const warmShelf=new T.PointLight(0xffb578,60,13,2);
+ const warmShelf=new T.PointLight(0x94bcff,32,13,2);
  warmShelf.position.set(-3.3,2.05,-88);scene.add(warmShelf);
 }
 function landscape(models,talus){const {tree,boulder,cliff}=models; if(cliff)cliff.mat.color.set(0xa8badc);if(boulder)boulder.mat.color.set(0xbccceb);if(tree)tree.mat.color.set(0xb2c8e5);
@@ -667,11 +667,11 @@ const actors=[];function actor(frames,x,z,phase,h){let root=new T.Group();scene.
    'float amber=smoothstep(.055,.24,diffuseColor.r-diffuseColor.b)*smoothstep(.23,.75,diffuseColor.r);',
    'float lampRegion=smoothstep(.35,.50,vArmorUV.y)*(1.-smoothstep(.94,.99,vArmorUV.y));',
    'float lampMask=amber*lampRegion*smoothstep(.25,.75,diffuseColor.a);',
-   'diffuseColor.rgb+=vec3(.48,.20,.038)*lampMask*lampPulse;'
+   'diffuseColor.rgb+=mix(vec3(.20,.28,.40),vec3(.40,.24,.08),.22)*lampMask*lampPulse;'
   ].join('\n'));
  };
  m.customProgramCacheKey=()=> 'narshe-armor-attached-lamp-v1';
- let light=new T.PointLight(0xffb45c,18,6.4,2);light.position.set(0,.52,-.34);root.add(light);
+ let light=new T.PointLight(0x9fc8ff,12.5,6.9,2);light.position.set(0,.52,-.34);root.add(light);
  // Project the actual sprite silhouette onto the snow, in the direction opposite the warm key.
  const shadowGeo=new T.BufferGeometry(),L=h*1.60,W=h*.92;shadowGeo.setAttribute('position',new T.Float32BufferAttribute([-W*.5,.018,.06, W*.5,.018,.06, -W*.5-1.25,.028,L, W*.5-1.25,.028,L],3));shadowGeo.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,0,1,1,1],2));shadowGeo.setIndex([0,2,1,1,2,3]);
  const shadowMat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,uniforms:{mask:{value:frames[0]}},vertexShader:'varying vec2 vUV;void main(){vUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D mask;varying vec2 vUV;void main(){float a=texture2D(mask,vUV).a;gl_FragColor=vec4(.055,.098,.195,smoothstep(.12,.70,a)*mix(.73,.39,vUV.y));}'});
@@ -986,7 +986,7 @@ function update(t,dt){const z=-SPEED*t;let reveal=smooth(79,110,t);marchUniform.
  if(a.sp.material.map!==a.frames[frame]){a.sp.material.map=a.frames[frame];a.sp.material.needsUpdate=true;a.silhouette.material.uniforms.mask.value=a.frames[frame]}
  a.light.position.y=.52+a.sp.position.y;
  a.lampPulse.value=.91+.09*Math.sin(t*3+a.phase);
- a.light.intensity=16+1.4*Math.sin(t*3+a.phase);if(step!==a.lastStep){if(!rebuild.powder&&step>=0){const p=footContact(a,step);puff(p.x,p.z)}stepChanged=true;a.lastStep=step}}
+ a.light.intensity=12.5+.85*Math.sin(t*3+a.phase);if(step!==a.lastStep){if(!rebuild.powder&&step>=0){const p=footContact(a,step);puff(p.x,p.z)}stepChanged=true;a.lastStep=step}}
  if(stepChanged)rebuildTracks(t);
  // Source-like continuous tracking shot. Keep the horizon and the credit safe zone stable.
  stageMarchCamera(t,z);
