@@ -17,10 +17,11 @@ body.clean #ui,body.clean #seekbar,body.clean #status{opacity:0;pointer-events:n
 /* Full-viewport fade above every scene layer, including credits and letterbox. Controls stay operable. */
 #fade{position:fixed;inset:0;width:100%;height:100%;transform:none;z-index:8;pointer-events:none}
 #ui,#seekbar,#status,#progress{z-index:9}body.clean #progress{opacity:0}body.shadowDiagnostic #status{opacity:1!important;z-index:11;background:#091321dd;padding:5px 8px;border-radius:4px;pointer-events:none}body.shadowDiagnostic #ui{opacity:1;pointer-events:auto}
-</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / ICE F11 — CINEMATIC ICE</div><div id="ui"><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="shadowInspect" hidden>LAYERS: ALL</button><button id="icePick" title="Choose the original 512×512 ice texture">ICE TEXTURE</button><input id="iceFile" type="file" accept="image/png,image/webp,image/jpeg" hidden><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><div id="seekbar"><input id="seek" type="range" min="0" max="124" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 2:04</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>2:04 · HD-2D REBUILD · ICE F11 — CINEMATIC ICE</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab66aad/EIeP-u1XFP9ZTqeMlei1g_Distant%20Worlds%20II%20Terra_s_%20Theme.mp3"></audio><script src="../narshe3d/three.min.js"></script><script>
+#perfPanel{position:fixed;top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));z-index:45;max-width:calc(100vw - 32px);padding:10px 12px;border:1px solid #50617d;border-radius:6px;background:#101a2bec;color:#dbe6fa;font:11px/1.45 system-ui,sans-serif;text-align:left}#perfPanel[hidden]{display:none}#perfReadout{white-space:pre-wrap;margin:0 0 8px;font:inherit;max-width:45ch}#perfPanel button{font:inherit;padding:6px;margin:2px;color:#e2eafb;background:#24354f;border:1px solid #60728b;border-radius:4px}body.clean #perfPanel{display:none}
+</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / ICE F12 — FINAL OPTIMIZATION</div><div id="ui"><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="shadowInspect" hidden>LAYERS: ALL</button><button id="icePick" title="Choose the original 512×512 ice texture">ICE TEXTURE</button><input id="iceFile" type="file" accept="image/png,image/webp,image/jpeg" hidden><button id="perfToggle" aria-expanded="false">PERF</button><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><aside id="perfPanel" hidden aria-label="Rendering diagnostics"><pre id="perfReadout">Waiting for assets…</pre><button id="qualityMode">QUALITY: HIGH</button><button id="perfClose">CLOSE</button></aside><div id="seekbar"><input id="seek" type="range" min="0" max="124" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 2:04</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>2:04 · HD-2D REBUILD · ICE F12 — FINAL OPTIMIZATION</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab66aad/EIeP-u1XFP9ZTqeMlei1g_Distant%20Worlds%20II%20Terra_s_%20Theme.mp3"></audio><script src="../narshe3d/three.min.js"></script><script>
 (()=>{'use strict';
 const T=THREE,$=s=>document.getElementById(s),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=(a,b,v)=>{const q=cl((v-a)/(b-a),0,1);return q*q*(3-2*q)},mix=(a,b,t)=>a+(b-a)*t;
-const BUILD_ID='ICE F11 — CINEMATIC ICE';const diagMode=new URLSearchParams(window.location.search).get('inspect')==='shadow';
+const BUILD_ID='ICE F12 — FINAL OPTIMIZATION';const diagMode=new URLSearchParams(window.location.search).get('inspect')==='shadow';
 const shadowControl={value:1};let groundFxEnabled=true,diagnosticMode=0;
 if(diagMode)document.body.classList.add('shadowDiagnostic');
 const URLS={
@@ -31,6 +32,22 @@ const URLS={
  terrain:'https://v3b.fal.media/files/b/0ab668d1/teq0FKpxvLuXc3_C2hN2n_25SzF3BP.png',
  originalTerra:'../narshe3d-v10/assets/terra-directional.png',originalEscort:'../narshe3d-v12/assets/imperial-magitek-directional.png',originalSnow:'../narshe3d-v16/assets/floors/packed-snow.png'};
 let renderer;try{renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){$('loadNote').textContent='WebGL unavailable. Use a WebGL-capable browser.';return}
+// F12 local diagnostics; no telemetry.
+const perf={auto:new URLSearchParams(location.search).get('quality')==='auto',level:0,frames:0,ms:0,fps:null,slow:0,fast:0,changedAt:-Infinity,submitMs:0,calls:0,triangles:0,points:0,buffer:'—',errors:[],lensErrors:0,phase:'scene',lost:false,readoutAt:0};
+const lensCaps=[1440,1200,1024];
+function recordRenderIssue(message){const str=String(message).slice(0,180);if(!perf.errors.includes(str)){perf.errors.push(str);if(perf.errors.length>8)perf.errors.shift();}}
+if(renderer.debug){
+ const previousShaderError=renderer.debug.onShaderError;
+ renderer.debug.checkShaderErrors=true;
+ renderer.debug.onShaderError=(gl,program,vertex,fragment)=>{
+  const detail=[gl.getProgramInfoLog(program),gl.getShaderInfoLog(vertex),gl.getShaderInfoLog(fragment)].filter(Boolean).join(' ').trim();
+  recordRenderIssue(perf.phase+' shader: '+(detail||'compile/link failure'));
+  if(perf.phase==='lens')perf.lensErrors++;
+  if(typeof previousShaderError==='function')previousShaderError(gl,program,vertex,fragment);else console.error('Shader error',detail);
+ };
+}
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();perf.lost=true;recordRenderIssue('WebGL context lost');$('perfPanel').hidden=false;$('perfReadout').textContent='WebGL context lost. Reload if rendering does not recover.';});
+renderer.domElement.addEventListener('webglcontextrestored',()=>{perf.lost=false;recordRenderIssue('WebGL context restored');if(fx)fx.checkedTarget=null;});
 const host=$('stage');renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setClearColor(0x101e35,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;host.appendChild(renderer.domElement);
 const scene=new T.Scene();scene.fog=new T.FogExp2(0x243b66,.0125);
 const camera=new T.PerspectiveCamera(43,1,.30,190);const hemi=new T.HemisphereLight(0x8aafff,0x142039,.76);scene.add(hemi);
@@ -1319,14 +1336,15 @@ function initFX(){
  'float farCoC=smoothstep(actorFar,actorFar+19.,z)*8.5;',
  'float factorySharp=(1.-smoothstep(3.,18.,abs(z-focus)))*rack;',
  'float coc=max(nearCoC*(1.-cliff*.22),farCoC*(1.-factorySharp*.80)*(1.-cliff*.34*(1.-rack*.55)))*strength;',
- 'float radius=coc*resolutionScale;vec3 sum=c.rgb*1.65;float wt=1.65;vec3 centerHot=warmBloom(c.rgb);vec3 bloom=centerHot*.22;vec3 coldHot=coldBloom(c.rgb)*cliff;vec3 crystalBloom=coldHot*.22;',
+ 'float radius=coc*resolutionScale;vec3 sum=c.rgb*1.65;float wt=1.65;vec3 centerHot=warmBloom(c.rgb);vec3 bloom=centerHot*.22;vec3 coldHot=vec3(0.);if(cliff>.001)coldHot=coldBloom(c.rgb)*cliff;vec3 crystalBloom=coldHot*.22;',
  // Gaussian-weighted disk gather. Reject samples across foreground depth edges.
  // The denser disk and earlier background ramp replace the old hard blur transitions.
  'for(int i=0;i<24;i++){float fi=float(i);float a=fi*2.39996323;vec2 dir=vec2(cos(a),sin(a));',
+ 'if(radius<=.40&&i>=8)break;',
  'if(radius>.40){float ring=sqrt((fi+.5)/24.);vec2 suv=clamp(vUv+dir*px*radius*ring,px*.5,vec2(1.)-px*.5);vec4 b=texture2D(colorTex,suv);float bz=linearDepth(texture2D(depthTex,suv).r);',
  'float tolerance=max(.85,z*.075)*mix(1.,.65,cliff);float sameLayer=1.-smoothstep(tolerance,tolerance*3.,abs(z-bz));',
  'float w=step(.02,b.a)*sameLayer*exp(-1.65*ring*ring);sum+=b.rgb*w;wt+=w;}',
- 'if(i<8){vec2 buv=clamp(vUv+dir*px*1.65,px*.5,vec2(1.)-px*.5);vec4 h=texture2D(colorTex,buv);float hz=linearDepth(texture2D(depthTex,buv).r);float hw=step(.02,h.a)*(1.-smoothstep(2.,11.,abs(z-hz)));bloom+=warmBloom(h.rgb)*.0975*hw;crystalBloom+=coldBloom(h.rgb)*.0975*hw*cliff;}}',
+ 'if(i<8){vec2 buv=clamp(vUv+dir*px*1.65,px*.5,vec2(1.)-px*.5);vec4 h=texture2D(colorTex,buv);float hz=linearDepth(texture2D(depthTex,buv).r);float hw=step(.02,h.a)*(1.-smoothstep(2.,11.,abs(z-hz)));bloom+=warmBloom(h.rgb)*.0975*hw;if(cliff>.001)crystalBloom+=coldBloom(h.rgb)*.0975*hw*cliff;}}',
  'float detail=clamp(max(max(centerHot.r,centerHot.g)*1.45,max(coldHot.g,coldHot.b)*1.65),0.,1.);vec3 base=mix(c.rgb,sum/wt,smoothstep(.25,5.,coc)*.94*(1.-detail*.72)*(1.-cliff*.18));',
  // Near objects have a finite optical footprint: let their blur extend across their own
  // silhouettes, but only outside the walkers' central composition. Use tap CoC, not
@@ -1341,17 +1359,58 @@ function initFX(){
  'if(fw>.001)base=mix(base,fringe/fw,min(fw/12.*.85,.42)*peripheral*(1.-cliff*.32));',
  'gl_FragColor=vec4(base+bloom*.18+crystalBloom*.105,c.a);',
  '#include <tonemapping_fragment>','#include <colorspace_fragment>','}'].join('\n')});
- const quad=new T.Mesh(new T.PlaneGeometry(2,2),mat);quad.frustumCulled=false;qScene.add(quad);return {rt,qScene,qCam,mat,w:0,h:0}
+ const quad=new T.Mesh(new T.PlaneGeometry(2,2),mat);quad.frustumCulled=false;qScene.add(quad);return {rt,qScene,qCam,mat,w:0,h:0,hdr}
 }
 try{fx=initFX()}catch(e){console.warn('Lens unavailable',e)}
 if(!fx){fxEnabled=false;$('fxToggle').textContent='LENS OFF'}
+const renderBufferSize=new T.Vector2();
+function captureSceneStats(w,h,kind){const r=renderer.info.render;perf.calls=r.calls;perf.triangles=r.triangles;perf.points=r.points;perf.buffer=w+'×'+h+' '+kind;}
+function refreshPerf(force=false){
+ if($('perfPanel').hidden)return;
+ const now=performance.now();if(!force&&now-perf.readoutAt<500)return;perf.readoutAt=now;
+ const g=iceMesh?.geometry,mat=iceMesh?.material;
+ const maps=mat?[mat.map,mat.normalMap,mat.roughnessMap]:[];
+ const mapBytes=maps.reduce((n,t)=>n+(t?.image?Math.ceil(t.image.width*t.image.height*4*4/3):0),0);
+ const lines=[BUILD_ID,'ICE: '+iceResolution,'ICE TRIANGLES: '+(g?.index?Math.round(g.index.count/3).toLocaleString():'—'),
+  'ICE MAPS (RGBA+mips est.): '+(mapBytes/1048576).toFixed(2)+' MiB',
+  'FPS: '+(perf.fps===null?'sampling during playback':perf.fps.toFixed(1))+(paused||done||!running?' (not playing)':''),
+  'CPU frame submit: '+perf.submitMs.toFixed(1)+' ms',
+  'SCENE: '+perf.calls+' draws / '+perf.triangles.toLocaleString()+' triangles / '+perf.points+' points',
+  'BUFFER: '+perf.buffer,'LENS: '+(fxEnabled&&fx?'ON / '+(fx.hdr?'HDR':'LDR'):'OFF')+' · '+(perf.auto?'AUTO '+lensCaps[perf.level]:'HIGH'),
+  'GL: '+(perf.lost?'CONTEXT LOST':renderer.capabilities.isWebGL2?'WebGL 2':'WebGL 1'),
+  'SHADER/RENDER ISSUES: '+perf.errors.length+(perf.errors.length?'\n'+perf.errors.slice(-2).join('\n'):' (none recorded)')];
+ $('perfReadout').textContent=lines.join('\n');$('qualityMode').textContent='QUALITY: '+(perf.auto?'AUTO':'HIGH');
+}
+function setPerfOpen(open){$('perfPanel').hidden=!open;$('perfToggle').setAttribute('aria-expanded',String(open));if(open)refreshPerf(true)}
+$('perfToggle').onclick=()=>setPerfOpen($('perfPanel').hidden);
+$('perfClose').onclick=()=>setPerfOpen(false);
+$('qualityMode').onclick=()=>{perf.auto=!perf.auto;perf.level=0;perf.slow=perf.fast=perf.frames=perf.ms=0;perf.changedAt=performance.now();if(ready)renderWorld();refreshPerf(true);};
+function samplePlayback(raw,ms){
+ if(!Number.isFinite(raw)||raw<=0)return;
+ if(raw>1){perf.frames=perf.ms=perf.slow=perf.fast=0;return;}
+ perf.frames++;perf.ms+=raw*1000;if(perf.ms<2000)return;
+ perf.fps=perf.frames*1000/perf.ms;perf.frames=perf.ms=0;
+ if(!perf.auto||!fxEnabled||!fx)return;
+ perf.slow=perf.fps<26?perf.slow+1:0;perf.fast=perf.fps>48?perf.fast+1:0;
+ if(ms-perf.changedAt>=6000){
+  if(perf.slow>=3&&perf.level<lensCaps.length-1){perf.level++;perf.changedAt=ms;perf.slow=perf.fast=0;}
+  else if(perf.fast>=5&&perf.level>0){perf.level--;perf.changedAt=ms;perf.slow=perf.fast=0;}
+ }
+}
 function renderWorld(){
- if(!fx||!fxEnabled){let v=new T.Vector2();renderer.getDrawingBufferSize(v);sm.uniforms.pixels.value=v.y/(2*Math.tan(camera.fov*Math.PI/360));renderer.setRenderTarget(null);renderer.render(scene,camera);return}
- try{let v=new T.Vector2();renderer.getDrawingBufferSize(v);const ratio=Math.min(1,1440/Math.max(v.x,v.y)),w=Math.max(2,Math.round(v.x*ratio)),h=Math.max(2,Math.round(v.y*ratio));if(w!==fx.w||h!==fx.h){fx.w=w;fx.h=h;fx.rt.setSize(w,h);fx.mat.uniforms.px.value.set(1/w,1/h);fx.mat.uniforms.resolutionScale.value=Math.max(.30,h/720)}
+ if(perf.lost)return;const began=performance.now();
+ if(!fx||!fxEnabled){const v=renderer.getDrawingBufferSize(renderBufferSize);sm.uniforms.pixels.value=v.y/(2*Math.tan(camera.fov*Math.PI/360));renderer.setRenderTarget(null);perf.phase='scene';renderer.render(scene,camera);captureSceneStats(v.x,v.y,'DIRECT');perf.submitMs=performance.now()-began;refreshPerf();return}
+ try{const v=renderer.getDrawingBufferSize(renderBufferSize);const ratio=Math.min(1,lensCaps[perf.auto?perf.level:0]/Math.max(v.x,v.y)),w=Math.max(2,Math.round(v.x*ratio)),h=Math.max(2,Math.round(v.y*ratio));if(w!==fx.w||h!==fx.h){fx.w=w;fx.h=h;fx.rt.setSize(w,h);fx.mat.uniforms.px.value.set(1/w,1/h);fx.mat.uniforms.resolutionScale.value=Math.max(.30,h/720)}
  // Camera matrices must correspond to this exact rendered frame, including seeks.
  camera.updateMatrixWorld(true);fx.mat.uniforms.inverseProjection.value.copy(camera.projectionMatrixInverse);fx.mat.uniforms.cameraWorld.value.copy(camera.matrixWorld);
- sm.uniforms.pixels.value=h/(2*Math.tan(camera.fov*Math.PI/360));renderer.setRenderTarget(fx.rt);renderer.clear();renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.clear();renderer.render(fx.qScene,fx.qCam)}
- catch(e){console.warn('Lens render fallback',e);fxEnabled=false;$('fxToggle').textContent='LENS OFF';renderWorld()}
+ sm.uniforms.pixels.value=h/(2*Math.tan(camera.fov*Math.PI/360));renderer.setRenderTarget(fx.rt);
+ const gl=renderer.getContext(),targetKey=w+'x'+h;
+ if(fx.checkedTarget!==targetKey){if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Incomplete lens framebuffer');fx.checkedTarget=targetKey;}
+ renderer.clear();perf.phase='scene';renderer.render(scene,camera);captureSceneStats(w,h,fx.hdr?'HDR':'LDR');
+ renderer.setRenderTarget(null);renderer.clear();perf.phase='lens';const previousErrors=perf.lensErrors;renderer.render(fx.qScene,fx.qCam);perf.phase='scene';
+ if(perf.lensErrors!==previousErrors)throw Error('Lens shader compilation failed');
+ perf.submitMs=performance.now()-began;refreshPerf()}
+ catch(e){recordRenderIssue('Lens fallback: '+e.message);console.warn('Lens render fallback',e);renderer.setRenderTarget(null);perf.phase='scene';fxEnabled=false;$('fxToggle').textContent='LENS OFF';renderWorld()}
 }
 $('clean').onclick=()=>document.body.classList.add('clean');$('stage').addEventListener('pointerdown',()=>document.body.classList.remove('clean'));document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('clean')});$('fxToggle').onclick=()=>{if(!fx)return;fxEnabled=!fxEnabled;$('fxToggle').textContent=fxEnabled?'LENS ON':'LENS OFF';if(paused||done)renderWorld()};
 const shadowInspect=$('shadowInspect');shadowInspect.hidden=!diagMode;
@@ -1486,7 +1545,7 @@ function update(t,dt){const z=-SPEED*t;let reveal=smooth(79,110,t);marchUniform.
 }
 function frame(ms){
  const raw=last?Math.max(0,(ms-last)/1000):0;last=ms;
- if(running&&!paused&&!done&&!document.hidden){let before=elapsed;
+ if(running&&!paused&&!done&&!document.hidden){samplePlayback(raw,ms);let before=elapsed;
   // From the last credit onward the scene clock owns the timeline, even if the audio stalls or ends.
   if(elapsed<111&&sound&&audioMaster&&!music.paused&&!music.ended&&Number.isFinite(music.currentTime))elapsed=cl(Math.max(elapsed,music.currentTime),0,duration);
   else elapsed=Math.min(duration,elapsed+Math.min(raw,.25));
@@ -1494,7 +1553,8 @@ function frame(ms){
   let d=elapsed-before;if(Math.abs(d)>.8)resetEffects(elapsed);
   update(elapsed,cl(d,0,.12));
   if(elapsed>=duration-.005){elapsed=duration;done=true;audioMaster=false;music.pause();update(duration,0);$('enter').textContent='ENTER NARSHE ›';$('pause').textContent='FINISHED'}
- }requestAnimationFrame(frame)
+ }else{perf.frames=perf.ms=perf.slow=perf.fast=0;}
+ refreshPerf();requestAnimationFrame(frame)
 }
 const APPROVED_ICE_ALBEDO='data:image/webp;base64,UklGRpgNAABXRUJQVlA4IIwNAAAwOwCdASqAAIAAPt1gqE4opaOiLBQMyRAbiUAYR4yNjAbsEO1Nt+9tA3RDe3aon3c4i+a/6p+9+ezg363NQ75v+Q8i3KVgI5R9kX53By/UecH6B/kegD/k+Tr9a/5PsI/zj/O83Q1J9tkqL324xB8P+HparhBbZfPyTrecL9MtB1fONjQ98rbNrGyUcCFq6zoAS29hq3qkULGO1zFE4KP+pbo7A+Yw5uMVpknviLfteNrrZyckv3iOpeqfy7Ns/QntCNQpR3t1kDptM/y+KSf5PQEuQH65lf1bwKlAxcDdLYif58PtmN5Br8iPOSb1pGyx099Zgthd5Uy8jVwPjJd4iQHJQbPhlMA8fFK+hjj+E2dVimsXjBmPANRTmxa+FFjEUH8udLyVJPfV/Qi3JOGROQptNSI3OxVKV7VIcz8UNpN/1U/e6l6UThqP6XR+B50OCOrhALpUIC9XcTVGYYdHkjkf5Lju84c+p9Se8DHzR5ivixjdIsFt+JRD67BFkzeuwAbsft937SUJnfaUz5Psg3Hyhamh7pcYRDrzQHorYPlqoEM05OBlMt2s4UkyrrxQfujOn2ktXkijdEgVdJVI1R7/K+DMjNo2elQu7/4dr5I8XiIWreg55zTdtsNTRZKcqAD+3SwFylYjbAg3jSuutIKXTuHvSUUI/cc1hZqxgq2Wmg5YJf9JxHN4Wp/EngnsX6/zXshse8zMKrYF+DlIeU2qqUQGSwDBAzozFjrOGU1r4b62vZ+VEtNsNUg5G16zi8+CWjcXFYq4J3hdA1wYP8ZQXxhhxIV4UtxNBgKw0S5m+bVmS1IAyrWpy1etSRBz4vo9ca59lG66iw/qZvzy7+aDxX/ZrJRfvO4MulFr9YUlYqVnhruSpQGCTDP6GQ+WYdSMafIvesukXJEbiXF3GYW77ZDmOp5aO+lagUfSxU5TY4l7ba6gbSW4mjmdDdMVQWfN0De725V4tmQKHnl4Hb7dgO7tR3HiuXfg3qLJzbTOkf1QG+TLBTUVCq2FZYhYrfiF+B1pbXrQxFk8lE4W6YZk79RHCGqnfpv5JnEfomIidbDcnOwBtuwVEQNr1Q1tHOriOITANoUl0NyzqpDkkjwW4pdpvPdQGpPu7k/r48kViCoctf9+xVFhdblePbjrbpfD6u1n86t1BUZ9l+vgoyScJUiNs2Q5bMHjuYE9BJ8drC9+aAj5FN3CsQ0coDOypVg0TOAZjQlyt0ddAvbhifAwzdqiX3BoIaFm6TPsv/ywzDfHz59KelimXJLWleM951twXdhJPc2f0bAgaBo1gdi4MN4KI4xctIaP9lb7aBdrbK4D8qPcXf4cta3bdnhHW4ydVt1KqXxJOFzK8u7+ENcNaW3cqxiDiD9Murt5xY2LC0oWqPXVQtq1/48OdrKXSxtS2eE53rvTGL9WuTPwdFwjQnjShZVzGuUCca7lGEEDhldDd/pgix5f1y3W7v0jlfWWDeLaV8Dotit1FeRq/FU1EZVFM5o9OfDT3lcKVyqAeNqaKMGafKtXG8XL+UX+3DOUxdwB9iYAXn9EvwjAa5Vtr+vJdeUSS+U0suyIpdy8uX1VsDb5hdwJWJc5XOsCfYNlZJeBJhk/jXmovhsCjwGLcvj61g2ft3yEZI59JBQcXzO0MJOpGUc7+eAuRz3xFhaYVRyIaphl+bD9rbYGGCQu4qhqxv3LcXb+g98I793rIJWRELnqPElLDc8LkqvVrL2iaNeTXhx78y5jtTK1i1Nw1ol33du+yebNquje66gws0P9FK4HX7zACpb5Z/eRTJy+1UQ3xYdJemuaHSjyFXWPwp6BrUMKY2oLyoPDg//bt4d1AUPfP+U5IP0caQGvqFCVh6VMd8pbOlMN/UaYFVIcPQkfabsHT/7DVh2hQvxHWEAtjs4CPfCDJ0sQAdYhFlQyc2z6AuEXP7KgldjVGP0UStmc1VtCrNr3rkXKBenPmiNnx+xLFYS6tAS5Lw3KV7qbZ3hO7osOeZPZQUu9WBWRv5Ihz4mu9ALyqDNQQOSILbt20f7hvYbl3irvHgZp5QOH+SaUiVQfi9QIOCOGRfG+faEqqkUvXs2C6waQq+GyfArAYPcjPGog/6cj8v7iegpeVMB66n9CbvAdUPommy8CxgW98+7er3hkB87DsBMEae5/9DoVFNf+eaqntzHKTb++AApCcYG86ToMsT2bRwfk3/3Y/Am/qRr/mpm2eVhA5/n2BusGBf1pTNCXcASCrCq/1UhN3NIWNd0irOmXHEoNiOg0dP0dG0bTbCH7hvU9r9p9vffDH141Nr8Z63To1zt9NMTY2NZ3Bm3eZ4AXLost2V09badZiAGVfqKbuhGx8bbyh6uOMq6v2izRLHUqJrwPqXA0dfSFdyvAlWVljC0HHjlAM8H7T7ePwOm4a9wh95OlVvmnRLqhXYMGhDWyIc+aBH71KSPQesNcihg2FGtVps8QyCSx0ffHuKsMS50Vtnt5V/pZ4hXr3fpIE9/d8grBYGpzidYcQTzoykoWNrE/8YjdS6N0YtAzSKRtu9wjd4iYit0wbNRAv1q1aEG1JZDZ4C96Uq5sqixfHWsSVrzirCEnK3QLGS4Jtn2SnYCdmFpS/gly7iIX6u6iIQSUBrsu47jaD2JAYNl6Gp15uPiwl2/FtbAvESvvNrC1qXWLOR5eoSpyaJc7elbZ1lsBi/UkJxMOyOhEJuXaz07HdxCqcLscIvsD5A1Z2lh5QB5Mpavbo/LxmlmHxvUyB80h/+9t9/FUlJ32zGsKzw2BAUr2qXXsX6gA1GwxAOlxnHRJUEbpmqLTPgHqN2KapCuowczLD0j11Bc08+KtXl6qzHSUGRRhcZ0Ucdfy7AFV+HgT/or1uK5mZWnkLJmTzxjVIOPnTQDHv7fyKx11K95QWRbJ/dZ+afZMX8gU+FoTmvwlxSdWRVffjIexGApbFgjtYPKahLKevddfVH9dNSszgakRAneO8BgEFenqrVR4FNqhCpd4xSWtTfWperSrRIztCfl0k0XyKWJn1x7wDWx2Rr1MND8td+1pymaaI1eNMc7KYGPXg7pzdXez5hHAMVOLyTLVkDbtxukt+poF9HuFh56do22kHEj1uArz5PxQTDXykWAF8/969Gw5q3UvPpc1goMuRVwa86EZ4J9vPh5wcFIqqMArBO87ECEb3yQ/EGHcV3DRzFvRVFn79PMhSmf22Cm0NsNQvj1FQm4dXV2eD3UvjA4duxJR/oa+0mGov6MAvkw1u1J+b+eCn+gNZ2K40mGtYgxivTQa8onmGMBttLxhEfBTqTJTgypaOYgLiRlECmZk68sTV1xcFe0N2cGH1gLBBRUNvwyGmrP3QSKUsYlKI55BqDZANTam/ZooBjskrRH9dBpp0bKFkPTTWRbAgnkNokGgpK87bblo3KgKOtf8euIjHIMXm2pKMtC8yNpqgqw+E0tB9FTqirVwJo8hdT47YYKNj6EinQ0SH4hxwKoVBSwTyWRaLNg+yCkKRsL0xAQL/dxWfEj1tz61vKmTnYpqyIDy7jx9tdGsZtJHshdwSp6+UQ+MzVNku1WDUeiGl7l/CM3WFgEt1yfu+dqyRYFfasH/Pll0EWmirCx3iSQNDnP+qmgPKpc9tYvWwltdhHDyouLVCZSsSvkP8sLM+cqgTIp6nvZpmO2iXT7dpHm837L97oc8zZFVxx64r/+EPniZM5rmJ4Dg9eYuwYHzEc/IpIih0dtwseuYIRak0lIDsANTv2GXcGizJSNqjzWtH5QgtwGnma/ucIxYWZl2+sN8ZZl+jXi9AKOcIxAeAcrZ6NDOijG4AqZq9M2UW/2kHR+GWu1ESgsbc0MsuVmbvTMAWhisW1otRK3YCiN5SFZ6zIGhtW0avZAfBBqziQV/nRTZqhTRZmpX3k5lj7psEKFhB8JMzBM0bTd1EUzFRF6CLQ9+94x/MpmtwM/SdB1PRZLcDg+5M018L9witj9MwdGhE7fGFiW/lS+VdVd1eHaruP4ayue4BGsLVXZ5Eau2btiqdPO6AJkwxNP1wODC1Cd4k17ERCCiOc1ArkOW2nD/WzQ+O8HOtlL2JxM05srGPIMgFV7R/4OUUG25gm8/DOJ4GRNNGLz5kMHvRQuuBS7Lx9mKJiGP1+0OpsC6J9bUoaqbXjWGb7RkkcKSs4VAMxgass3nHA70xiRUwuXceNOJs9n0WQ1YW5aaixVMoOZFEFnWTCauJRAleTS0Gf3lv7Jg5UBNPDVarv01i+S5avU94oehem/ufXo7E32hQ4cfDq1mpMhKlnIavASowZ0vvO/4j8QlQDjlosMJDB2o2jX0fOZzYivEHId8yGomZBLYE4Bg1XSAS/Ic+Thb8rP8cuTp6od+zyCPOYK4YNYdWb0bsOqBG3QzU8EysshwmwdJgakBYCQtabjwLZE1LeBFQzUNaK5MOVNU9USJ1z8hyJafWVVDC7GyuVif3Tf8BNZR5j3c8ew4MTAYOJGZC87ICQka5pJA5Nin9798okbb3mMn/dd2jkNb3H9Wi2rOdplcoaBAEsATJAFJQGWj0CBuH9rXinoF2eRQDpaWw1KDgVeb5JsMtLc8N+S1UzL0400XjN+IbfZGg8un5YoUXgzm4GEB2+CfpG1UAAA=';
 let iceMesh=null;
@@ -1614,7 +1674,7 @@ async function start(){const creditImage=new Image();creditImage.onload=()=>{};c
  let mats=tm;if(!mats){let snow=await checked('ORIGINAL SNOW',async()=>tiled(await tex(URLS.originalSnow)));mats=[snow,null,null,snow]}
  const [basalt,slate,shelfSnow,frost,paintedIce,talus]=painted||[];
  if(rebuilt){initRebuildEffects();for(const [i,layer] of printLayers.entries()){layer.mesh.material.map=i?rebuild.right:rebuild.left;layer.mesh.material.needsUpdate=true}}
- terrain(mats,paintedIce);addEastRidge(slate,shelfSnow);landscape({tree,boulder,cliff},talus);addForegroundFraming(boulder,slate,shelfSnow);addStudyShelves(tree,slate,shelfSnow);addWestCliff(basalt,shelfSnow,frost,iceAlbedo);addIndustrialSkyline();actor(escorts,-2.28,-3.10,0,2.42);actor(escorts,2.25,-1.50,2,2.35);actor(frames,0,1.75,4,2.18);resetEffects(0);ready=true;$('review').disabled=false;$('play').disabled=false;$('play').textContent='PLAY OPENING ▶';$('loadNote').textContent=loaded.length+' ASSETS READY'+(failed.length?' · '+failed.length+' FALLBACKS':' · ALL PRIMARY ASSETS LOADED');$('status').textContent='HD-2D / '+loaded.length+' ASSETS / '+BUILD_ID+' / '+iceResolution;if(diagMode)refreshDiagnostic();update(0,0);$('fade').style.opacity='0';requestAnimationFrame(frame)}
-start().catch(e=>{console.error(e);$('loadNote').textContent='PREVIEW ERROR: '+e.message});
+ terrain(mats,paintedIce);addEastRidge(slate,shelfSnow);landscape({tree,boulder,cliff},talus);addForegroundFraming(boulder,slate,shelfSnow);addStudyShelves(tree,slate,shelfSnow);addWestCliff(basalt,shelfSnow,frost,iceAlbedo);addIndustrialSkyline();actor(escorts,-2.28,-3.10,0,2.42);actor(escorts,2.25,-1.50,2,2.35);actor(frames,0,1.75,4,2.18);resetEffects(0);ready=true;$('review').disabled=false;$('play').disabled=false;$('play').textContent='PLAY OPENING ▶';$('loadNote').textContent=loaded.length+' ASSETS READY'+(failed.length?' · '+failed.length+' FALLBACKS':' · ALL PRIMARY ASSETS LOADED');$('status').textContent='HD-2D / '+loaded.length+' ASSETS / '+BUILD_ID+' / '+iceResolution;if(diagMode)refreshDiagnostic();update(0,0);if(new URLSearchParams(location.search).get('inspect')==='performance')setPerfOpen(true);$('fade').style.opacity='0';requestAnimationFrame(frame)}
+start().catch(e=>{recordRenderIssue('Startup: '+e.message);console.error(e);$('loadNote').textContent='PREVIEW ERROR: '+e.message});
 })();
 </script></body></html>
