@@ -96,7 +96,7 @@ const pondWindows=[
  new T.Vector3(16.98,4.55,-127.38)
 ];
 const furnacePulse={value:1}, furnaceGlows=[], stackMarkers=[], furnaceOpenings=[];
-const furnaceLevels={windows:1.04,steam:.32,smoke:.64,reflection:.90,spill:.12};
+const furnaceLevels={windows:1.14,steam:.28,smoke:.58,reflection:.82,spill:.045};
  const furnaceWash=[];
 const coldExhaust=new T.Color(0xa0b5ce),warmExhaust=new T.Color(0xffa15b);
 const stackMouths=[new T.Vector3(17.85,10.25,-130.05),new T.Vector3(18.95,8.95,-130.7)];
@@ -228,22 +228,31 @@ function addIndustrialSkyline(){
   const point=(u,v)=>new T.Vector3(centerX+(u-.5)*width,baseY+height*(1-v),facadeZ+.075);
   pondWindows[0].copy(point(.63,.55));pondWindows[1].copy(point(.69,.56));pondWindows[2].copy(point(.81,.67));
   stackMouths[0].copy(point(.685,.015));stackMouths[1].copy(point(.743,.015));
+  const overnightWindows=[[.085,.79],[.126,.94],[.165,.76],[.357,.82],[.404,.86],[.486,.87],[.543,.89],[.585,.79],[.630,.49],[.668,.49],[.731,.53],[.767,.394],[.773,.52],[.838,.675],[.875,.70],[.904,.785],[.926,.785]];
+  const windowUVs=[...overnightWindows,[.63,.55],[.69,.56],[.81,.67]];
   const glowMap=ctex(canvas(rebuild.town.image.width,rebuild.town.image.height,(ctx,w,h)=>{
    ctx.drawImage(rebuild.town.image,0,0,w,h);
    const pixels=ctx.getImageData(0,0,w,h),d=pixels.data;
    for(let i=0;i<d.length;i+=4){
     const r=d[i],g=d[i+1],b=d[i+2];
-    const heat=smooth(22,60,r-b)*smooth(72,158,r)*smooth(9,36,r-g);
-    d[i]=255;d[i+1]=Math.round(111+g*.27);d[i+2]=Math.round(25+b*.26);
+    const u=(i/4%w+.5)/w,v=(Math.floor(i/4/w)+.5)/h;
+    let nearWindow=0;
+    for(const [ax,ay] of windowUVs){
+     const dx=(u-ax)/.032,dy=(v-ay)/.052;
+     nearWindow=Math.max(nearWindow,1-smooth(.40,1.3,Math.hypot(dx,dy)));
+    }
+    const heat=nearWindow*smooth(28,82,r-b)*smooth(108,207,r)*smooth(5,29,r-g);
+    d[i]=255;d[i+1]=Math.round(96+g*.34);d[i+2]=Math.round(18+b*.24);
     d[i+3]=Math.round(d[i+3]*heat);
    }
    ctx.putImageData(pixels,0,0);
   }));
   glowMap.magFilter=T.NearestFilter;
-  const hotWindows=new T.Mesh(town.geometry,new T.MeshBasicMaterial({map:glowMap,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,toneMapped:false,opacity:.94}));
+  const hotWindows=new T.Mesh(town.geometry,new T.MeshBasicMaterial({map:glowMap,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,toneMapped:true,opacity:.94}));
+  hotWindows.material.color.setRGB(1.60,1.12,.86);
   hotWindows.position.copy(town.position);hotWindows.position.z+=.035;hotWindows.renderOrder=3;scene.add(hotWindows);
-  furnaceGlows.push({obj:hotWindows,gain:.90,offset:0});
-  const wash=new T.PointLight(0xff792f,88,17,2);wash.position.set(centerX+.5,3.4,facadeZ+3.1);scene.add(wash);furnaceWash.push(wash);
+  furnaceGlows.push({obj:hotWindows,gain:.93,offset:0});
+  const wash=new T.PointLight(0xff792f,46,13,2);wash.position.set(centerX+.5,3.4,facadeZ+3.1);scene.add(wash);furnaceWash.push(wash);
   addFactoryAtlasFX();
   // Keep the painted exhaust atlas; warm only the low, upwind cells in local sprite UV.
   for(const a of movingStacks){
@@ -254,27 +263,29 @@ function addIndustrialSkyline(){
     shader.vertexShader='varying vec2 vExhaustLocal;\n'+shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvExhaustLocal=uv;');
     shader.fragmentShader='uniform float furnacePulse; varying vec2 vExhaustLocal;\n'+shader.fragmentShader.replace('#include <map_fragment>',[
      '#include <map_fragment>',
-     'float low=1.-smoothstep(.12,.47,vExhaustLocal.y);',
-     'float upwind=1.-smoothstep(.22,.64,vExhaustLocal.x);',
-     'float heat=low*upwind*clamp(furnacePulse,0.,1.);',
+     // Raw sprite UV: heat originates at the existing stack pivot.
+     'vec2 fromMouth=(vExhaustLocal-vec2(18./112.,16./112.))/vec2(.27,.30);',
+     'float sourceHeat=exp(-dot(fromMouth,fromMouth)*1.65);',
+     'float heat=sourceHeat*clamp(furnacePulse,0.,1.);',
      'float lum=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));',
-     'vec3 warm=vec3(.72,.245,.067)*clamp(.55+lum,0.,1.);',
-     'diffuseColor.rgb=mix(diffuseColor.rgb,warm,heat*.86);'
+     'vec3 cold=mix(diffuseColor.rgb,lum*vec3(.76,.94,1.12),.58);',
+     'vec3 warm=lum*vec3(1.78,.80,.33);',
+     'diffuseColor.rgb=mix(cold,warm,heat*.83);'
     ].join('\n'));
    };
-   m.customProgramCacheKey=()=> 'narshe-exhaust-local-heat-v1';
+   m.customProgramCacheKey=()=> 'narshe-exhaust-local-heat-v2';
   }
-  for(const a of movingWindows)a.sprite.scale.set(1.23,1.16,1);
+  for(const a of movingWindows){a.sprite.scale.set(1.12,1.08,1);a.sprite.material.color.setRGB(1.35,1.05,.83);}
   for(let i=0;i<17;i++){
    const fog=new T.Sprite(new T.SpriteMaterial({map:stackPuffTex,color:0xc48b63,transparent:true,opacity:0,depthWrite:false,fog:false}));
    fog.renderOrder=3;scene.add(fog);surroundingSteam.push(fog);
   }
-  const overnightWindows=[[.085,.79],[.126,.94],[.165,.76],[.357,.82],[.404,.86],[.486,.87],[.543,.89],[.585,.79],[.630,.49],[.668,.49],[.731,.53],[.767,.394],[.773,.52],[.838,.675],[.875,.70],[.904,.785],[.926,.785]];
+  // Window anchors shared with the painted heat mask above.
   overnightWindows.forEach(([u,v],i)=>{
    const p=point(u,v);
-   const glow=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,toneMapped:false,opacity:.53}));
-   glow.position.copy(p);glow.position.z+=.045;glow.scale.setScalar(i%4===0?.98:.65);glow.renderOrder=3;scene.add(glow);furnaceGlows.push({obj:glow,gain:.43,offset:i*.16});
-   const light=new T.Mesh(new T.PlaneGeometry(i%4===0?.34:.18,.24),new T.MeshBasicMaterial({color:i%3===0?0xffa035:0xffc263,toneMapped:false,fog:false}));
+   const glow=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,toneMapped:true,opacity:.53}));
+   glow.position.copy(p);glow.position.z+=.045;glow.scale.setScalar(i%4===0?.78:.52);glow.renderOrder=3;scene.add(glow);furnaceGlows.push({obj:glow,gain:.31,offset:i*.16});
+   const light=new T.Mesh(new T.PlaneGeometry(i%4===0?.34:.18,.24),new T.MeshBasicMaterial({color:i%3===0?0xffa035:0xffc263,toneMapped:true,fog:false}));
    light.position.copy(p);light.position.z+=.018;scene.add(light);furnaceOpenings.push({material:light.material,base:light.material.color.clone(),offset:i*.13});
   });
   return;
@@ -333,21 +344,24 @@ function terrain(mats,paintedIce){
     'vec2 ray=cameraPosition.xz-center;vec2 toward=ray/max(length(ray),.001);',
     'vec2 across=vec2(-toward.y,toward.x);vec2 d=q-center;',
     'float along=dot(d,toward);float side=dot(d,across);',
-    'float row=floor(along*6.2);float shimmer=grainHash(vec2(row,float(i)+19.));',
-    'float width=.38+.46*shimmer+.075*max(along,0.);',
-    'float streak=exp(-pow(abs(side+(shimmer-.5)*.45)/width,2.));',
-    'float tail=exp(-pow(abs(along)/(along>0.?5.35:2.0),2.));',
-    'float band=1.-smoothstep(.16,.43,abs(fract(along*6.2)-.5));float flecks=(.035+.965*smoothstep(.34,.86,shimmer))*(.20+.80*band);',
-    'vec2 artUV=vec2(side/4.9+.5,1.-(along+2.15)/8.4);',
+    'float row=floor(along*4.4);float shimmer=grainHash(vec2(row,float(i)+19.));',
+    // Broaden the physical mirror ray for rough ice; the existing pond mask clips the result.
+    'float width=.83+.69*shimmer+.065*abs(along);',
+    'float streak=exp(-pow(abs(side+(shimmer-.5)*.58)/width,2.));',
+    'float tail=exp(-pow(abs(along)/(along>0.?6.4:5.2),2.));',
+    'float phase=along*4.4+shimmer*.24;float fw=min(.49,fwidth(phase));',
+    'float band=1.-smoothstep(.11,.34+fw,abs(fract(phase)-.5));',
+    'float flecks=(.045+.955*smoothstep(.27,.86,shimmer))*(.11+.89*mix(band,.36,smoothstep(.22,.49,fw)));',
+    'vec2 artUV=vec2(side/5.6+.5,1.-(along+5.2)/11.6);',
     'vec2 artTile=vec2(mod(iceFrame,6.),3.-floor(iceFrame/6.));',
     'float artMask=step(0.,artUV.x)*step(artUV.x,1.)*step(0.,artUV.y)*step(artUV.y,1.);',
     'float paintedGlint=texture2D(iceShimmer,(artTile+clamp(artUV,.012,.988))/vec2(6.,4.)).a*artMask;',
-    'reflection+=streak*tail*(flecks*1.20+hasShimmer*paintedGlint*.38);',
+    'reflection+=streak*tail*(flecks*1.38+hasShimmer*paintedGlint*.24);',
 
     '}',
     'float eastReflection=smoothstep(2.5,5.,q.x)*(1.-smoothstep(31.,47.,abs(q.y+99.)));float pondEdge=smoothstep(.35,.84,vIceMix)*eastReflection;',
     'outgoingLight+=vec3(.50,.25,.07)*edgeGlow*.17+vec3(.68,.32,.075)*townReflection*vIceMix*(1.-eastPond)*.14;',
-    'outgoingLight+=vec3(.94,.35,.072)*min(reflection,1.18)*pondEdge*furnaceReflection*furnacePulse;',
+    'outgoingLight+=vec3(.88,.31,.065)*min(reflection,.94)*pondEdge*furnaceReflection*furnacePulse;',
     'vec2 runway=(q-vec2(3.6,-149.))/vec2(5.4,10.);outgoingLight+=vec3(.38,.14,.032)*exp(-dot(runway,runway))*furnaceSpill*furnacePulse*(1.-vIceMix);',
     '#include <opaque_fragment>'].join('\n'));
  };
@@ -740,9 +754,9 @@ function updateIndustrial(t){
  const slow=Math.sin(t*2.7),shiver=Math.sin(t*5.9+.4);
  const heat=.88+.085*slow+.034*shiver;
  furnacePulse.value=heat;
- for(const light of furnaceWash)light.intensity=88*heat;
- function tint(material,cool,phase){
-  material.color.copy(coldExhaust).lerp(warmExhaust,(1-cool)*heat);
+ for(const light of furnaceWash)light.intensity=46*heat;
+ function tint(material,cool,phase,catchLight){
+  material.color.copy(coldExhaust).lerp(warmExhaust,(1-cool)*heat*catchLight);
   material.color.multiplyScalar(phase);
  }
  for(const [i,p] of surroundingSteam.entries()){
@@ -753,18 +767,18 @@ function updateIndustrial(t){
    y+age*(2.1+(i%3)*.72)+gust*.33,factoryFocusDepth.z+2.25+(i%3)*.8+age*2.8);
   p.scale.set(2.2+age*5.5,1.10+age*3.1,1);
   p.material.rotation=.18+gust*.24;
-  const cool=smooth(.09,.54,age);
-  tint(p.material,cool,.87);
+  const cool=smooth(.08,.48,age);
+  tint(p.material,cool,.90,.68);
   p.material.opacity=furnaceLevels.steam*smooth(0,.13,age)*(1-smooth(.49,1,age))*mix(heat,.72,cool);
  }
  for(const {obj,gain,offset} of furnaceGlows){
   obj.material.opacity=cl(furnaceLevels.windows*gain*(heat+.045*Math.sin(t*3.1+offset)),0,1);
  }
  for(const {material,base,offset} of furnaceOpenings){
-  material.color.copy(base).multiplyScalar(furnaceLevels.windows*(.85+.27*heat+.027*Math.sin(t*3.6+offset)));
+  material.color.copy(base).multiplyScalar(furnaceLevels.windows*(1.05+.37*heat+.035*Math.sin(t*3.6+offset)));
  }
  for(const [i,a] of movingWindows.entries()){
-  a.sprite.material.opacity=cl(.48*furnaceLevels.windows*(heat+.055*Math.sin(t*3.2+i)),0,1);
+  a.sprite.material.opacity=cl(.61*furnaceLevels.windows*(heat+.055*Math.sin(t*3.2+i)),0,1);
  }
  for(const [i,a] of movingStacks.entries()){
   a.sprite.material.opacity=furnaceLevels.smoke*(.92+.08*heat)*(i===0?1:.93);
@@ -779,8 +793,8 @@ function updateIndustrial(t){
    mouth.y+.17+5.8*life,mouth.z-1.8*life+plume*.40);
   p.scale.set(.54+2.9*life,.75+2.6*life,1);
   p.material.rotation=.28+plume*.46;
-  const cool=smooth(.06,.38,life);
-  tint(p.material,cool,.91);
+  const cool=smooth(.045,.35,life);
+  tint(p.material,cool,.94,.90);
   p.material.opacity=furnaceLevels.smoke*(i%2?.34:.47)*smooth(0,.045,life)*(1-smooth(.52,1,life))*mix(heat,1,cool);
  }
 }
@@ -797,14 +811,14 @@ function initFX(){
  const rt=new T.WebGLRenderTarget(1,1,{type:hdr?T.HalfFloatType:T.UnsignedByteType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:true,stencilBuffer:false});rt.texture.colorSpace=T.LinearSRGBColorSpace;
  rt.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType);
  const qScene=new T.Scene(),qCam=new T.Camera();
- const mat=new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,uniforms:{colorTex:{value:rt.texture},depthTex:{value:rt.depthTexture},px:{value:new T.Vector2(1,1)},near:{value:camera.near},far:{value:camera.far},focus:{value:11},rack:factoryFocus,strength:{value:1}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:[
- 'uniform sampler2D colorTex,depthTex;uniform vec2 px;uniform float near,far,focus,rack,strength;varying vec2 vUv;',
+ const mat=new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,uniforms:{colorTex:{value:rt.texture},depthTex:{value:rt.depthTexture},px:{value:new T.Vector2(1,1)},near:{value:camera.near},far:{value:camera.far},focus:{value:11},rack:factoryFocus,strength:{value:1},bloomFloor:{value:hdr?.76:.59}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:[
+ 'uniform sampler2D colorTex,depthTex;uniform vec2 px;uniform float near,far,focus,rack,strength,bloomFloor;varying vec2 vUv;',
  'float linearDepth(float d){return (near*far)/(far-(far-near)*d);}',
- 'vec3 warmBloom(vec3 c){float hot=smoothstep(.60,1.02,c.r);float warm=smoothstep(.10,.34,c.r-max(c.g,c.b));return min(max(c-vec3(.48,.22,.10),vec3(0.)),vec3(1.25,.55,.22))*hot*warm;}',
+ 'vec3 warmBloom(vec3 c){float hot=smoothstep(bloomFloor,bloomFloor+.31,c.r);float warm=smoothstep(.17,.43,c.r-max(c.g,c.b));return min(max(c-vec3(bloomFloor*.72,.25,.12),vec3(0.)),vec3(1.10,.46,.16))*hot*warm;}',
  'void main(){vec4 c=texture2D(colorTex,vUv);if(c.a<.01){gl_FragColor=vec4(0.);return;}float z=linearDepth(texture2D(depthTex,vUv).r);',
  'float foreground=(1.-smoothstep(3.0,9.5,z))*8.2;float initial=smoothstep(19.,65.,z)*2.6;float factoryPlane=smoothstep(4.,42.,abs(z-focus))*1.8;float coc=(mix(initial,factoryPlane,rack)+foreground)*strength;vec4 sum=c*4.;float wt=4.;vec3 centerHot=warmBloom(c.rgb);vec3 bloom=centerHot*.22;',
  'for(int i=0;i<8;i++){float a=float(i)*.785398;vec2 dir=vec2(cos(a),sin(a));vec2 o=dir*px*max(coc,.65);vec4 b=texture2D(colorTex,vUv+o);float bz=linearDepth(texture2D(depthTex,vUv+o).r);float w=step(.02,b.a)*(1.-smoothstep(3.,17.,abs(z-bz)));sum+=b*w;wt+=w;vec2 buv=vUv+dir*px*1.65;vec4 h=texture2D(colorTex,buv);float hz=linearDepth(texture2D(depthTex,buv).r);float hw=step(.02,h.a)*(1.-smoothstep(2.,11.,abs(z-hz)));bloom+=warmBloom(h.rgb)*.0975*hw;}',
- 'float detail=clamp(max(centerHot.r,centerHot.g),0.,1.);vec3 base=mix(c.rgb,sum.rgb/wt,clamp(coc*.39,0.,.88)*(1.-detail*.65));gl_FragColor=vec4(base+bloom*.24,c.a);',
+ 'float detail=clamp(max(centerHot.r,centerHot.g)*1.45,0.,1.);vec3 base=mix(c.rgb,sum.rgb/wt,clamp(coc*.39,0.,.88)*(1.-detail*.84));gl_FragColor=vec4(base+bloom*.18,c.a);',
  '#include <tonemapping_fragment>','#include <colorspace_fragment>','}'].join('\n')});
  qScene.add(new T.Mesh(new T.PlaneGeometry(2,2),mat));return {rt,qScene,qCam,mat,w:0,h:0}
 }
