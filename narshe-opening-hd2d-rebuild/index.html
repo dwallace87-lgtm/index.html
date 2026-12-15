@@ -17,11 +17,11 @@ body.clean #ui,body.clean #seekbar,body.clean #status{opacity:0;pointer-events:n
 /* Full-viewport fade above every scene layer, including credits and letterbox. Controls stay operable. */
 #fade{position:fixed;inset:0;width:100%;height:100%;transform:none;z-index:8;pointer-events:none}
 #ui,#seekbar,#status,#progress{z-index:9}body.clean #progress{opacity:0}body.shadowDiagnostic #status{opacity:1!important;z-index:11;background:#091321dd;padding:5px 8px;border-radius:4px;pointer-events:none}body.shadowDiagnostic #ui{opacity:1;pointer-events:auto}
-#perfPanel{position:fixed;top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));z-index:45;max-width:calc(100vw - 32px);padding:10px 12px;border:1px solid #50617d;border-radius:6px;background:#101a2bec;color:#dbe6fa;font:11px/1.45 system-ui,sans-serif;text-align:left}#perfPanel[hidden]{display:none}#perfReadout{white-space:pre-wrap;margin:0 0 8px;font:inherit;max-width:45ch}#perfPanel button{font:inherit;padding:6px;margin:2px;color:#e2eafb;background:#24354f;border:1px solid #60728b;border-radius:4px}body.clean #perfPanel{display:none}
-</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / ICE F12 — FINAL OPTIMIZATION</div><div id="ui"><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="shadowInspect" hidden>LAYERS: ALL</button><button id="icePick" title="Choose the original 512×512 ice texture">ICE TEXTURE</button><input id="iceFile" type="file" accept="image/png,image/webp,image/jpeg" hidden><button id="perfToggle" aria-expanded="false">PERF</button><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><aside id="perfPanel" hidden aria-label="Rendering diagnostics"><pre id="perfReadout">Waiting for assets…</pre><button id="qualityMode">QUALITY: HIGH</button><button id="perfClose">CLOSE</button></aside><div id="seekbar"><input id="seek" type="range" min="0" max="124" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 2:04</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>2:04 · HD-2D REBUILD · ICE F12 — FINAL OPTIMIZATION</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab66aad/EIeP-u1XFP9ZTqeMlei1g_Distant%20Worlds%20II%20Terra_s_%20Theme.mp3"></audio><script src="../narshe3d/three.min.js"></script><script>
+#perfPanel{position:fixed;top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));z-index:45;max-width:calc(100vw - 32px);padding:10px 12px;border:1px solid #50617d;border-radius:6px;background:#101a2bec;color:#dbe6fa;font:11px/1.45 system-ui,sans-serif;text-align:left}#perfPanel[hidden]{display:none}#perfReadout{overflow:auto;max-height:48vh;overflow-wrap:anywhere;white-space:pre-wrap;margin:0 0 8px;font:inherit;max-width:45ch}#perfPanel button{font:inherit;padding:6px;margin:2px;color:#e2eafb;background:#24354f;border:1px solid #60728b;border-radius:4px}body.clean #perfPanel{display:none}
+</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / ICE F12 — GPU CHECK</div><div id="ui"><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="shadowInspect" hidden>LAYERS: ALL</button><button id="icePick" title="Choose the original 512×512 ice texture">ICE TEXTURE</button><input id="iceFile" type="file" accept="image/png,image/webp,image/jpeg" hidden><button id="perfToggle" aria-expanded="false">PERF</button><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><aside id="perfPanel" hidden aria-label="Rendering diagnostics"><pre id="perfReadout">Waiting for assets…</pre><button id="qualityMode">QUALITY: HIGH</button><button id="perfClose">CLOSE</button></aside><div id="seekbar"><input id="seek" type="range" min="0" max="124" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 2:04</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>2:04 · HD-2D REBUILD · ICE F12 — GPU CHECK</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab66aad/EIeP-u1XFP9ZTqeMlei1g_Distant%20Worlds%20II%20Terra_s_%20Theme.mp3"></audio><script src="../narshe3d/three.min.js"></script><script>
 (()=>{'use strict';
 const T=THREE,$=s=>document.getElementById(s),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=(a,b,v)=>{const q=cl((v-a)/(b-a),0,1);return q*q*(3-2*q)},mix=(a,b,t)=>a+(b-a)*t;
-const BUILD_ID='ICE F12 — FINAL OPTIMIZATION';const diagMode=new URLSearchParams(window.location.search).get('inspect')==='shadow';
+const BUILD_ID='ICE F12 — GPU CHECK';const diagMode=new URLSearchParams(window.location.search).get('inspect')==='shadow';
 const shadowControl={value:1};let groundFxEnabled=true,diagnosticMode=0;
 if(diagMode)document.body.classList.add('shadowDiagnostic');
 const URLS={
@@ -33,7 +33,7 @@ const URLS={
  originalTerra:'../narshe3d-v10/assets/terra-directional.png',originalEscort:'../narshe3d-v12/assets/imperial-magitek-directional.png',originalSnow:'../narshe3d-v16/assets/floors/packed-snow.png'};
 let renderer;try{renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){$('loadNote').textContent='WebGL unavailable. Use a WebGL-capable browser.';return}
 // F12 local diagnostics; no telemetry.
-const perf={auto:new URLSearchParams(location.search).get('quality')==='auto',level:0,frames:0,ms:0,fps:null,slow:0,fast:0,changedAt:-Infinity,submitMs:0,calls:0,triangles:0,points:0,buffer:'—',errors:[],lensErrors:0,phase:'scene',lost:false,readoutAt:0};
+const perf={auto:new URLSearchParams(location.search).get('quality')==='auto',level:0,frames:0,ms:0,fps:null,slow:0,fast:0,changedAt:-Infinity,submitMs:0,calls:0,triangles:0,points:0,buffer:'—',errors:[],shaderErrors:0,lensErrors:0,audit:null,phase:'scene',lost:false,readoutAt:0};
 const lensCaps=[1440,1200,1024];
 function recordRenderIssue(message){const str=String(message).slice(0,180);if(!perf.errors.includes(str)){perf.errors.push(str);if(perf.errors.length>8)perf.errors.shift();}}
 if(renderer.debug){
@@ -41,7 +41,7 @@ if(renderer.debug){
  renderer.debug.checkShaderErrors=true;
  renderer.debug.onShaderError=(gl,program,vertex,fragment)=>{
   const detail=[gl.getProgramInfoLog(program),gl.getShaderInfoLog(vertex),gl.getShaderInfoLog(fragment)].filter(Boolean).join(' ').trim();
-  recordRenderIssue(perf.phase+' shader: '+(detail||'compile/link failure'));
+  perf.shaderErrors++;recordRenderIssue(perf.phase+' shader: '+(detail||'compile/link failure'));
   if(perf.phase==='lens')perf.lensErrors++;
   if(typeof previousShaderError==='function')previousShaderError(gl,program,vertex,fragment);else console.error('Shader error',detail);
  };
@@ -1378,8 +1378,62 @@ function refreshPerf(force=false){
   'SCENE: '+perf.calls+' draws / '+perf.triangles.toLocaleString()+' triangles / '+perf.points+' points',
   'BUFFER: '+perf.buffer,'LENS: '+(fxEnabled&&fx?'ON / '+(fx.hdr?'HDR':'LDR'):'OFF')+' · '+(perf.auto?'AUTO '+lensCaps[perf.level]:'HIGH'),
   'GL: '+(perf.lost?'CONTEXT LOST':renderer.capabilities.isWebGL2?'WebGL 2':'WebGL 1'),
-  'SHADER/RENDER ISSUES: '+perf.errors.length+(perf.errors.length?'\n'+perf.errors.slice(-2).join('\n'):' (none recorded)')];
+  'SHADER ERRORS: '+perf.shaderErrors,
+  'RENDER ISSUES: '+perf.errors.length+(perf.errors.length?'\n'+perf.errors.slice(-2).join('\n'):' (none recorded)')];
+ if(perf.audit)lines.push('','GPU SELF-TEST: '+perf.audit.status,...perf.audit.lines);
  $('perfReadout').textContent=lines.join('\n');$('qualityMode').textContent='QUALITY: '+(perf.auto?'AUTO':'HIGH');
+}
+// Opt-in device test: render the actual scene, not a separate shader demo.
+async function runGpuAudit(){
+ const audit=perf.audit={status:'RUNNING',lines:[]};setPerfOpen(true);
+ const gl=renderer.getContext(),saved={lens:fxEnabled,auto:perf.auto,level:perf.level,snow:snow.visible,study:document.body.classList.contains('study'),elapsed};
+ const tests=[{t:69,lens:true,snow:true},{t:90,lens:true,snow:true},{t:94,lens:true,snow:true},{t:112,lens:true,snow:true},{t:94,lens:false,snow:true},{t:94,lens:true,snow:false}];
+ const yieldFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+ const errors=()=>{const out=[];for(let i=0;i<16;i++){const e=gl.getError();if(e===gl.NO_ERROR)break;out.push('0x'+e.toString(16));if(e===gl.CONTEXT_LOST_WEBGL)break;}return out;};
+ const preErrors=errors();let failures=0,skips=0;
+ if(preErrors.length){audit.lines.push('Startup GL errors: '+preErrors.join(', '));failures++;}
+ if(perf.shaderErrors){audit.lines.push('Startup shader errors: '+perf.shaderErrors);failures++;}
+ if(failed.length)audit.lines.push('Asset fallbacks: '+failed.join(', '));
+ const albedo=iceMesh?.material?.map?.image;
+ if(albedo?.width!==512||albedo?.height!==512){audit.lines.push('FULL RES ICE: NOT LOADED');failures++;}
+ else audit.lines.push('FULL RES ICE: 512×512');
+ perf.auto=false;perf.level=0;
+ try{
+  for(const test of tests){
+   if(gl.isContextLost()||perf.lost)throw Error('WebGL context lost');
+   const name=clockText(test.t)+' '+(test.lens?'LENS':'DIRECT')+(test.snow?' / STORM':' / CLEAR');
+   if(test.lens&&!fx){audit.lines.push(name+': SKIPPED (lens unavailable)');skips++;refreshPerf(true);continue;}
+   audit.status='TESTING '+name;refreshPerf(true);await yieldFrame();
+   fxEnabled=test.lens;snow.visible=test.snow;document.body.classList.toggle('study',!test.snow);
+   elapsed=test.t;resetEffects(test.t);
+   const before=perf.shaderErrors,begin=performance.now();
+   update(test.t,0);gl.finish();
+   const programs=renderer.info.programs||[];
+   const linked=programs.filter(p=>p.program&&gl.isProgram(p.program)&&gl.getProgramParameter(p.program,gl.LINK_STATUS)).length;
+   const bad=programs.filter(p=>!p.program||!gl.isProgram(p.program)||!gl.getProgramParameter(p.program,gl.LINK_STATUS)).length;
+   // Read rendered pixels synchronously before the default framebuffer is discarded.
+   const size=renderer.getDrawingBufferSize(renderBufferSize),width=size.x,height=size.y;
+   const pixel=new Uint8Array(4);let min=765,max=0,visible=0;
+   for(const y of [.24,.48,.72])for(const x of [.20,.40,.60,.80]){
+    gl.readPixels(Math.min(width-1,Math.floor(width*x)),Math.min(height-1,Math.floor(height*y)),1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+    const rgb=pixel[0]+pixel[1]+pixel[2];min=Math.min(min,rgb);max=Math.max(max,rgb);if(pixel[3]>0&&rgb>0)visible++;
+   }
+   const glErrors=errors(),renderMs=performance.now()-begin;
+   const passed=programs.length>0&&linked>0&&bad===0&&perf.shaderErrors===before&&glErrors.length===0&&visible>0&&max>min&&(!test.lens||fxEnabled)&&!gl.isContextLost();
+   if(!passed)failures++;
+   audit.lines.push(name+': '+(passed?'PASS':'FAIL')+' ('+linked+' linked, '+Math.round(renderMs)+' ms)'+(bad?' / '+bad+' unlinked':'')+(glErrors.length?' / GL '+glErrors.join(','):'')+(!visible||max===min?' / blank sample':'')+(test.lens&&!fxEnabled?' / lens fallback':''));
+   refreshPerf(true);await yieldFrame();
+  }
+ }catch(e){failures++;audit.lines.push('Test stopped: '+e.message);recordRenderIssue('GPU audit: '+e.message);}
+ finally{
+  fxEnabled=saved.lens&&!!fx;snow.visible=saved.snow;perf.auto=saved.auto;perf.level=saved.level;document.body.classList.toggle('study',saved.study);
+  elapsed=saved.elapsed;resetEffects(elapsed);lastCredit=-2;
+  if(!perf.lost){try{update(elapsed,0)}catch(e){failures++;audit.lines.push('Restore failed: '+e.message);}}
+  $('fxToggle').textContent=fxEnabled?'LENS ON':'LENS OFF';
+  audit.status=failures?'FAIL / '+failures+' issue(s)':skips?'INCOMPLETE / '+skips+' skipped':'PASS — sampled frames';
+  audit.lines.push('Frame times include synchronous GPU readback; not FPS.');
+  refreshPerf(true);
+ }
 }
 function setPerfOpen(open){$('perfPanel').hidden=!open;$('perfToggle').setAttribute('aria-expanded',String(open));if(open)refreshPerf(true)}
 $('perfToggle').onclick=()=>setPerfOpen($('perfPanel').hidden);
@@ -1674,7 +1728,7 @@ async function start(){const creditImage=new Image();creditImage.onload=()=>{};c
  let mats=tm;if(!mats){let snow=await checked('ORIGINAL SNOW',async()=>tiled(await tex(URLS.originalSnow)));mats=[snow,null,null,snow]}
  const [basalt,slate,shelfSnow,frost,paintedIce,talus]=painted||[];
  if(rebuilt){initRebuildEffects();for(const [i,layer] of printLayers.entries()){layer.mesh.material.map=i?rebuild.right:rebuild.left;layer.mesh.material.needsUpdate=true}}
- terrain(mats,paintedIce);addEastRidge(slate,shelfSnow);landscape({tree,boulder,cliff},talus);addForegroundFraming(boulder,slate,shelfSnow);addStudyShelves(tree,slate,shelfSnow);addWestCliff(basalt,shelfSnow,frost,iceAlbedo);addIndustrialSkyline();actor(escorts,-2.28,-3.10,0,2.42);actor(escorts,2.25,-1.50,2,2.35);actor(frames,0,1.75,4,2.18);resetEffects(0);ready=true;$('review').disabled=false;$('play').disabled=false;$('play').textContent='PLAY OPENING ▶';$('loadNote').textContent=loaded.length+' ASSETS READY'+(failed.length?' · '+failed.length+' FALLBACKS':' · ALL PRIMARY ASSETS LOADED');$('status').textContent='HD-2D / '+loaded.length+' ASSETS / '+BUILD_ID+' / '+iceResolution;if(diagMode)refreshDiagnostic();update(0,0);if(new URLSearchParams(location.search).get('inspect')==='performance')setPerfOpen(true);$('fade').style.opacity='0';requestAnimationFrame(frame)}
-start().catch(e=>{recordRenderIssue('Startup: '+e.message);console.error(e);$('loadNote').textContent='PREVIEW ERROR: '+e.message});
+ terrain(mats,paintedIce);addEastRidge(slate,shelfSnow);landscape({tree,boulder,cliff},talus);addForegroundFraming(boulder,slate,shelfSnow);addStudyShelves(tree,slate,shelfSnow);addWestCliff(basalt,shelfSnow,frost,iceAlbedo);addIndustrialSkyline();actor(escorts,-2.28,-3.10,0,2.42);actor(escorts,2.25,-1.50,2,2.35);actor(frames,0,1.75,4,2.18);resetEffects(0);ready=true;$('review').disabled=false;$('play').disabled=false;$('play').textContent='PLAY OPENING ▶';$('loadNote').textContent=loaded.length+' ASSETS READY'+(failed.length?' · '+failed.length+' FALLBACKS':' · ALL PRIMARY ASSETS LOADED');$('status').textContent='HD-2D / '+loaded.length+' ASSETS / '+BUILD_ID+' / '+iceResolution;if(diagMode)refreshDiagnostic();update(0,0);const inspect=new URLSearchParams(location.search).get('inspect');if(inspect==='performance')setPerfOpen(true);if(inspect==='gpu'){$('play').disabled=true;$('review').disabled=true;$('play').textContent='GPU CHECK RUNNING';await runGpuAudit();$('play').disabled=false;$('review').disabled=false;$('play').textContent='PLAY OPENING ▶';}$('fade').style.opacity='0';requestAnimationFrame(frame)}
+start().catch(e=>{recordRenderIssue('Startup: '+e.message);console.error(e);$('loadNote').textContent='PREVIEW ERROR: '+e.message;if(new URLSearchParams(location.search).get('inspect')==='gpu'){$('perfPanel').hidden=false;$('perfReadout').textContent='GPU CHECK FAILED AT STARTUP: '+e.message;}});
 })();
 </script></body></html>
