@@ -67,6 +67,9 @@ function roadMask(x,z){
  return 1-smooth(shoulder-.65,shoulder+.65,Math.abs(offset));
 }
 const roadLights=[new T.Vector2(),new T.Vector2(),new T.Vector2()];
+// Shared per-frame alpha masks for ground-conforming Magitek silhouettes.
+const marchingShadowMasks=[{value:null},{value:null},{value:null}];
+const marchingShadowHeights=[2.42,2.35,2.18];
 const height=(x,z)=>{const distance=Math.abs(x-roadCenter(z));let base=.025*Math.sin(z*.3)+.018*Math.cos(x*.6+z*.4)+smooth(4.1,13,distance)*(.40+.25*Math.sin(z*.2+x*.45)+.12*Math.sin(z*.65));const edge=8.7+Math.sin(z*.18+Math.sign(x))*1.05+Math.sin(z*.49)*.32;const bank=smooth(edge,edge+3.4,distance)*(.55+.55*Math.sin(z*.27)**2);return mix(base+bank-.032*roadMask(x,z),-.085,pondMask(x,z))};
 function cropTexture(im,x,y,w,h){return ctex(canvas(w,h,c=>c.drawImage(im,x,y,w,h,0,0,w,h)))}
 function materials(t){let im=t.image,w=Math.floor(im.width/2),h=Math.floor(im.height/2);return [cropTexture(im,0,0,w,h),cropTexture(im,w,0,w,h),cropTexture(im,0,h,w,h),cropTexture(im,w,h,w,h)].map(tiled)}
@@ -324,9 +327,9 @@ function terrain(mats,paintedIce){
  const surfaceMat=new T.MeshStandardMaterial({map:snowTile,bumpMap:mats[0],bumpScale:.025,color:0xb3c5e9,vertexColors:true,roughness:.72,metalness:.025});
  const pathTex=mats[3]||snowTile,iceTex=mats[1]||snowTile;
  surfaceMat.onBeforeCompile=shader=>{
-  shader.uniforms.roadLights={value:roadLights};shader.uniforms.iceFrame=iceFrame;shader.uniforms.iceShimmer={value:rebuild.shimmer||iceTex};shader.uniforms.hasShimmer={value:rebuild.shimmer?1:0};shader.uniforms.furnacePulse=furnacePulse;shader.uniforms.furnaceReflection={value:furnaceLevels.reflection};shader.uniforms.furnaceSpill={value:furnaceLevels.spill};shader.uniforms.pondWindows={value:pondWindows};shader.uniforms.paintedIce={value:paintedIce||iceTex};shader.uniforms.usePaintedIce={value:paintedIce?1:0};shader.uniforms.pathTex={value:pathTex};shader.uniforms.iceTex={value:iceTex};shader.uniforms.marchZ=marchUniform;shader.uniforms.ridgeZ=ridgeLightUniform;
+  shader.uniforms.roadLights={value:roadLights};shader.uniforms.shadowMaskA=marchingShadowMasks[0];shader.uniforms.shadowMaskB=marchingShadowMasks[1];shader.uniforms.shadowMaskC=marchingShadowMasks[2];shader.uniforms.shadowHeights={value:marchingShadowHeights};shader.uniforms.iceFrame=iceFrame;shader.uniforms.iceShimmer={value:rebuild.shimmer||iceTex};shader.uniforms.hasShimmer={value:rebuild.shimmer?1:0};shader.uniforms.furnacePulse=furnacePulse;shader.uniforms.furnaceReflection={value:furnaceLevels.reflection};shader.uniforms.furnaceSpill={value:furnaceLevels.spill};shader.uniforms.pondWindows={value:pondWindows};shader.uniforms.paintedIce={value:paintedIce||iceTex};shader.uniforms.usePaintedIce={value:paintedIce?1:0};shader.uniforms.pathTex={value:pathTex};shader.uniforms.iceTex={value:iceTex};shader.uniforms.marchZ=marchUniform;shader.uniforms.ridgeZ=ridgeLightUniform;
   shader.vertexShader='attribute float routeMix;attribute float iceMix;varying float vRouteMix;varying float vIceMix;varying vec2 vSnowWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRouteMix=routeMix;vIceMix=iceMix;vSnowWorld=position.xz;');
-  shader.fragmentShader='uniform vec3 pondWindows[3];uniform vec2 roadLights[3];uniform float furnacePulse,furnaceReflection,furnaceSpill,iceFrame,hasShimmer;uniform sampler2D iceShimmer;uniform sampler2D pathTex;uniform sampler2D iceTex,paintedIce;uniform float usePaintedIce;uniform float marchZ,ridgeZ;varying float vRouteMix;varying float vIceMix;varying vec2 vSnowWorld;\nfloat grainHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n'+shader.fragmentShader
+  shader.fragmentShader='uniform vec3 pondWindows[3];uniform vec2 roadLights[3];uniform sampler2D shadowMaskA,shadowMaskB,shadowMaskC;uniform float shadowHeights[3];uniform float furnacePulse,furnaceReflection,furnaceSpill,iceFrame,hasShimmer;uniform sampler2D iceShimmer;uniform sampler2D pathTex;uniform sampler2D iceTex,paintedIce;uniform float usePaintedIce;uniform float marchZ,ridgeZ;varying float vRouteMix;varying float vIceMix;varying vec2 vSnowWorld;\nfloat grainHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat armorShadow(sampler2D mask,vec2 delta,float h){float v=(delta.y-.06)/max(h*1.60-.06,.01);vec2 uv=vec2((delta.x+1.25*v)/(h*.92)+.5,v);if(uv.x<-.04||uv.x>1.04||v<-.04||v>1.04)return 0.;float r=mix(.008,.030,clamp(v,0.,1.));vec2 d=vec2(r,r*.70);float a=texture2D(mask,clamp(uv,0.,1.)).a*.40; a+=.15*(texture2D(mask,clamp(uv+vec2(d.x,0.),0.,1.)).a+texture2D(mask,clamp(uv-vec2(d.x,0.),0.,1.)).a+texture2D(mask,clamp(uv+vec2(0.,d.y),0.,1.)).a+texture2D(mask,clamp(uv-vec2(0.,d.y),0.,1.)).a);float border=smoothstep(-.025,.025,uv.x)*smoothstep(-.025,.025,1.-uv.x)*smoothstep(-.025,.025,v)*smoothstep(-.025,.04,1.-v);return smoothstep(.07,.86,a)*mix(.66,.35,clamp(v,0.,1.))*border;}\nfloat footContactShadow(vec2 d){vec2 p=(d-vec2(.04,.16))/vec2(.72,.54);return .22*exp(-dot(p,p)*2.4);}\n'+shader.fragmentShader
    .replace('#include <map_fragment>','#include <map_fragment>\nvec3 path=texture2D(pathTex,vMapUv*1.14).rgb;vec3 ice=texture2D(iceTex,vMapUv*.85).rgb;\nfloat eastPond=usePaintedIce*smoothstep(2.5,5.,vSnowWorld.x)*(1.-smoothstep(23.,45.,abs(vSnowWorld.y+99.)));\nvec2 eastUV=(vSnowWorld-vec2(8.2,-91.))/vec2(7.,23.)+.5;\nice=mix(ice,texture2D(paintedIce,eastUV).rgb*vec3(.49,.57,.69),eastPond);float road=vRouteMix*(1.-smoothstep(.08,.90,vIceMix));\nfloat packedGrain=clamp(dot(path,vec3(.2126,.7152,.0722))-.48,-.28,.28);\nfloat scuff=sin(vSnowWorld.y*.91+vSnowWorld.x*1.25)*sin(vSnowWorld.x*1.43-vSnowWorld.y*.34);\nvec3 compacted=diffuseColor.rgb*vec3(.75,.82,.93)*(1.+packedGrain*.32+scuff*.045);\ndiffuseColor.rgb=mix(diffuseColor.rgb,compacted,road*.91);\ndiffuseColor.rgb=mix(diffuseColor.rgb,ice*vec3(.70,.86,1.),vIceMix*.85);\nfloat stratum=smoothstep(.28,.73,sin(floor(vSnowWorld.y*12.)*.33+floor(abs(vSnowWorld.x)*17.)*.23));\nfloat snowbank=smoothstep(8.,9.8,abs(vSnowWorld.x))*(1.-smoothstep(10.,13.,abs(vSnowWorld.x)));\ndiffuseColor.rgb*=1.-snowbank*stratum*.24*(1.-vIceMix);')
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.63,vRouteMix*(1.-vIceMix));\nroughnessFactor=mix(roughnessFactor,.31,vIceMix);')
    .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.24,vIceMix);')
@@ -346,6 +349,11 @@ function terrain(mats,paintedIce){
     'outgoingLight+=vec3(.92,.49,.18)*goldCore*(.38+scintilla*1.20)*(1.-vIceMix*.5);',
     'outgoingLight+=vec3(.36,.14,.24)*roseFringe*(.52+snowLuma*.24)*(1.-vIceMix*.5);',
     'outgoingLight+=vec3(.24,.42,.78)*scintilla*.26*(1.-vIceMix);',
+    // Project the three animated alpha masks on the same snow surface, not overlapping quads.
+    'float sa=armorShadow(shadowMaskA,q-roadLights[0],shadowHeights[0]);float sb=armorShadow(shadowMaskB,q-roadLights[1],shadowHeights[1]);float sc=armorShadow(shadowMaskC,q-roadLights[2],shadowHeights[2]);',
+    'float contact=max(footContactShadow(q-roadLights[0]),max(footContactShadow(q-roadLights[1]),footContactShadow(q-roadLights[2])));',
+    'float shade=clamp(max(sa,max(sb,sc))+contact*(1.-max(sa,max(sb,sc))),0.,.79);',
+    'outgoingLight=mix(outgoingLight,outgoingLight*vec3(.30,.44,.69),shade);',
     'float reflection=0.;',
     'for(int i=0;i<3;i++){vec3 lamp=pondWindows[i];',
     'float t=clamp((cameraPosition.y+.085)/max(cameraPosition.y+lamp.y+.17,.01),0.,1.);',
@@ -753,10 +761,8 @@ function cleanSprite(ctx,w,h){
 }
 function animationFrames(t){let im=t.image,cw=Math.floor(im.width/3),ch=Math.floor(im.height/2),out=[];for(let i=0;i<6;i++){let c=canvas(cw,ch,c=>c.drawImage(im,i%3*cw,Math.floor(i/3)*ch,cw,ch,0,0,cw,ch));let ctx=c.getContext('2d'),p=cleanSprite(ctx,cw,ch),x0=cw,y0=ch,x1=0,y1=0,transparent=0;for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){let a=p[(y*cw+x)*4+3];if(a<16)transparent++;if(a>80){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}}if(transparent<cw*ch*.10||x1<=x0||y1<=y0)throw Error('Sprite alpha invalid');let w=x1-x0+1,h=y1-y0+1,ratio=Math.min(192/cw,190/ch);let tile=canvas(208,208,ctx=>{ctx.imageSmoothingEnabled=false;ctx.drawImage(c,x0,y0,w,h,Math.round((208-w*ratio)/2),Math.round(201-h*ratio),Math.round(w*ratio),Math.round(h*ratio))});let f=ctex(tile);f.magFilter=f.minFilter=T.NearestFilter;f.generateMipmaps=false;out.push(f)}return out}
 function legacyFrames(t){let im=t.image,frames=[];for(let i=0;i<6;i++){let f=cropTexture(im,(i+4)*96,3*112,96,112);f.magFilter=f.minFilter=T.NearestFilter;f.generateMipmaps=false;frames.push(f)}return frames}
-const shadowTex=ctex(canvas(128,64,c=>{let g=c.createRadialGradient(64,32,0,64,32,64);g.addColorStop(0,'rgba(6,12,31,.78)');g.addColorStop(.44,'rgba(6,12,31,.52)');g.addColorStop(1,'rgba(6,12,31,0)');c.fillStyle=g;c.fillRect(0,0,128,64)}));
 const glowTex=ctex(canvas(64,64,c=>{let g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,195,105,.75)');g.addColorStop(.24,'rgba(255,146,49,.35)');g.addColorStop(1,'rgba(255,110,20,0)');c.fillStyle=g;c.fillRect(0,0,64,64)}));
 const actors=[];function actor(frames,x,z,phase,h){let root=new T.Group();scene.add(root);let m=new T.SpriteMaterial({map:frames[0],color:0xf0e5e5,transparent:false,alphaTest:.24,fog:true,toneMapped:false});let sp=new T.Sprite(m);sp.center.set(.5,.035);sp.scale.set(h,h,1);root.add(sp);
- let sh=new T.Mesh(new T.PlaneGeometry(1.8,3.2),new T.MeshBasicMaterial({map:shadowTex,color:0x182745,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));sh.rotation.x=-Math.PI/2;sh.rotation.z=.33;sh.position.set(.22,.035,1.1);root.add(sh);
  // The old independent halo floated above the walking atlas. Illuminate the actual painted
  // warm pixels instead, inside the sprite's own alpha-tested surface and animation frame.
  const lampPulse={value:1};
@@ -775,11 +781,9 @@ const actors=[];function actor(frames,x,z,phase,h){let root=new T.Group();scene.
  };
  m.customProgramCacheKey=()=> 'narshe-armor-attached-gold-lamp-v2';
  let light=new T.PointLight(0xffc178,21,6.4,2);light.position.set(0,.52,-.34);root.add(light);
- // Project the actual sprite silhouette onto the snow, in the direction opposite the warm key.
- const shadowGeo=new T.BufferGeometry(),L=h*1.60,W=h*.92;shadowGeo.setAttribute('position',new T.Float32BufferAttribute([-W*.5,.018,.06, W*.5,.018,.06, -W*.5-1.25,.028,L, W*.5-1.25,.028,L],3));shadowGeo.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,0,1,1,1],2));shadowGeo.setIndex([0,2,1,1,2,3]);
- const shadowMat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,uniforms:{mask:{value:frames[0]}},vertexShader:'varying vec2 vUV;void main(){vUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D mask;varying vec2 vUV;void main(){float a=texture2D(mask,vUV).a;gl_FragColor=vec4(.055,.098,.195,smoothstep(.12,.70,a)*mix(.73,.39,vUV.y));}'});
- const silhouette=new T.Mesh(shadowGeo,shadowMat);silhouette.renderOrder=1;root.add(silhouette);
- actors.push({root,sp,frames,x,z,phase,h,light,lampPulse,silhouette,lastStep:-1})}
+ const shadowIndex=actors.length;
+ marchingShadowMasks[shadowIndex].value=frames[0];marchingShadowHeights[shadowIndex]=h;
+ actors.push({root,sp,frames,x,z,phase,h,light,lampPulse,shadowIndex,lastStep:-1})}
 const footTex=ctex(canvas(32,32,c=>{
  const rows=[[13,19],[10,22],[8,24],[8,23],[9,22],[10,21],[11,20],[12,19]];
  rows.forEach(([l,r],i)=>{
@@ -1092,7 +1096,7 @@ function update(t,dt){const z=-SPEED*t;let reveal=smooth(79,110,t);marchUniform.
  const footPhase=t*3.1+a.phase/3-step;
  const settle=smooth(0,.18,footPhase)*(1-smooth(.48,.89,footPhase));
  a.sp.position.y=-.158*settle+.034*smooth(.75,.89,footPhase)*(1-smooth(.90,1,footPhase));
- if(a.sp.material.map!==a.frames[frame]){a.sp.material.map=a.frames[frame];a.sp.material.needsUpdate=true;a.silhouette.material.uniforms.mask.value=a.frames[frame]}
+ if(a.sp.material.map!==a.frames[frame]){a.sp.material.map=a.frames[frame];a.sp.material.needsUpdate=true;marchingShadowMasks[a.shadowIndex].value=a.frames[frame]}
  a.light.position.y=.52+a.sp.position.y;
  a.lampPulse.value=.91+.09*Math.sin(t*3+a.phase);
  a.light.intensity=20+1.4*Math.sin(t*3+a.phase);if(step!==a.lastStep){if(!rebuild.powder&&step>=0){const p=footContact(a,step);puff(p.x,p.z)}stepChanged=true;a.lastStep=step}}
