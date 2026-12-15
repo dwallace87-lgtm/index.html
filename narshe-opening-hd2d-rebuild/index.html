@@ -46,7 +46,20 @@ async function model(url){let res=await fetch(url);if(!res.ok)throw Error('GLB H
 function place(m,x,z,h,rot=0,sx=1,parent=scene){if(!m)return null;let o=new T.Mesh(m.g,m.mat),s=h/Math.max(m.sz.y,.001);o.scale.set(s*sx,s,s);o.position.set(x,height(x,z)-.045,z);o.rotation.y=rot;parent.add(o);return o}
 const ponds=[{x:11.7,z:-22,rx:6.1,rz:9.0},{x:-11.3,z:-58,rx:5.3,rz:8.5},{x:8.2,z:-91,rx:3.4,rz:12.5}];
 function pondMask(x,z){let k=0;for(const p of ponds){let r=((x-p.x)/p.rx)**2+((z-p.z)/p.rz)**2+.07*Math.sin(z*2.1+x*.7)+.04*Math.cos(x*2.9-z*.9);k=Math.max(k,1-smooth(.83,1.15,r))}return k}
-const height=(x,z)=>{let base=.025*Math.sin(z*.3)+.018*Math.cos(x*.6+z*.4)+smooth(4.1,13,Math.abs(x))*(.40+.25*Math.sin(z*.2+x*.45)+.12*Math.sin(z*.65));const edge=8.7+Math.sin(z*.18+Math.sign(x))*1.05+Math.sin(z*.49)*.32;const bank=smooth(edge,edge+3.4,Math.abs(x))*(.55+.55*Math.sin(z*.27)**2);return mix(base+bank,-.085,pondMask(x,z))};
+function roadCenter(z){
+ const d=-z;
+ return -.95*smooth(13,43,d)+1.45*smooth(45,93,d)+3.10*smooth(99,157.5,d);
+}
+function roadHalfWidth(z){
+ return 3.38+.30*Math.sin(z*.083)+.28*smooth(105,155,-z);
+}
+function roadMask(x,z){
+ const offset=x-roadCenter(z),side=Math.sign(offset);
+ const shoulder=roadHalfWidth(z)+.17*Math.sin(z*.59+side*2.2)+.10*Math.sin(z*1.37+side*1.3);
+ return 1-smooth(shoulder-.65,shoulder+.65,Math.abs(offset));
+}
+const roadLights=[new T.Vector2(),new T.Vector2(),new T.Vector2()];
+const height=(x,z)=>{const distance=Math.abs(x-roadCenter(z));let base=.025*Math.sin(z*.3)+.018*Math.cos(x*.6+z*.4)+smooth(4.1,13,distance)*(.40+.25*Math.sin(z*.2+x*.45)+.12*Math.sin(z*.65));const edge=8.7+Math.sin(z*.18+Math.sign(x))*1.05+Math.sin(z*.49)*.32;const bank=smooth(edge,edge+3.4,distance)*(.55+.55*Math.sin(z*.27)**2);return mix(base+bank-.032*roadMask(x,z),-.085,pondMask(x,z))};
 function cropTexture(im,x,y,w,h){return ctex(canvas(w,h,c=>c.drawImage(im,x,y,w,h,0,0,w,h)))}
 function materials(t){let im=t.image,w=Math.floor(im.width/2),h=Math.floor(im.height/2);return [cropTexture(im,0,0,w,h),cropTexture(im,w,0,w,h),cropTexture(im,0,h,w,h),cropTexture(im,w,h,w,h)].map(tiled)}
 function packedSnow(){
@@ -134,8 +147,8 @@ function updateRebuildEffects(t,z){
    const f=Math.floor((t-stepTime)*20);
    p.sprite.visible=k>=0&&f>=0&&f<16;
    if(!p.sprite.visible)continue;
-   const x=a.x+(k%2?.32:-.32),zz=stepZ(a,k)+.15;
-   p.sprite.position.set(x,height(x,zz)+.065,zz);
+   const contact=footContact(a,k);
+   p.sprite.position.set(contact.x,contact.y+.065,contact.z);
    setAtlasFrame(p,f);
   }
  }
@@ -269,16 +282,16 @@ function terrain(mats,paintedIce){
  const surfaceMat=new T.MeshStandardMaterial({map:snowTile,bumpMap:mats[0],bumpScale:.025,color:0xb3c5e9,vertexColors:true,roughness:.72,metalness:.025});
  const pathTex=mats[3]||snowTile,iceTex=mats[1]||snowTile;
  surfaceMat.onBeforeCompile=shader=>{
-  shader.uniforms.iceFrame=iceFrame;shader.uniforms.iceShimmer={value:rebuild.shimmer||iceTex};shader.uniforms.hasShimmer={value:rebuild.shimmer?1:0};shader.uniforms.furnacePulse=furnacePulse;shader.uniforms.pondWindows={value:pondWindows};shader.uniforms.paintedIce={value:paintedIce||iceTex};shader.uniforms.usePaintedIce={value:paintedIce?1:0};shader.uniforms.pathTex={value:pathTex};shader.uniforms.iceTex={value:iceTex};shader.uniforms.marchZ=marchUniform;shader.uniforms.ridgeZ=ridgeLightUniform;
+  shader.uniforms.roadLights={value:roadLights};shader.uniforms.iceFrame=iceFrame;shader.uniforms.iceShimmer={value:rebuild.shimmer||iceTex};shader.uniforms.hasShimmer={value:rebuild.shimmer?1:0};shader.uniforms.furnacePulse=furnacePulse;shader.uniforms.pondWindows={value:pondWindows};shader.uniforms.paintedIce={value:paintedIce||iceTex};shader.uniforms.usePaintedIce={value:paintedIce?1:0};shader.uniforms.pathTex={value:pathTex};shader.uniforms.iceTex={value:iceTex};shader.uniforms.marchZ=marchUniform;shader.uniforms.ridgeZ=ridgeLightUniform;
   shader.vertexShader='attribute float routeMix;attribute float iceMix;varying float vRouteMix;varying float vIceMix;varying vec2 vSnowWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRouteMix=routeMix;vIceMix=iceMix;vSnowWorld=position.xz;');
-  shader.fragmentShader='uniform vec3 pondWindows[3];uniform float furnacePulse,iceFrame,hasShimmer;uniform sampler2D iceShimmer;uniform sampler2D pathTex;uniform sampler2D iceTex,paintedIce;uniform float usePaintedIce;uniform float marchZ,ridgeZ;varying float vRouteMix;varying float vIceMix;varying vec2 vSnowWorld;\nfloat grainHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n'+shader.fragmentShader
-   .replace('#include <map_fragment>','#include <map_fragment>\nvec3 path=texture2D(pathTex,vMapUv*1.14).rgb;vec3 ice=texture2D(iceTex,vMapUv*.85).rgb;\nfloat eastPond=usePaintedIce*smoothstep(1.,5.,vSnowWorld.x)*(1.-smoothstep(12.,15.,abs(vSnowWorld.y+91.)));\nvec2 eastUV=(vSnowWorld-vec2(8.2,-91.))/vec2(7.,23.)+.5;\nice=mix(ice,texture2D(paintedIce,eastUV).rgb*vec3(.49,.57,.69),eastPond);diffuseColor.rgb=mix(diffuseColor.rgb,path*vec3(.72,.81,.96),vRouteMix*.78);diffuseColor.rgb=mix(diffuseColor.rgb,ice*vec3(.70,.86,1.),vIceMix*.76);\nfloat stratum=smoothstep(.28,.73,sin(floor(vSnowWorld.y*12.)*.33+floor(abs(vSnowWorld.x)*17.)*.23));\nfloat snowbank=smoothstep(8.,9.8,abs(vSnowWorld.x))*(1.-smoothstep(10.,13.,abs(vSnowWorld.x)));\ndiffuseColor.rgb*=1.-snowbank*stratum*.24*(1.-vIceMix);')
-   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.31,vIceMix);')
+  shader.fragmentShader='uniform vec3 pondWindows[3];uniform vec2 roadLights[3];uniform float furnacePulse,iceFrame,hasShimmer;uniform sampler2D iceShimmer;uniform sampler2D pathTex;uniform sampler2D iceTex,paintedIce;uniform float usePaintedIce;uniform float marchZ,ridgeZ;varying float vRouteMix;varying float vIceMix;varying vec2 vSnowWorld;\nfloat grainHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n'+shader.fragmentShader
+   .replace('#include <map_fragment>','#include <map_fragment>\nvec3 path=texture2D(pathTex,vMapUv*1.14).rgb;vec3 ice=texture2D(iceTex,vMapUv*.85).rgb;\nfloat eastPond=usePaintedIce*smoothstep(1.,5.,vSnowWorld.x)*(1.-smoothstep(12.,15.,abs(vSnowWorld.y+91.)));\nvec2 eastUV=(vSnowWorld-vec2(8.2,-91.))/vec2(7.,23.)+.5;\nice=mix(ice,texture2D(paintedIce,eastUV).rgb*vec3(.49,.57,.69),eastPond);float road=vRouteMix*(1.-smoothstep(.08,.90,vIceMix));\nfloat packedGrain=clamp(dot(path,vec3(.2126,.7152,.0722))-.48,-.28,.28);\nfloat scuff=sin(vSnowWorld.y*.91+vSnowWorld.x*1.25)*sin(vSnowWorld.x*1.43-vSnowWorld.y*.34);\nvec3 compacted=diffuseColor.rgb*vec3(.75,.82,.93)*(1.+packedGrain*.32+scuff*.045);\ndiffuseColor.rgb=mix(diffuseColor.rgb,compacted,road*.91);\ndiffuseColor.rgb=mix(diffuseColor.rgb,ice*vec3(.70,.86,1.),vIceMix*.85);\nfloat stratum=smoothstep(.28,.73,sin(floor(vSnowWorld.y*12.)*.33+floor(abs(vSnowWorld.x)*17.)*.23));\nfloat snowbank=smoothstep(8.,9.8,abs(vSnowWorld.x))*(1.-smoothstep(10.,13.,abs(vSnowWorld.x)));\ndiffuseColor.rgb*=1.-snowbank*stratum*.24*(1.-vIceMix);')
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.63,vRouteMix*(1.-vIceMix));\nroughnessFactor=mix(roughnessFactor,.31,vIceMix);')
    .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.24,vIceMix);')
    .replace('#include <opaque_fragment>',[
-    'vec2 q=vSnowWorld; float amberL=exp(-dot((q-vec2(-2.28,marchZ-3.10))/vec2(2.0,2.7),(q-vec2(-2.28,marchZ-3.10))/vec2(2.0,2.7)));',
-    'float amberR=exp(-dot((q-vec2(2.25,marchZ-1.50))/vec2(2.0,2.7),(q-vec2(2.25,marchZ-1.50))/vec2(2.0,2.7)));',
-    'float amberC=exp(-dot((q-vec2(0.,marchZ+1.75))/vec2(2.3,2.9),(q-vec2(0.,marchZ+1.75))/vec2(2.3,2.9)));',
+    'vec2 q=vSnowWorld; float amberL=exp(-dot((q-roadLights[0])/vec2(2.0,2.7),(q-roadLights[0])/vec2(2.0,2.7)));',
+    'float amberR=exp(-dot((q-roadLights[1])/vec2(2.0,2.7),(q-roadLights[1])/vec2(2.0,2.7)));',
+    'float amberC=exp(-dot((q-roadLights[2])/vec2(2.3,2.9),(q-roadLights[2])/vec2(2.3,2.9)));',
     'float amber=clamp(amberL+amberR+amberC,0.,1.);vec2 eg=vec2((q.x+6.8)/2.9,(q.y-marchZ+2.)/9.);float edgeGlow=exp(-dot(eg,eg));',
     'vec2 cell=q*37.;float g=grainHash(floor(cell));float aa=clamp(1.-max(fwidth(cell.x),fwidth(cell.y))*.65,0.,1.);',
     'float scintilla=smoothstep(.86,.995,g)*aa;vec2 rg=vec2((q.x-(ridgeZ< -40. && ridgeZ> -70.?-11.:12.))/1.1,(q.y-ridgeZ)/10.);float townReflection=exp(-dot(rg,rg));',
@@ -314,7 +327,7 @@ function terrain(mats,paintedIce){
   const center=12-i*24,group=new T.Group();group.name='terrain-section-'+i;scene.add(group);chunks.push({group,center,kind:'ground'});
   const g=new T.PlaneGeometry(84,24,112,48);g.rotateX(-Math.PI/2);g.translate(0,0,center);
   let p=g.attributes.position,u=g.attributes.uv,c=[],path=[],ice=[];
-  for(let j=0;j<p.count;j++){let x=p.getX(j),z=p.getZ(j);p.setY(j,height(x,z));u.setXY(j,x/3.5,-z/3.5);let a=.88+.09*Math.sin(x*.13+z*.16);c.push(a*.94,a*.98,a);path.push(1-smooth(2.9,4.5,Math.abs(x)));ice.push(pondMask(x,z))}
+  for(let j=0;j<p.count;j++){let x=p.getX(j),z=p.getZ(j);p.setY(j,height(x,z));u.setXY(j,x/3.5,-z/3.5);let a=.88+.09*Math.sin(x*.13+z*.16);c.push(a*.94,a*.98,a);path.push(roadMask(x,z));ice.push(pondMask(x,z))}
   g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setAttribute('routeMix',new T.Float32BufferAttribute(path,1));g.setAttribute('iceMix',new T.Float32BufferAttribute(ice,1));g.computeVertexNormals();const normals=g.attributes.normal;for(let j=0;j<p.count;j++){let x=p.getX(j),z=p.getZ(j),nx=(height(x-.06,z)-height(x+.06,z))/.12,nz=(height(x,z-.06)-height(x,z+.06))/.12,k=1/Math.hypot(nx,1,nz);normals.setXYZ(j,nx*k,k,nz*k)}group.add(new T.Mesh(g,surfaceMat));
  }
  // Broad blue ice glints use geometry-free material blending; localized warm sheen above each pond.
@@ -614,10 +627,10 @@ const printLayers=[-1,1].map(()=>{
  return {mesh,index:0};
 });
 const dummy=new T.Object3D();
-function stamp(x,z,side){
- const layer=printLayers[side===-1?0:1],mesh=layer.mesh,fx=x+side*.32,fz=z+.15;
- dummy.position.set(fx,height(fx,fz)+.025,fz);
- dummy.rotation.set(-Math.PI/2,0,side*.11);dummy.updateMatrix();
+function stamp(actor,step){
+ const p=footContact(actor,step),layer=printLayers[p.side===-1?0:1],mesh=layer.mesh;
+ dummy.position.set(p.x,p.y+.025,p.z);
+ dummy.rotation.set(-Math.PI/2,0,p.side*.11+p.turn);dummy.updateMatrix();
  mesh.setMatrixAt(layer.index,dummy.matrix);
  layer.index=(layer.index+1)%120;mesh.count=Math.min(mesh.count+1,120);mesh.instanceMatrix.needsUpdate=true;
 }
@@ -757,10 +770,24 @@ function seek(t){
  if(!ready)return;elapsed=cl(Number(t)||0,0,duration);done=false;last=0;audioMaster=false;try{music.currentTime=elapsed}catch(e){}resetEffects(elapsed);lastCredit=-2;update(elapsed,0);if(!paused&&running)playMusic()
 }
 function stepZ(actor,step){return actor.z-SPEED*((step-actor.phase/3)/3.1)}
-function resetEffects(t){for(const layer of printLayers){layer.index=0;layer.mesh.count=0}
- for(let a of actors){let step=Math.floor(t*3.1+a.phase/3);a.lastStep=step;for(let k=Math.max(0,step-28);k<=step;k++)stamp(a.x,stepZ(a,k),k%2?1:-1)}
- for(let p of puffs){p.life=0;p.s.material.opacity=0}
-
+function footContact(actor,step){
+ const z=stepZ(actor,step)+.15,side=step%2?1:-1;
+ const turn=Math.atan2(roadCenter(z-.5)-roadCenter(z+.5),1);
+ const x=roadCenter(z)+actor.x+side*.32;
+ return {x,y:height(x,z),z,side,turn};
+}
+const visibleTrackSteps=62;
+function rebuildTracks(t){
+ for(const layer of printLayers){layer.index=0;layer.mesh.count=0}
+ for(const actor of actors){
+  const step=Math.floor(t*3.1+actor.phase/3);
+  for(let k=Math.max(0,step-visibleTrackSteps+1);k<=step;k++)stamp(actor,k);
+ }
+}
+function resetEffects(t){
+ for(const actor of actors)actor.lastStep=Math.floor(t*3.1+actor.phase/3);
+ rebuildTracks(t);
+ for(const p of puffs){p.life=0;p.s.material.opacity=0}
 }
 let reviewLoop=false;
 function setReview(active){
@@ -783,15 +810,18 @@ function creditAt(t){let i=-1;for(let k=0;k<credits.length;k++){if(t>=credits[k]
 function clockText(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
 function update(t,dt){const z=-SPEED*t;let reveal=smooth(79,110,t),intro=smooth(0,6,t);marchUniform.value=z;ridgeLightUniform.value=t<43?-22:t<79?-58:-91;
  cullSections(z);townLight.intensity=35+42*reveal;
- for(let a of actors){let zz=z+a.z,step=Math.floor(t*3.1+a.phase/3),frame=Math.floor(t*6.2+a.phase)%6;
- a.root.position.set(a.x+.019*Math.sin(t*3.1*Math.PI+a.phase),height(a.x,zz),zz);
+ let stepChanged=false;
+ for(const [i,a] of actors.entries()){const zz=z+a.z,step=Math.floor(t*3.1+a.phase/3),frame=Math.floor(t*6.2+a.phase)%6;
+ const x=roadCenter(zz)+a.x+.019*Math.sin(t*3.1*Math.PI+a.phase);
+ a.root.position.set(x,height(x,zz),zz);roadLights[i].set(x,zz);
  const footPhase=t*3.1+a.phase/3-step;
  const settle=smooth(0,.18,footPhase)*(1-smooth(.48,.89,footPhase));
  a.sp.position.y=-.158*settle+.034*smooth(.75,.89,footPhase)*(1-smooth(.90,1,footPhase));
  if(a.sp.material.map!==a.frames[frame]){a.sp.material.map=a.frames[frame];a.sp.material.needsUpdate=true;a.silhouette.material.uniforms.mask.value=a.frames[frame]}
- a.light.intensity=16+1.4*Math.sin(t*3+a.phase);if(step!==a.lastStep){if(a.lastStep>=0){let first=Math.max(a.lastStep+1,step-8);for(let k=first;k<=step;k++){let footZ=stepZ(a,k);stamp(a.x,footZ,k%2?1:-1)}if(!rebuild.powder)puff(a.x+(step%2?.32:-.32),zz)}a.lastStep=step}}
+ a.light.intensity=16+1.4*Math.sin(t*3+a.phase);if(step!==a.lastStep){if(!rebuild.powder&&step>=0){const p=footContact(a,step);puff(p.x,p.z)}stepChanged=true;a.lastStep=step}}
+ if(stepChanged)rebuildTracks(t);
  // Source-like continuous tracking shot. Keep the horizon and the credit safe zone stable.
- camera.position.set(.08*Math.sin(t*.047),mix(3.80,3.65,reveal)+.08*(1-intro),z+12.5);camera.lookAt(.20,-.55,z-6.0);
+ camera.position.set(roadCenter(z+12.5)+.08*Math.sin(t*.047),mix(3.80,3.65,reveal)+.08*(1-intro),z+12.5);camera.lookAt(roadCenter(z-6.0)+.20,-.55,z-6.0);
  factoryFocus.value=smooth(83,113,t);
  if(fx)fx.mat.uniforms.focus.value=focusVector.copy(factoryFocusDepth).sub(camera.position).dot(camera.getWorldDirection(focusDirection));
  updateBlizzard(t,z);
