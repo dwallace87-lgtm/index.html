@@ -17,10 +17,10 @@ body.clean #ui,body.clean #seekbar,body.clean #status{opacity:0;pointer-events:n
 /* Full-viewport fade above every scene layer, including credits and letterbox. Controls stay operable. */
 #fade{position:fixed;inset:0;width:100%;height:100%;transform:none;z-index:8;pointer-events:none}
 #ui,#seekbar,#status,#progress{z-index:9}body.clean #progress{opacity:0}body.shadowDiagnostic #status{opacity:1!important;z-index:11;background:#091321dd;padding:5px 8px;border-radius:4px;pointer-events:none}body.shadowDiagnostic #ui{opacity:1;pointer-events:auto}
-</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / ICE F1–3 — FULL RES</div><div id="ui"><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="shadowInspect" hidden>LAYERS: ALL</button><button id="icePick" title="Choose the original 512×512 ice texture">ICE TEXTURE</button><input id="iceFile" type="file" accept="image/png,image/webp,image/jpeg" hidden><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><div id="seekbar"><input id="seek" type="range" min="0" max="124" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 2:04</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>2:04 · HD-2D REBUILD · ICE F1–3 — FULL RES</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab66aad/EIeP-u1XFP9ZTqeMlei1g_Distant%20Worlds%20II%20Terra_s_%20Theme.mp3"></audio><script src="../narshe3d/three.min.js"></script><script>
+</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / ICE F4 — CURTAINS</div><div id="ui"><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="shadowInspect" hidden>LAYERS: ALL</button><button id="icePick" title="Choose the original 512×512 ice texture">ICE TEXTURE</button><input id="iceFile" type="file" accept="image/png,image/webp,image/jpeg" hidden><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><div id="seekbar"><input id="seek" type="range" min="0" max="124" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 2:04</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>2:04 · HD-2D REBUILD · ICE F4 — CURTAINS</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab66aad/EIeP-u1XFP9ZTqeMlei1g_Distant%20Worlds%20II%20Terra_s_%20Theme.mp3"></audio><script src="../narshe3d/three.min.js"></script><script>
 (()=>{'use strict';
 const T=THREE,$=s=>document.getElementById(s),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=(a,b,v)=>{const q=cl((v-a)/(b-a),0,1);return q*q*(3-2*q)},mix=(a,b,t)=>a+(b-a)*t;
-const BUILD_ID='ICE F1–3 — FULL RES';const diagMode=new URLSearchParams(window.location.search).get('inspect')==='shadow';
+const BUILD_ID='ICE F4 — CURTAINS';const diagMode=new URLSearchParams(window.location.search).get('inspect')==='shadow';
 const shadowControl={value:1};let groundFxEnabled=true,diagnosticMode=0;
 if(diagMode)document.body.classList.add('shadowDiagnostic');
 const URLS={
@@ -507,7 +507,7 @@ function addWestCliff(basalt,shelfSnow,frost,iceAlbedo){
  // Solid, faceted ice with dark blue cores and icy highlights. One mesh, opaque depth
  // so the existing cinematic lens defocuses the formations at their actual distance.
  const icePositions=[],iceColors=[],iceIndices=[],iceUVs=[],iceSeamPairs=[];
- let originalIceCount=0,endIceCount=0,fusedIceCount=0;
+ let originalIceCount=0,endIceCount=0,fusedIceCount=0,curtainCount=0;
  const iceDeep=new T.Color(0x426b96),iceBlue=new T.Color(0x83b6d9),iceRim=new T.Color(0xc0e2ee);
  const iceNoise=(seed)=>{const v=Math.sin(seed*127.1+19.71)*43758.5453;return v-Math.floor(v)};
  function hangingIce(x,y,z,len,rx,rz,seed,isEnd=false,isBranch=false){
@@ -552,6 +552,42 @@ function addWestCliff(basalt,shelfSnow,frost,iceAlbedo){
    if(len>1.48&&iceNoise(seed+115)>.69){
     hangingIce(x-Math.cos(side)*rx*.54,y-len*.07,z-Math.sin(side)*rz*.54,len*.43,rx*.35,rz*.38,seed+48109,isEnd,true);
    }
+  }
+ }
+ // Continuous thick ice sheets: a closed ribbed body, not floating planar decals.
+ // Each top row follows its existing snow ledge and narrows into irregular fused drips.
+ function iceCurtain(rootAt,width,drop,seed){
+  curtainCount++;
+  const cols=Math.max(7,Math.ceil(width/.09)),rows=8,stride=cols+1;
+  const offset=iceNoise(seed+71),vOffset=iceNoise(seed+37),start=icePositions.length/3;
+  const rootShade=iceBlue.clone().lerp(iceRim,.36);
+  const tipShade=iceDeep.clone().lerp(iceBlue,.55);
+  for(let side=0;side<2;side++)for(let r=0;r<=rows;r++){
+   const v=r/rows;
+   for(let k=0;k<=cols;k++){
+    const u=k/cols,p=rootAt(u),end=Math.pow(Math.sin(Math.PI*u),.55);
+    const rib=.5+.5*Math.sin(u*width*38+seed);
+    const localDrop=drop*(.28+.72*end)*(.76+.18*rib+.12*iceNoise(seed+k*19));
+    const thickness=(.075+.085*rib)*(1-.72*v);
+    const bulge=(.09+.13*rib)*Math.sin(Math.PI*v)*end;
+    const push=side===0?thickness+bulge:-thickness*.48;
+    icePositions.push(p.x+p.nx*push,p.y+.075-localDrop*v,p.z+p.nz*push);
+    iceUVs.push(offset+u*width/.78,vOffset+(1-v)*localDrop/1.35);
+    const shade=rootShade.clone().lerp(tipShade,v*.78);iceColors.push(shade.r,shade.g,shade.b);
+   }
+  }
+  const layer=(rows+1)*stride;
+  for(let side=0;side<2;side++)for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){
+   const a=start+side*layer+r*stride+k,b=a+1,c=b+stride,d=a+stride;
+   if(side===0)iceIndices.push(a,b,c,a,c,d);else iceIndices.push(a,c,b,a,d,c);
+  }
+  for(let k=0;k<cols;k++)for(const r of [0,rows]){
+   const a=start+r*stride+k,b=a+1,c=b+layer,d=a+layer;
+   iceIndices.push(a,b,c,a,c,d);
+  }
+  for(let r=0;r<rows;r++)for(const k of [0,cols]){
+   const a=start+r*stride+k,b=a+stride,c=b+layer,d=a+layer;
+   iceIndices.push(a,b,c,a,c,d);
   }
  }
  const coldStone=new T.Color(0x34465b),deepJoint=new T.Color(0x111e2c);
@@ -660,6 +696,16 @@ function addWestCliff(basalt,shelfSnow,frost,iceAlbedo){
      hangingIce(xx+.034,yy+.018,zz+.085,len*.52,radius*.60,radius*.48,j+n*1000+101);
     }
    }
+   // Cover selected runs of the road-facing ledges with attached fused sheets.
+   if(j>1&&j%7===2&&j+5<steps&&iceNoise(73001+n*977+j*31)>.28){
+    const count=4+Math.floor(iceNoise(75001+j+n*83)*2),first=j,last=j+count;
+    const drop=Math.min((t.top-t.bottom)*.91,.90+n*.30+iceNoise(77001+j*7+n)*.82);
+    iceCurtain(u=>{
+     const f=first+u*(last-first),lo=Math.floor(f),hi=Math.min(steps,lo+1),w=f-lo;
+     const p=section(lo),q=section(hi);
+     return {x:mix(p.x+p.overhang,q.x+q.overhang,w),y:mix(p.y+p.lip*.43,q.y+q.lip*.43,w),z:mix(p.z,q.z,w),nx:1,nz:0};
+    },(t.z-t.end)*(last-first)/steps,drop,79001+n*1103+j);
+   }
    if(j===0||j===steps-1){
     const e=j===0?a:b,sign=j===0?1:-1;
     quad([e.x,t.bottom,e.z],[e.x-t.width,t.bottom,e.z],[e.x-t.width,e.y+e.lip,e.z],[e.x+.12,e.y+e.lip,e.z],weather);
@@ -678,6 +724,12 @@ function addWestCliff(basalt,shelfSnow,frost,iceAlbedo){
      const pUpper=[p.x,p.top[1],p.z],qUpper=[q.x,q.top[1],q.z];
      quad(pLower,qLower,qUpper,pUpper,blend(coldSnow,deepJoint,.24),1,1);
      quad(pUpper,qUpper,q.top,p.top,coldSnow,1,1);
+     // Broad frozen sheets cross the formerly exposed end face. Keep some rock visible.
+     if(k%6===0&&k+4<=edgeCount&&iceNoise(82001+n*101+k*11+(sign<0?399:0))>(sign>0?.15:.52)){
+      const span=Math.min(5,edgeCount-k);
+      const depth=Math.min((e.y-t.bottom)*.94,1.05+n*.45+iceNoise(83001+n*7+k)*.76);
+      iceCurtain(u=>{const p=edgePoint((k+u*span)/edgeCount);return {x:p.x,y:p.y,z:p.z,nx:0,nz:sign}},span*t.width/edgeCount,depth,84001+n*701+k*13+(sign<0?9000:0));
+     }
      // Heavier curtains across the camera-facing end, with deliberate natural gaps.
      const key=62000+n*1171+k*19+(sign<0?9231:0);
      const cluster=iceNoise(Math.floor(k/5)*43+n*83+(sign<0?123:0));
@@ -726,7 +778,7 @@ function addWestCliff(basalt,shelfSnow,frost,iceAlbedo){
  for(const [a,b] of iceSeamPairs){const n=new T.Vector3(iceNormals.getX(a)+iceNormals.getX(b),iceNormals.getY(a)+iceNormals.getY(b),iceNormals.getZ(a)+iceNormals.getZ(b)).normalize();iceNormals.setXYZ(a,n.x,n.y,n.z);iceNormals.setXYZ(b,n.x,n.y,n.z);}
  // Standard Three.js albedo sampling; no custom color-fragment override or dark vertex multiplication.
  const iceMaterial=new T.MeshStandardMaterial({vertexColors:!iceAlbedo,color:0xffffff,side:T.DoubleSide,roughness:.36,metalness:.08,emissive:0x527da8,emissiveIntensity:.12,flatShading:false,map:iceAlbedo||null});
- const icicles=new T.Mesh(iceGeometry,iceMaterial);icicles.name='West cliff hanging ice clusters';icicles.userData={originalIceCount,endIceCount,fusedIceCount,textureReady:true,textureApplied:!!iceAlbedo};scene.add(icicles);
+ const icicles=new T.Mesh(iceGeometry,iceMaterial);icicles.name='West cliff hanging ice clusters';icicles.userData={originalIceCount,endIceCount,fusedIceCount,curtainCount,textureReady:true,textureApplied:!!iceAlbedo};scene.add(icicles);
  iceMesh=icicles;
 }
 function addStudyShelves(tree,slate,shelfSnow){
