@@ -18,7 +18,7 @@ body.clean #ui,body.clean #seekbar,body.clean #status{opacity:0;pointer-events:n
 #fade{position:fixed;inset:0;width:100%;height:100%;transform:none;z-index:8;pointer-events:none}
 #ui,#seekbar,#status,#progress{z-index:9}body.clean #progress{opacity:0}body.shadowDiagnostic #status{opacity:1!important;z-index:11;background:#091321dd;padding:5px 8px;border-radius:4px;pointer-events:none}body.shadowDiagnostic #ui{opacity:1;pointer-events:auto}
 #perfPanel{position:fixed;top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));z-index:45;max-width:calc(100vw - 32px);padding:10px 12px;border:1px solid #50617d;border-radius:6px;background:#101a2bec;color:#dbe6fa;font:11px/1.45 system-ui,sans-serif;text-align:left}#perfPanel[hidden]{display:none}#perfReadout{overflow:auto;max-height:48vh;overflow-wrap:anywhere;white-space:pre-wrap;margin:0 0 8px;font:inherit;max-width:45ch}#perfPanel button{font:inherit;padding:6px;margin:2px;color:#e2eafb;background:#24354f;border:1px solid #60728b;border-radius:4px}body.clean #perfPanel{display:none}
-#musicRetry{position:fixed;z-index:55;top:calc(36px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:92vw;min-height:44px;padding:8px 14px;font:600 12px/1.35 system-ui,sans-serif;background:#10182aef;border:1px solid #d4ac71;color:#ffe6bd;text-align:center;touch-action:manipulation}#musicRetry[hidden]{display:none!important}</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / ICE F12 — GPU CHECK</div><div id="ui"><button id="backTitle" hidden>TITLE</button><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="shadowInspect" hidden>LAYERS: ALL</button><button id="icePick" title="Choose the original 512×512 ice texture">ICE TEXTURE</button><input id="iceFile" type="file" accept="image/png,image/webp,image/jpeg" hidden><button id="perfToggle" aria-expanded="false">PERF</button><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><aside id="perfPanel" hidden aria-label="Rendering diagnostics"><pre id="perfReadout">Waiting for assets…</pre><button id="qualityMode">QUALITY: HIGH</button><button id="perfClose">CLOSE</button></aside><div id="seekbar"><input id="seek" type="range" min="0" max="124" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 2:04</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>2:04 · HD-2D REBUILD · ICE F12 — GPU CHECK</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><button id="musicRetry" hidden aria-live="polite">MUSIC BLOCKED — TAP TO ENABLE</button><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab67907/Z-QWdXexFDQZIVZfU6u9j_Final%20Fantasy%20VI%20-%20Opening%20Theme%20-%20Orchestral%20-%20Pontus%20Hultgren%20Music%20_128k.mp3" title="Final Fantasy VI Opening Theme — orchestral arrangement by Pontus Hultgren"></audio><script src="../narshe3d/three.min.js"></script><script src="/index.html/narshe-opening-hd2d-rebuild/title-screen.js?v=1cd8510"></script><script>
+#musicRetry{position:fixed;z-index:55;top:calc(36px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:92vw;min-height:44px;padding:8px 14px;font:600 12px/1.35 system-ui,sans-serif;background:#10182aef;border:1px solid #d4ac71;color:#ffe6bd;text-align:center;touch-action:manipulation}#musicRetry[hidden]{display:none!important}</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / ICE F12 — GPU CHECK</div><div id="ui"><button id="backTitle" hidden>TITLE</button><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="shadowInspect" hidden>LAYERS: ALL</button><button id="icePick" title="Choose the original 512×512 ice texture">ICE TEXTURE</button><input id="iceFile" type="file" accept="image/png,image/webp,image/jpeg" hidden><button id="perfToggle" aria-expanded="false">PERF</button><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><aside id="perfPanel" hidden aria-label="Rendering diagnostics"><pre id="perfReadout">Waiting for assets…</pre><button id="qualityMode">QUALITY: HIGH</button><button id="perfClose">CLOSE</button></aside><div id="seekbar"><input id="seek" type="range" min="0" max="124" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 2:04</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>2:04 · HD-2D REBUILD · ICE F12 — GPU CHECK</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><button id="musicRetry" hidden aria-live="polite">MUSIC BLOCKED — TAP TO ENABLE</button><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab67907/Z-QWdXexFDQZIVZfU6u9j_Final%20Fantasy%20VI%20-%20Opening%20Theme%20-%20Orchestral%20-%20Pontus%20Hultgren%20Music%20_128k.mp3" title="Final Fantasy VI Opening Theme — orchestral arrangement by Pontus Hultgren"></audio><script src="../narshe3d/three.min.js"></script><script src="/index.html/narshe-opening-hd2d-rebuild/title-screen.js?v=ee13dd4"></script><script>
 (()=>{'use strict';
 const T=THREE,$=s=>document.getElementById(s),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=(a,b,v)=>{const q=cl((v-a)/(b-a),0,1);return q*q*(3-2*q)},mix=(a,b,t)=>a+(b-a)*t;
 const BUILD_ID='ICE F12 — GPU CHECK';const diagMode=new URLSearchParams(window.location.search).get('inspect')==='shadow';
@@ -1282,18 +1282,18 @@ function updateIndustrial(t){
 }
 
 const puffs=[];for(let i=0;i<18;i++){let s=new T.Sprite(new T.SpriteMaterial({map:smokeTex,transparent:true,depthWrite:false,opacity:0,color:0xe1eaf9}));scene.add(s);puffs.push({s,life:0})}let puffIndex=0;function puff(x,z){let p=puffs[puffIndex++%puffs.length];p.life=.6;p.s.position.set(x,height(x,z)+.15,z);p.s.material.opacity=.5}
-let running=false,paused=false,done=false,ready=false,sound=true,elapsed=0,last=0,audioMaster=false,seekActive=false;const duration=DURATION;let music=$('music');music.volume=.68;const classicScore=new URLSearchParams(location.search).get('score')==='classic';if(classicScore){music.src='https://v3b.fal.media/files/b/0ab66aad/EIeP-u1XFP9ZTqeMlei1g_Distant%20Worlds%20II%20Terra_s_%20Theme.mp3';music.title='Distant Worlds II — Terra’s Theme'}let fx=null,fxEnabled=true;
+let running=false,paused=false,done=false,ready=false,sound=true,elapsed=0,last=0,audioMaster=false,seekActive=false;const duration=DURATION;let music=$('music');music.volume=.68;const SCORE_CUES={title:{url:music.src,name:'Opening Theme — Pontus Hultgren',loop:true},march:{url:'https://v3b.fal.media/files/b/0ab66aad/EIeP-u1XFP9ZTqeMlei1g_Distant%20Worlds%20II%20Terra_s_%20Theme.mp3',name:'Terra’s Theme — Distant Worlds II',loop:false},town:{url:'../narshe3d-v20/assets/narshe_orchestral_mobile.mp3',name:'The Mines of Narshe — orchestral',loop:true}};let activeCue='title';music.loop=true;let fx=null,fxEnabled=true;
  // Direct, unmuted native playback is the primary path. Never stop a
  // successful gesture-started player merely because the title is still fading.
- const directScoreURL=music.src,graphRequested=new URLSearchParams(location.search).get('audio')==='graph';
+ let directScoreURL=music.src;const graphRequested=new URLSearchParams(location.search).get('audio')==='graph';
  let audioCtx=null,audioGain=null,musicBlobURL=null,scoreOffset=0,prelude=false,audioAttempt=0,musicFailure=false,musicState='READY',lastScoreClock=0,scoreStall=0;
  if(graphRequested&&(window.AudioContext||window.webkitAudioContext)){
-  fetch(directScoreURL,{mode:'cors'}).then(r=>{if(!r.ok)throw Error('Music fetch '+r.status);return r.blob()}).then(b=>{musicBlobURL=URL.createObjectURL(b)}).catch(()=>{ /* Direct player remains available. */ });
+  fetch(SCORE_CUES.march.url,{mode:'cors'}).then(r=>{if(!r.ok)throw Error('Music fetch '+r.status);return r.blob()}).then(b=>{musicBlobURL=URL.createObjectURL(b)}).catch(()=>{ /* Direct player remains available. */ });
  }
  function showMusicState(state,message=''){
   musicState=state;musicFailure=state==='BLOCKED'||state==='FAILED';$('musicRetry').hidden=!sound||!musicFailure;
   if(musicFailure){$('musicRetry').textContent=message||'MUSIC BLOCKED — TAP TO RETRY';$('sound').textContent='RETRY MUSIC';$('soundHint').textContent=$('musicRetry').textContent}
-  else{$('sound').textContent=sound?'MUSIC ON':'MUSIC OFF';$('soundHint').textContent=state==='PLAYING'?'MUSIC PLAYING · '+(audioGain?'WEB AUDIO':'DIRECT AUDIO'):'TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT'}
+  else{$('sound').textContent=sound?'MUSIC ON':'MUSIC OFF';$('soundHint').textContent=state==='PLAYING'?'MUSIC PLAYING · '+SCORE_CUES[activeCue].name+' · '+(audioGain?'WEB AUDIO':'DIRECT AUDIO'):'TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT'}
  }
  function musicLevel(t){return .68*Math.pow(1-smooth(MUSIC_FADE_START,OUTRO_BLACK,t),1.45)}
  function setMusicLevel(t,immediate=false){
@@ -1313,19 +1313,19 @@ let running=false,paused=false,done=false,ready=false,sound=true,elapsed=0,last=
  bindMusicEvents(music);
  function nativeFallback(){
   const old=music,pos=Number.isFinite(old.currentTime)?old.currentTime:scorePosition(elapsed);audioAttempt++;old.pause();
-  const replacement=document.createElement('audio');replacement.id='music';replacement.preload='auto';replacement.title=old.title;replacement.src=directScoreURL;old.replaceWith(replacement);music=replacement;bindMusicEvents(music);
+  const replacement=document.createElement('audio');replacement.id='music';replacement.preload='auto';replacement.title=SCORE_CUES[activeCue].name;replacement.loop=SCORE_CUES[activeCue].loop;replacement.src=directScoreURL;old.replaceWith(replacement);music=replacement;bindMusicEvents(music);
   if(audioCtx)audioCtx.close().catch(()=>{});audioCtx=audioGain=null;audioMaster=false;
   try{music.currentTime=pos}catch(e){}setMusicLevel(prelude?0:elapsed,true);
  }
  function prepareMusicGraph(){
-  if(!graphRequested||audioCtx||!musicBlobURL)return;
+  if(activeCue!=='march'||!graphRequested||audioCtx||!musicBlobURL)return;
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   let ctx=null;
   try{
    // Build on a separate element. If anything throws the existing direct
    // element has never been captured by a MediaElementAudioSourceNode.
    ctx=new AC();const gain=ctx.createGain(),candidate=document.createElement('audio');
-   candidate.id='music';candidate.preload='auto';candidate.title=music.title;candidate.src=musicBlobURL;candidate.volume=1;
+   candidate.id='music';candidate.preload='auto';candidate.title=music.title;candidate.loop=false;candidate.src=musicBlobURL;candidate.volume=1;
    const source=ctx.createMediaElementSource(candidate);source.connect(gain);gain.connect(ctx.destination);gain.gain.value=musicLevel(0);
    music.pause();music.replaceWith(candidate);music=candidate;bindMusicEvents(music);audioCtx=ctx;audioGain=gain;
   }catch(e){if(ctx)ctx.close().catch(()=>{});console.warn('Optional audio graph unavailable; using direct playback',e)}
@@ -1349,19 +1349,25 @@ let running=false,paused=false,done=false,ready=false,sound=true,elapsed=0,last=
  }
   // Start the title score at the first storm frame, not at New Game.
  // An autoplay rejection is exposed to the title's start gate.
+ function selectScore(cue){
+  const selected=SCORE_CUES[cue];
+  if(!selected||cue===activeCue)return;
+  ++audioAttempt;audioMaster=false;music.pause();activeCue=cue;directScoreURL=selected.url;
+  if(audioCtx||audioGain){nativeFallback()}else{music.src=selected.url;music.title=selected.name;music.loop=selected.loop;music.load()}
+  scoreOffset=0;lastScoreClock=0;scoreStall=0;showMusicState(sound?'READY':'OFF');
+ }
  function startTitleScore(enabled){
-  sound=enabled;scoreOffset=0;prelude=true;audioMaster=false;
+  sound=enabled;selectScore('title');scoreOffset=0;prelude=true;audioMaster=false;
   if(!sound){audioAttempt++;music.pause();showMusicState('OFF');return}
   if(music.error){try{music.load()}catch(e){}}
   prepareMusicGraph();seekScore(0);requestScore();
  }
  function continueTitleScore(){
-  if(!sound){prelude=false;music.pause();return}
-  // Keep the same player and uninterrupted soundtrack when enough music remains.
-  // A long stay on the menu must not leave the opening without its score.
-  const remaining=Number.isFinite(music.duration)?music.duration-music.currentTime:Infinity;
-  if(prelude&&!music.paused&&!music.ended&&!musicFailure&&remaining>=DURATION+4.2)return;
-  startTitleScore(true);
+  // Start the distinct march cue on the player's actual menu gesture.
+  // The 4.2s snowy transition is its musical lead-in.
+  selectScore('march');scoreOffset=0;prelude=true;audioMaster=false;
+  if(!sound){music.pause();showMusicState('OFF');return}
+  prepareMusicGraph();seekScore(0);requestScore();
  }
  function applyTitleSettings(p){
   const changed=sound!==p.music;sound=p.music;perf.auto=p.quality==='auto';perf.level=0;
@@ -1542,10 +1548,10 @@ function playMusic(){if(!sound||!running||paused||done||document.hidden)return;r
 let titleScreen=null,titleMode='new';
 function reset(keepPrelude=false){
  if(!ready)return;
- const keep=keepPrelude===true&&prelude;
- if(!keep)prepareMusicGraph();
- // Music starts on the user's selection and continues seamlessly through the
- // mountain transition. Capture that short lead-in; scene time still starts at zero.
+ const keep=keepPrelude===true&&prelude&&activeCue==='march';
+ if(!keep){selectScore('march');prepareMusicGraph()}
+ // Terra's Theme begins at the transition and continues into the march.
+ // Capture the short musical lead-in; scene time still starts at zero.
  scoreOffset=keep&&Number.isFinite(music.currentTime)?music.currentTime:0;prelude=false;
  running=true;paused=false;done=false;elapsed=0;last=0;audioMaster=false;scoreStall=0;lastScoreClock=scoreOffset;
  if(!keep)seekScore(0);
@@ -1590,7 +1596,7 @@ $('review').onclick=()=>{
 $('play').onclick=reset;$('replay').onclick=()=>{setReview(false);reset()};
 function returnToTitle(){if(!titleScreen)return;running=false;paused=false;done=true;prelude=false;audioAttempt++;audioMaster=false;music.pause();showMusicState(sound?'READY':'OFF');$('musicRetry').hidden=true;setReview(false);last=0;titleScreen.open();}
 $('backTitle').onclick=returnToTitle;
-$('enter').addEventListener('click',e=>{if(titleScreen&&titleMode==='watch'){e.preventDefault();returnToTitle()}});
+$('enter').addEventListener('click',e=>{if(titleScreen&&titleMode==='watch'){e.preventDefault();returnToTitle()}else{audioAttempt++;prelude=false;music.pause();audioMaster=false}});
 $('pause').onclick=()=>{if(!running||done)return;paused=!paused;last=0;$('pause').textContent=paused?'RESUME':'PAUSE';if(paused){music.pause();audioMaster=false}else{seekScore(elapsed);playMusic()}};
 $('sound').onclick=()=>{if(musicFailure){retryMusic();return}sound=!sound;audioMaster=false;if(sound&&running&&!paused&&!done){seekScore(elapsed);playMusic()}else{audioAttempt++;music.pause();showMusicState(sound?'READY':'OFF')}};
 $('seek').oninput=()=>{seekActive=true;setReview(false);seek($('seek').value)};$('seek').onchange=()=>{seekActive=false};
@@ -1821,6 +1827,7 @@ if(!titleParams.has('inspect')&&titleParams.get('title')!=='off'&&window.NarsheT
    settings:applyTitleSettings,
    startIntro:startTitleScore,
    audioState:()=>musicState,
+   scoreName:()=>SCORE_CUES[activeCue].name,
    unlock:continueTitleScore,
    enter:mode=>{titleMode=mode;$('backTitle').hidden=false;setReview(false);reset(true);if(mode==='watch')$('enter').textContent='RETURN TO TITLE ›';}
   });
