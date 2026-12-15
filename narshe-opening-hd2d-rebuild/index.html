@@ -12,6 +12,8 @@ body.clean #ui,body.clean #seekbar,body.clean #status{opacity:0;pointer-events:n
 @media(max-width:520px){#ui{flex-wrap:wrap;justify-content:flex-start}#seekbar{bottom:calc(max(13px,env(safe-area-inset-bottom)) + 90px)}}
 #stormHaze{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 13%,#95abc8 43%,#819bb754 68%,transparent 91%);opacity:0}@media(max-aspect-ratio:4/5){#stormHaze{top:50%;bottom:auto;height:56.25vw;transform:translateY(-50%)}}
 #stage,#stormHaze,#vignette,#fade,#credits{inset:50% auto auto 50%;width:min(100vw,177.778vh);height:min(56.25vw,100vh);transform:translate(-50%,-50%)}body.study #credits,body.study #stormHaze{visibility:hidden}#ui,#ui>div{flex-wrap:wrap}@media(max-width:600px){#seekbar{bottom:calc(102px + env(safe-area-inset-bottom))}}
+#credits.arrival-credits{justify-content:flex-start;padding-left:min(4vw,7.11vh)}
+#credits.arrival-credits #creditArt{width:min(46vw,81.78vh,680px)}
 </style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / REAL-TIME / V4</div><div id="ui"><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><div id="seekbar"><input id="seek" type="range" min="0" max="114.01" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 1:54</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>1:54 · HD-2D REBUILD</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab66aad/EIeP-u1XFP9ZTqeMlei1g_Distant%20Worlds%20II%20Terra_s_%20Theme.mp3"></audio><script src="../narshe3d/three.min.js"></script><script>
 (()=>{'use strict';
 const T=THREE,$=s=>document.getElementById(s),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=(a,b,v)=>{const q=cl((v-a)/(b-a),0,1);return q*q*(3-2*q)},mix=(a,b,t)=>a+(b-a)*t;
@@ -49,6 +51,9 @@ function pondMask(x,z){let k=0;for(const p of ponds){let r=((x-p.x)/p.rx)**2+((z
 function roadCenter(z){
  const d=-z;
  return -.95*smooth(13,43,d)+1.45*smooth(45,93,d)+3.10*smooth(99,157.5,d);
+}
+function approachPinch(z){
+ return (1-smooth(2.1,11,Math.abs(z+92.8)));
 }
 function roadHalfWidth(z){
  return 3.38+.30*Math.sin(z*.083)+.28*smooth(105,155,-z);
@@ -346,7 +351,7 @@ function addEastRidge(slate,shelfSnow){
  for(let row=0;row<=198;row++){
   const z=16-row*.85;
   const skylineGap=(1-smooth(12,30,Math.abs(z+119)))*smooth(0,4,-z-101);
-  const toe=10.2+1.15*Math.sin(z*.095)+.65*Math.cos(z*.23)+skylineGap*15;
+  const toe=10.2+1.15*Math.sin(z*.095)+.65*Math.cos(z*.23)+skylineGap*15-1.95*approachPinch(z);
   const crest=(12.5+2.1*Math.sin(z*.075)+1.9*Math.cos(z*.16)+1.1*Math.sin(z*.37))*(1-.27*skylineGap);
   for(let col=0;col<cols;col++){
    const grain=noise(row,col),x=toe+columns[col]+(grain-.5)*.65;
@@ -455,7 +460,7 @@ function addWestCliff(basalt,shelfSnow,frost){
    const z=mix(t.z,t.end,j/steps);
    const joint=j%5===0;
    const chipped=.07*Math.sin(j*2.9+n)+.11*Math.cos(j*.79);
-   const x=t.x+.68*Math.sin(z*.38+n)+chipped-(joint?.24:0);
+   const x=t.x+.68*Math.sin(z*.38+n)+chipped-(joint?.24:0)+(.90+n*.13)*approachPinch(z);
    const y=t.top+.19*Math.sin(z*.69+n)+.055*Math.cos(j*1.16);
    const lip=t.cap*(.68+.49*Math.sin(j*.72+n)**2)+.12*Math.sin(z*1.57+n)**2+(joint?.11:0);
    return {z,x,y,lip,overhang:.10+.17*Math.sin(z*2.25+n)**2+.055*Math.sin(j*2.4)};
@@ -576,6 +581,12 @@ function landscape(models,talus){const {tree,boulder,cliff}=models; if(cliff)cli
  }
  // A sparse distant cliff line anchors the horizon without covering the credits.
  if(cliff)for(let i=0;i<8;i++)if(i<2||i>5)place(cliff,(i-3.5)*7,TOWN_Z-30-3*Math.sin(i),5.8+rnd()*3.0,i*.64,1.4)
+ if(rebuild.fir){
+  // Root the flank trees on the existing shelf edges; the road itself stays open.
+  for(const [x,z,h,variant,lift] of [[-5.7,-91.8,4.0,1,1.05],[-7.3,-96.0,4.55,0,1.1],[10.1,-90.1,5.05,0,1.12],[9.2,-96.1,4.5,2,1.40],[-6.0,-86.4,3.4,2,.69]]){
+   addEvergreen(x,z,h,variant,scene,lift);
+  }
+ }
 }
 function cullSections(z){for(const c of chunks)c.group.visible=c.center>z-83&&c.center<z+32}
 // Crop each reference-based frame individually. Normalize all poses to a common cell and foot baseline.
@@ -762,7 +773,7 @@ function renderWorld(){
  catch(e){fxEnabled=false;$('fxToggle').textContent='LENS OFF';renderer.setRenderTarget(null);renderer.render(scene,camera)}
 }
 $('clean').onclick=()=>document.body.classList.add('clean');$('stage').addEventListener('pointerdown',()=>document.body.classList.remove('clean'));document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('clean')});$('fxToggle').onclick=()=>{if(!fx)return;fxEnabled=!fxEnabled;$('fxToggle').textContent=fxEnabled?'LENS ON':'LENS OFF';if(paused||done)renderWorld()};
-function resize(){let w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=43;camera.updateProjectionMatrix();let v=new T.Vector2();renderer.getDrawingBufferSize(v);sm.uniforms.pixels.value=v.y/(2*Math.tan(camera.fov*Math.PI/360));if(ready&&(paused||done))renderWorld()}
+function resize(){let w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();let v=new T.Vector2();renderer.getDrawingBufferSize(v);sm.uniforms.pixels.value=v.y/(2*Math.tan(camera.fov*Math.PI/360));if(ready&&(paused||done))renderWorld()}
 window.addEventListener('resize',resize);new ResizeObserver(resize).observe(host);resize();
 function playMusic(){if(!sound||!running||paused||done||document.hidden)return;audioMaster=false;music.play().then(()=>{if(sound&&running&&!paused&&!done)audioMaster=true;else music.pause()}).catch(()=>{$('soundHint').textContent='MUSIC BLOCKED — USE MUSIC ON CONTROL';audioMaster=false})}
 function reset(){if(!ready)return;running=true;paused=false;done=false;elapsed=0;last=0;audioMaster=false;music.currentTime=0;music.volume=.68;resetEffects(0);lastCredit=-2;$('splash').hidden=true;$('pause').textContent='PAUSE';$('enter').textContent='SKIP ›';playMusic();update(0,0)}
@@ -808,7 +819,28 @@ document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden){mus
 music.addEventListener('error',()=>{audioMaster=false;$('sound').textContent='MUSIC UNAVAILABLE'});
 function creditAt(t){let i=-1;for(let k=0;k<credits.length;k++){if(t>=credits[k][0])i=k;else break}return i}
 function clockText(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
-function update(t,dt){const z=-SPEED*t;let reveal=smooth(79,110,t),intro=smooth(0,6,t);marchUniform.value=z;ridgeLightUniform.value=t<43?-22:t<79?-58:-91;
+const marchCameraBeats=[
+ {t:0,fov:44,height:4.02,aimX:.20,aimY:-.55,follow:12.5,rack:0},
+ {t:72,fov:44,height:3.80,aimX:.20,aimY:-.55,follow:12.5,rack:0},
+ {t:87,fov:43,height:3.79,aimX:.10,aimY:-.53,follow:12.45,rack:0},
+ {t:99,fov:42,height:3.68,aimX:.11,aimY:-.42,follow:12.1,rack:.12},
+ {t:106,fov:43,height:3.73,aimX:-.88,aimY:-.18,follow:12.6,rack:.47},
+ {t:113,fov:44.2,height:3.90,aimX:-2.08,aimY:.08,follow:13.05,rack:1}
+];
+function stageMarchCamera(t,z){
+ let b=marchCameraBeats[1],a=marchCameraBeats[0];
+ for(let i=2;i<marchCameraBeats.length&&t>b.t;i++){a=b;b=marchCameraBeats[i]}
+ const w=smooth(a.t,b.t,t);
+ const follow=mix(a.follow,b.follow,w),aimZ=z-6;
+ camera.position.set(roadCenter(z+follow)+.08*Math.sin(t*.047),mix(a.height,b.height,w),z+follow);
+ camera.lookAt(roadCenter(aimZ)+mix(a.aimX,b.aimX,w),mix(a.aimY,b.aimY,w),aimZ);
+ const fov=mix(a.fov,b.fov,w);
+ if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
+ factoryFocus.value=mix(a.rack,b.rack,w);
+ if(fx)fx.mat.uniforms.focus.value=focusVector.copy(factoryFocusDepth).sub(camera.position).dot(camera.getWorldDirection(focusDirection));
+ $('credits').classList.toggle('arrival-credits',t>=106);
+}
+function update(t,dt){const z=-SPEED*t;let reveal=smooth(79,110,t);marchUniform.value=z;ridgeLightUniform.value=t<43?-22:t<79?-58:-91;
  cullSections(z);townLight.intensity=35+42*reveal;
  let stepChanged=false;
  for(const [i,a] of actors.entries()){const zz=z+a.z,step=Math.floor(t*3.1+a.phase/3),frame=Math.floor(t*6.2+a.phase)%6;
@@ -821,9 +853,7 @@ function update(t,dt){const z=-SPEED*t;let reveal=smooth(79,110,t),intro=smooth(
  a.light.intensity=16+1.4*Math.sin(t*3+a.phase);if(step!==a.lastStep){if(!rebuild.powder&&step>=0){const p=footContact(a,step);puff(p.x,p.z)}stepChanged=true;a.lastStep=step}}
  if(stepChanged)rebuildTracks(t);
  // Source-like continuous tracking shot. Keep the horizon and the credit safe zone stable.
- camera.position.set(roadCenter(z+12.5)+.08*Math.sin(t*.047),mix(3.80,3.65,reveal)+.08*(1-intro),z+12.5);camera.lookAt(roadCenter(z-6.0)+.20,-.55,z-6.0);
- factoryFocus.value=smooth(83,113,t);
- if(fx)fx.mat.uniforms.focus.value=focusVector.copy(factoryFocusDepth).sub(camera.position).dot(camera.getWorldDirection(focusDirection));
+ stageMarchCamera(t,z);
  updateBlizzard(t,z);
  updateIndustrial(t);
  if(rebuild.powder)updateRebuildEffects(t,z);
