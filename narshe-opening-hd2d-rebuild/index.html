@@ -18,7 +18,7 @@ body.clean #ui,body.clean #seekbar,body.clean #status{opacity:0;pointer-events:n
 #fade{position:fixed;inset:0;width:100%;height:100%;transform:none;z-index:8;pointer-events:none}
 #ui,#seekbar,#status,#progress{z-index:9}body.clean #progress{opacity:0}body.shadowDiagnostic #status{opacity:1!important;z-index:11;background:#091321dd;padding:5px 8px;border-radius:4px;pointer-events:none}body.shadowDiagnostic #ui{opacity:1;pointer-events:auto}
 #perfPanel{position:fixed;top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));z-index:45;max-width:calc(100vw - 32px);padding:10px 12px;border:1px solid #50617d;border-radius:6px;background:#101a2bec;color:#dbe6fa;font:11px/1.45 system-ui,sans-serif;text-align:left}#perfPanel[hidden]{display:none}#perfReadout{overflow:auto;max-height:48vh;overflow-wrap:anywhere;white-space:pre-wrap;margin:0 0 8px;font:inherit;max-width:45ch}#perfPanel button{font:inherit;padding:6px;margin:2px;color:#e2eafb;background:#24354f;border:1px solid #60728b;border-radius:4px}body.clean #perfPanel{display:none}
-</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / ICE F12 — GPU CHECK</div><div id="ui"><button id="backTitle" hidden>TITLE</button><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="shadowInspect" hidden>LAYERS: ALL</button><button id="icePick" title="Choose the original 512×512 ice texture">ICE TEXTURE</button><input id="iceFile" type="file" accept="image/png,image/webp,image/jpeg" hidden><button id="perfToggle" aria-expanded="false">PERF</button><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><aside id="perfPanel" hidden aria-label="Rendering diagnostics"><pre id="perfReadout">Waiting for assets…</pre><button id="qualityMode">QUALITY: HIGH</button><button id="perfClose">CLOSE</button></aside><div id="seekbar"><input id="seek" type="range" min="0" max="124" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 2:04</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>2:04 · HD-2D REBUILD · ICE F12 — GPU CHECK</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab67907/Z-QWdXexFDQZIVZfU6u9j_Final%20Fantasy%20VI%20-%20Opening%20Theme%20-%20Orchestral%20-%20Pontus%20Hultgren%20Music%20_128k.mp3" title="Final Fantasy VI Opening Theme — orchestral arrangement by Pontus Hultgren"></audio><script src="../narshe3d/three.min.js"></script><script src="/index.html/narshe-opening-hd2d-rebuild/title-screen.js?v=b7eb163"></script><script>
+#musicRetry{position:fixed;z-index:55;top:calc(36px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:92vw;min-height:44px;padding:8px 14px;font:600 12px/1.35 system-ui,sans-serif;background:#10182aef;border:1px solid #d4ac71;color:#ffe6bd;text-align:center;touch-action:manipulation}#musicRetry[hidden]{display:none!important}</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / ICE F12 — GPU CHECK</div><div id="ui"><button id="backTitle" hidden>TITLE</button><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="shadowInspect" hidden>LAYERS: ALL</button><button id="icePick" title="Choose the original 512×512 ice texture">ICE TEXTURE</button><input id="iceFile" type="file" accept="image/png,image/webp,image/jpeg" hidden><button id="perfToggle" aria-expanded="false">PERF</button><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><aside id="perfPanel" hidden aria-label="Rendering diagnostics"><pre id="perfReadout">Waiting for assets…</pre><button id="qualityMode">QUALITY: HIGH</button><button id="perfClose">CLOSE</button></aside><div id="seekbar"><input id="seek" type="range" min="0" max="124" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 2:04</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>2:04 · HD-2D REBUILD · ICE F12 — GPU CHECK</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><button id="musicRetry" hidden aria-live="polite">MUSIC BLOCKED — TAP TO ENABLE</button><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab67907/Z-QWdXexFDQZIVZfU6u9j_Final%20Fantasy%20VI%20-%20Opening%20Theme%20-%20Orchestral%20-%20Pontus%20Hultgren%20Music%20_128k.mp3" title="Final Fantasy VI Opening Theme — orchestral arrangement by Pontus Hultgren"></audio><script src="../narshe3d/three.min.js"></script><script src="/index.html/narshe-opening-hd2d-rebuild/title-screen.js?v=8324ec8"></script><script>
 (()=>{'use strict';
 const T=THREE,$=s=>document.getElementById(s),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=(a,b,v)=>{const q=cl((v-a)/(b-a),0,1);return q*q*(3-2*q)},mix=(a,b,t)=>a+(b-a)*t;
 const BUILD_ID='ICE F12 — GPU CHECK';const diagMode=new URLSearchParams(window.location.search).get('inspect')==='shadow';
@@ -1282,35 +1282,79 @@ function updateIndustrial(t){
 }
 
 const puffs=[];for(let i=0;i<18;i++){let s=new T.Sprite(new T.SpriteMaterial({map:smokeTex,transparent:true,depthWrite:false,opacity:0,color:0xe1eaf9}));scene.add(s);puffs.push({s,life:0})}let puffIndex=0;function puff(x,z){let p=puffs[puffIndex++%puffs.length];p.life=.6;p.s.position.set(x,height(x,z)+.15,z);p.s.material.opacity=.5}
-let running=false,paused=false,done=false,ready=false,sound=true,elapsed=0,last=0,audioMaster=false,seekActive=false;const duration=DURATION,music=$('music');music.volume=.68;const classicScore=new URLSearchParams(location.search).get('score')==='classic';if(classicScore){music.src='https://v3b.fal.media/files/b/0ab66aad/EIeP-u1XFP9ZTqeMlei1g_Distant%20Worlds%20II%20Terra_s_%20Theme.mp3';music.title='Distant Worlds II — Terra’s Theme'}let fx=null,fxEnabled=true;
- // iOS may ignore HTMLMediaElement.volume. Prepare a CORS-validated local blob
- // so the optional Web Audio graph cannot silently lose a cross-origin signal.
- let audioCtx=null,audioGain=null,musicBlobURL=null;
- if(window.AudioContext||window.webkitAudioContext){
-  fetch(music.src,{mode:'cors'}).then(r=>{if(!r.ok)throw Error('Music fetch '+r.status);return r.blob()}).then(b=>{musicBlobURL=URL.createObjectURL(b)}).catch(()=>{ /* native media fallback */ });
+let running=false,paused=false,done=false,ready=false,sound=true,elapsed=0,last=0,audioMaster=false,seekActive=false;const duration=DURATION;let music=$('music');music.volume=.68;const classicScore=new URLSearchParams(location.search).get('score')==='classic';if(classicScore){music.src='https://v3b.fal.media/files/b/0ab66aad/EIeP-u1XFP9ZTqeMlei1g_Distant%20Worlds%20II%20Terra_s_%20Theme.mp3';music.title='Distant Worlds II — Terra’s Theme'}let fx=null,fxEnabled=true;
+ // Direct, unmuted native playback is the primary path. Never stop a
+ // successful gesture-started player merely because the title is still fading.
+ const directScoreURL=music.src,graphRequested=new URLSearchParams(location.search).get('audio')==='graph';
+ let audioCtx=null,audioGain=null,musicBlobURL=null,scoreOffset=0,prelude=false,audioAttempt=0,musicFailure=false,musicState='READY',lastScoreClock=0,scoreStall=0;
+ if(graphRequested&&(window.AudioContext||window.webkitAudioContext)){
+  fetch(directScoreURL,{mode:'cors'}).then(r=>{if(!r.ok)throw Error('Music fetch '+r.status);return r.blob()}).then(b=>{musicBlobURL=URL.createObjectURL(b)}).catch(()=>{ /* Direct player remains available. */ });
+ }
+ function showMusicState(state,message=''){
+  musicState=state;musicFailure=state==='BLOCKED'||state==='FAILED';$('musicRetry').hidden=!sound||!musicFailure;
+  if(musicFailure){$('musicRetry').textContent=message||'MUSIC BLOCKED — TAP TO RETRY';$('sound').textContent='RETRY MUSIC';$('soundHint').textContent=$('musicRetry').textContent}
+  else{$('sound').textContent=sound?'MUSIC ON':'MUSIC OFF';$('soundHint').textContent=state==='PLAYING'?'MUSIC PLAYING · '+(audioGain?'WEB AUDIO':'DIRECT AUDIO'):'TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT'}
  }
  function musicLevel(t){return .68*Math.pow(1-smooth(MUSIC_FADE_START,OUTRO_BLACK,t),1.45)}
  function setMusicLevel(t,immediate=false){
-  const level=musicLevel(t);
-  music.muted=level===0;
-  if(audioGain&&audioCtx){
-   const p=audioGain.gain,now=audioCtx.currentTime;
-   if(immediate||level===0){p.cancelScheduledValues(now);p.setValueAtTime(level,now)}
-   else if(t>=MUSIC_FADE_START){p.cancelScheduledValues(now);p.setTargetAtTime(level,now,.035)}
-   else if(p.value!==level){p.cancelScheduledValues(now);p.setValueAtTime(level,now)}
-  }else{music.volume=level}
+  const level=musicLevel(t);music.muted=!sound||level===0;
+  if(audioGain&&audioCtx){const p=audioGain.gain,now=audioCtx.currentTime;if(immediate||level===0){p.cancelScheduledValues(now);p.setValueAtTime(level,now)}else if(t>=MUSIC_FADE_START){p.cancelScheduledValues(now);p.setTargetAtTime(level,now,.035)}else if(p.value!==level){p.cancelScheduledValues(now);p.setValueAtTime(level,now)}}
+  else{try{music.volume=level}catch(e){ /* Native iOS volume may be hardware-controlled. */ }}
+ }
+ function scorePosition(t){return Math.max(0,scoreOffset+t)}
+ function seekScore(t){try{music.currentTime=scorePosition(t)}catch(e){}lastScoreClock=scorePosition(t);scoreStall=0}
+ function audioWanted(){return sound&&!document.hidden&&(prelude||(running&&!paused&&!done))}
+ function bindMusicEvents(el){
+  el.addEventListener('error',()=>{if(el!==music)return;audioMaster=false;if(audioGain){nativeFallback();if(audioWanted())requestScore()}else showMusicState('FAILED','MUSIC FAILED TO LOAD — TAP TO RETRY')});
+  el.addEventListener('ended',()=>{if(el===music){audioMaster=false;showMusicState('ENDED')}});
+  el.addEventListener('waiting',()=>{if(el===music)audioMaster=false});
+  el.addEventListener('playing',()=>{if(el===music&&audioWanted()){audioMaster=true;showMusicState('PLAYING')}});
+ }
+ bindMusicEvents(music);
+ function nativeFallback(){
+  const old=music,pos=Number.isFinite(old.currentTime)?old.currentTime:scorePosition(elapsed);audioAttempt++;old.pause();
+  const replacement=document.createElement('audio');replacement.id='music';replacement.preload='auto';replacement.title=old.title;replacement.src=directScoreURL;old.replaceWith(replacement);music=replacement;bindMusicEvents(music);
+  if(audioCtx)audioCtx.close().catch(()=>{});audioCtx=audioGain=null;audioMaster=false;
+  try{music.currentTime=pos}catch(e){}setMusicLevel(prelude?0:elapsed,true);
  }
  function prepareMusicGraph(){
-  if(audioCtx||!musicBlobURL)return;
+  if(!graphRequested||audioCtx||!musicBlobURL)return;
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  let ctx=null;
   try{
-   const ctx=new AC(),gain=ctx.createGain();gain.gain.value=musicLevel(0);gain.connect(ctx.destination);
-   // Blob fetched successfully; if unavailable keep the original native player.
-   music.pause();music.src=musicBlobURL;music.volume=1;
-   const source=ctx.createMediaElementSource(music);source.connect(gain);
-   audioCtx=ctx;audioGain=gain;ctx.resume().catch(()=>{});
-  }catch(e){console.warn('Music gain unavailable; native volume fallback',e)}
+   // Build on a separate element. If anything throws the existing direct
+   // element has never been captured by a MediaElementAudioSourceNode.
+   ctx=new AC();const gain=ctx.createGain(),candidate=document.createElement('audio');
+   candidate.id='music';candidate.preload='auto';candidate.title=music.title;candidate.src=musicBlobURL;candidate.volume=1;
+   const source=ctx.createMediaElementSource(candidate);source.connect(gain);gain.connect(ctx.destination);gain.gain.value=musicLevel(0);
+   music.pause();music.replaceWith(candidate);music=candidate;bindMusicEvents(music);audioCtx=ctx;audioGain=gain;
+  }catch(e){if(ctx)ctx.close().catch(()=>{});console.warn('Optional audio graph unavailable; using direct playback',e)}
  }
+ function requestScore(){
+  if(!audioWanted())return;
+  if(Number.isFinite(music.duration)&&scorePosition(elapsed)>=music.duration-.02){audioMaster=false;music.pause();return}
+  const player=music,token=++audioAttempt;audioMaster=false;setMusicLevel(prelude?0:elapsed,true);player.muted=false;
+  showMusicState('STARTING');
+  if(audioCtx&&audioCtx.state!=='running'){
+   const c=audioCtx;c.resume().then(()=>{if(c===audioCtx&&c.state!=='running'&&audioWanted()){nativeFallback();requestScore()}}).catch(()=>{if(c===audioCtx&&audioWanted()){nativeFallback();requestScore()}});
+  }
+  // This call occurs synchronously within a real menu/Play/retry gesture.
+  let promise;try{promise=player.play()}catch(e){promise=Promise.reject(e)}
+  Promise.resolve(promise).then(()=>{if(player!==music||token!==audioAttempt)return;if(audioWanted()){audioMaster=true;showMusicState('PLAYING')}else player.pause()}).catch(e=>{
+   if(player!==music||token!==audioAttempt||!audioWanted())return;
+   audioMaster=false;if(audioGain){nativeFallback();requestScore();return}
+   showMusicState(e?.name==='NotAllowedError'?'BLOCKED':'FAILED',e?.name==='NotAllowedError'?'MUSIC BLOCKED — TAP TO ENABLE':'MUSIC PLAYBACK FAILED — TAP TO RETRY');
+  });
+  setTimeout(()=>{if(player===music&&token===audioAttempt&&audioWanted()&&(player.paused||player.readyState<2||(audioCtx&&audioCtx.state!=='running'))){audioMaster=false;if(audioGain){nativeFallback();requestScore()}else showMusicState('BLOCKED','MUSIC NOT STARTED — TAP TO RETRY')}},6500);
+ }
+ function retryMusic(){
+  sound=true;audioMaster=false;const wasFailed=musicFailure;
+  if(audioGain&&audioCtx?.state!=='running')nativeFallback();
+  if(music.error){music.load();seekScore(elapsed)}
+  else if(wasFailed&&!prelude)seekScore(elapsed);
+  requestScore();
+ }
+ $('musicRetry').onclick=retryMusic;
 // A small depth-aware lens pass. It uses the actual scene depth rather than a global CSS blur.
 // If the GPU or render target cannot support it, the direct antialiased render stays available.
 function initFX(){
@@ -1472,11 +1516,23 @@ function refreshDiagnostic(){const labels=['ALL','SHADOW OFF','GROUND FX OFF','B
 shadowInspect.onclick=()=>{diagnosticMode=(diagnosticMode+1)%4;refreshDiagnostic()};
 function resize(){let w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();let v=new T.Vector2();renderer.getDrawingBufferSize(v);sm.uniforms.pixels.value=v.y/(2*Math.tan(camera.fov*Math.PI/360));if(ready&&(paused||done))renderWorld()}
 window.addEventListener('resize',resize);new ResizeObserver(resize).observe(host);resize();
-function playMusic(){if(!sound||!running||paused||done||document.hidden)return;if(audioCtx?.state==='suspended')audioCtx.resume().catch(()=>{});setMusicLevel(elapsed,true);if(Number.isFinite(music.duration)&&elapsed>=music.duration-.02){audioMaster=false;music.pause();return;}audioMaster=false;music.play().then(()=>{if(sound&&running&&!paused&&!done)audioMaster=true;else music.pause()}).catch(()=>{$('soundHint').textContent='MUSIC BLOCKED — USE MUSIC ON CONTROL';audioMaster=false})}
+function playMusic(){if(!sound||!running||paused||done||document.hidden)return;requestScore()}
 let titleScreen=null,titleMode='new';
-function reset(){if(!ready)return;prepareMusicGraph();running=true;paused=false;done=false;elapsed=0;last=0;audioMaster=false;try{music.currentTime=0}catch(e){}setMusicLevel(0,true);resetEffects(0);lastCredit=-2;$('splash').hidden=true;$('pause').textContent='PAUSE';$('enter').textContent='SKIP ›';playMusic();update(0,0)}
+function reset(keepPrelude=false){
+ if(!ready)return;
+ const keep=keepPrelude===true&&prelude;
+ if(!keep)prepareMusicGraph();
+ // Music starts on the user's selection and continues seamlessly through the
+ // mountain transition. Capture that short lead-in; scene time still starts at zero.
+ scoreOffset=keep&&Number.isFinite(music.currentTime)?music.currentTime:0;prelude=false;
+ running=true;paused=false;done=false;elapsed=0;last=0;audioMaster=false;scoreStall=0;lastScoreClock=scoreOffset;
+ if(!keep)seekScore(0);
+ setMusicLevel(0,true);resetEffects(0);lastCredit=-2;$('splash').hidden=true;$('pause').textContent='PAUSE';$('enter').textContent='SKIP ›';
+ if(sound){if(keep&&!music.paused&&!music.ended&&!musicFailure){audioMaster=true;showMusicState('PLAYING')}else playMusic()}else{music.pause();showMusicState('OFF')}
+ update(0,0)
+}
 function seek(t){
- if(!ready)return;elapsed=cl(Number(t)||0,0,duration);done=false;last=0;audioMaster=false;try{music.currentTime=elapsed}catch(e){}resetEffects(elapsed);lastCredit=-2;setMusicLevel(elapsed,true);update(elapsed,0);if(!paused&&running)playMusic()
+ if(!ready)return;elapsed=cl(Number(t)||0,0,duration);done=false;last=0;audioMaster=false;seekScore(elapsed);resetEffects(elapsed);lastCredit=-2;setMusicLevel(elapsed,true);update(elapsed,0);if(!paused&&running)playMusic()
 }
 function stepZ(actor,step){return actor.z-SPEED*((step-actor.phase/3)/3.1)}
 function footContact(actor,step){
@@ -1510,15 +1566,14 @@ $('review').onclick=()=>{
  seek(90);
 };
 $('play').onclick=reset;$('replay').onclick=()=>{setReview(false);reset()};
-function returnToTitle(){if(!titleScreen)return;running=false;paused=false;done=true;audioMaster=false;music.pause();setReview(false);last=0;titleScreen.open();}
+function returnToTitle(){if(!titleScreen)return;running=false;paused=false;done=true;prelude=false;audioAttempt++;audioMaster=false;music.pause();$('musicRetry').hidden=true;setReview(false);last=0;titleScreen.open();}
 $('backTitle').onclick=returnToTitle;
 $('enter').addEventListener('click',e=>{if(titleScreen&&titleMode==='watch'){e.preventDefault();returnToTitle()}});
-$('pause').onclick=()=>{if(!running||done)return;paused=!paused;last=0;$('pause').textContent=paused?'RESUME':'PAUSE';if(paused){music.pause();audioMaster=false}else{try{music.currentTime=elapsed}catch(e){}playMusic()}};
-$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'MUSIC ON':'MUSIC OFF';audioMaster=false;if(sound&&running&&!paused&&!done){try{music.currentTime=elapsed}catch(e){}playMusic()}else music.pause()};
+$('pause').onclick=()=>{if(!running||done)return;paused=!paused;last=0;$('pause').textContent=paused?'RESUME':'PAUSE';if(paused){music.pause();audioMaster=false}else{seekScore(elapsed);playMusic()}};
+$('sound').onclick=()=>{if(musicFailure){retryMusic();return}sound=!sound;audioMaster=false;if(sound&&running&&!paused&&!done){seekScore(elapsed);playMusic()}else{audioAttempt++;music.pause();showMusicState(sound?'READY':'OFF')}};
 $('seek').oninput=()=>{seekActive=true;setReview(false);seek($('seek').value)};$('seek').onchange=()=>{seekActive=false};
-document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden){music.pause();audioMaster=false}else if(running&&!paused&&!done){try{music.currentTime=elapsed}catch(e){}playMusic()}});
-music.addEventListener('error',()=>{audioMaster=false;$('sound').textContent='MUSIC UNAVAILABLE'});
- music.addEventListener('ended',()=>{audioMaster=false;});
+document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden){music.pause();audioMaster=false}else if(running&&!paused&&!done){seekScore(elapsed);playMusic()}});
+
 function creditAt(t){let i=-1;for(let k=0;k<credits.length;k++){if(t>=credits[k][0])i=k;else break}return i}
 function clockText(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
 const marchCameraBeats=[
@@ -1605,8 +1660,11 @@ function frame(ms){
  const raw=last?Math.max(0,(ms-last)/1000):0;last=ms;
  if(running&&!paused&&!done&&!document.hidden){samplePlayback(raw,ms);let before=elapsed;
   // From the last credit onward the scene clock owns the timeline, even if the audio stalls or ends.
-  if(elapsed<111&&sound&&audioMaster&&!music.paused&&!music.ended&&Number.isFinite(music.currentTime))elapsed=cl(Math.max(elapsed,music.currentTime),0,duration);
-  else elapsed=Math.min(duration,elapsed+Math.min(raw,.25));
+  if(elapsed<111&&sound&&audioMaster&&!music.paused&&!music.ended&&Number.isFinite(music.currentTime)){
+   const clock=music.currentTime;scoreStall=clock>lastScoreClock+.005?0:scoreStall+raw;lastScoreClock=clock;
+   if(scoreStall<.45)elapsed=cl(Math.max(elapsed,clock-scoreOffset),0,duration);
+   else elapsed=Math.min(duration,elapsed+Math.min(raw,.25));
+  }else elapsed=Math.min(duration,elapsed+Math.min(raw,.25));
   if(reviewLoop&&elapsed>=95){seek(90);requestAnimationFrame(frame);return}
   let d=elapsed-before;if(Math.abs(d)>.8)resetEffects(elapsed);
   update(elapsed,cl(d,0,.12));
@@ -1738,9 +1796,9 @@ const titleParams=new URLSearchParams(location.search);
 if(!titleParams.has('inspect')&&titleParams.get('title')!=='off'&&window.NarsheTitle){
  try{
   titleScreen=window.NarsheTitle.mount({
-   settings:p=>{sound=p.music;$('sound').textContent=sound?'MUSIC ON':'MUSIC OFF';perf.auto=p.quality==='auto';perf.level=0;},
-   unlock:()=>{if(!sound)return;prepareMusicGraph();if(audioCtx)audioCtx.resume().catch(()=>{});const prior=music.muted;music.muted=true;music.play().then(()=>{if(!running){music.pause();try{music.currentTime=0}catch(e){}}music.muted=prior}).catch(()=>{music.muted=prior});},
-   enter:mode=>{titleMode=mode;$('backTitle').hidden=false;setReview(false);reset();if(mode==='watch')$('enter').textContent='RETURN TO TITLE ›';}
+   settings:p=>{sound=p.music;showMusicState(sound?'READY':'OFF');perf.auto=p.quality==='auto';perf.level=0;},
+   unlock:()=>{if(!sound)return;prepareMusicGraph();scoreOffset=0;prelude=true;seekScore(0);requestScore();},
+   enter:mode=>{titleMode=mode;$('backTitle').hidden=false;setReview(false);reset(true);if(mode==='watch')$('enter').textContent='RETURN TO TITLE ›';}
   });
  }catch(e){console.warn('Title module unavailable',e);document.getElementById('ff6-title')?.remove();}
 }
