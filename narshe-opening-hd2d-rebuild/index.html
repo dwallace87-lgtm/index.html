@@ -442,6 +442,27 @@ function addEastRidge(slate,shelfSnow){
 }
 function addWestCliff(basalt,shelfSnow,frost){
  const positions=[],colors=[],snowMasks=[],lipMasks=[];
+ // Solid, faceted ice with dark blue cores and icy highlights. One mesh, opaque depth
+ // so the existing cinematic lens defocuses the formations at their actual distance.
+ const icePositions=[],iceColors=[],iceIndices=[];
+ const iceDeep=new T.Color(0x426b96),iceBlue=new T.Color(0x83b6d9),iceRim=new T.Color(0xc0e2ee);
+ const iceNoise=(seed)=>{const v=Math.sin(seed*127.1+19.71)*43758.5453;return v-Math.floor(v)};
+ function hangingIce(x,y,z,len,rx,rz,seed){
+  const sides=6,base=icePositions.length/3,angle=iceNoise(seed+2)*Math.PI;
+  const bend=(iceNoise(seed+8)-.45)*rx*.85;
+  const rings=[[0,1],[.13,1.08],[.40,.75],[.70,.44],[.91,.16],[1,.018]];
+  for(const [u,r] of rings)for(let k=0;k<sides;k++){
+   const a=angle+k*Math.PI*2/sides,irregular=.84+.28*iceNoise(seed+k*3.3);
+   icePositions.push(x+Math.cos(a)*rx*r*irregular+bend*u*u,y-len*u,z+Math.sin(a)*rz*r*irregular);
+   const front=Math.max(0,Math.cos(a));
+   const shade=iceDeep.clone().lerp(iceBlue,.22+.58*front).lerp(iceRim,(k%3===0?.22:.04)+.16*(1-u));
+   iceColors.push(shade.r,shade.g,shade.b);
+  }
+  for(let r=0;r<rings.length-1;r++)for(let k=0;k<sides;k++){
+   const a=base+r*sides+k,b=base+r*sides+(k+1)%sides,c=b+sides,d=a+sides;
+   iceIndices.push(a,b,c,a,c,d);
+  }
+ }
  const coldStone=new T.Color(0x34465b),deepJoint=new T.Color(0x111e2c);
  const warmStone=new T.Color(0x9f7351),coldSnow=new T.Color(0x819bbc),warmSnow=new T.Color(0xe7bc91);
  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide,flatShading:false});
@@ -532,10 +553,21 @@ function addWestCliff(basalt,shelfSnow,frost){
     const shade=blend(coldSnow,warmSnow,sheen);
     quad(capPoint(a,u),capPoint(b,u),capPoint(b,v),capPoint(a,v),shade,1);
    }
-   if((j+2*n)%7===0&&j>0&&falloff>.17){
-    const drop=.10+.25*Math.sin(j*1.4)**4;
-    const base=[a.x+a.overhang,a.y+a.lip*.43,a.z],tip=[a.x+a.overhang*.8,a.y-drop,a.z-.015];
-    quad(base,[base[0],base[1]-.03,base[2]-.055],tip,[tip[0],tip[1]+.038,tip[2]+.016],blend(coldSnow,warmSnow,falloff*.42),1,1);
+   // Cluster the icicles below the actual snow lip, with longer central spears and
+   // short satellites. Gaps, variable length and width prevent a uniform picket fence.
+   const cluster=iceNoise(Math.floor(j/9)*37+n*211);
+   if(j>1&&j<steps-2&&cluster>.27&&iceNoise(j*5.9+n*413)>.32){
+    const u=.18+.64*iceNoise(j*2.1+n*71);
+    const zz=mix(a.z,b.z,u),xx=mix(a.x+a.overhang,b.x+b.overhang,u);
+    const yy=mix(a.y+a.lip*.43,b.y+b.lip*.43,u);
+    const wallHeight=yy-t.bottom;
+    const heavy=iceNoise(j*7.3+n*61)>.73;
+    const len=Math.min(wallHeight*.87,(heavy?.76: .24)+(heavy?1.06:.69)*iceNoise(j*9.7+n*137)+n*.095);
+    const radius=(heavy?.10:.048)+.054*iceNoise(j*11.1+n*9);
+    hangingIce(xx+.012,yy,zz,len,radius,radius*(.72+.42*iceNoise(j+n*33)),j+n*1000);
+    if(heavy&&iceNoise(j+n*73)>.39){
+     hangingIce(xx+.034,yy+.018,zz+.085,len*.52,radius*.60,radius*.48,j+n*1000+101);
+    }
    }
    if(j===0||j===steps-1){
     const e=j===0?a:b;
@@ -561,6 +593,12 @@ function addWestCliff(basalt,shelfSnow,frost){
   if(n.lengthSq()>.1)normals.setXYZ(i,n.x,n.y,n.z);
  }
  scene.add(new T.Mesh(g,material));
+ const iceGeometry=new T.BufferGeometry();
+ iceGeometry.setAttribute('position',new T.Float32BufferAttribute(icePositions,3));
+ iceGeometry.setAttribute('color',new T.Float32BufferAttribute(iceColors,3));
+ iceGeometry.setIndex(iceIndices);iceGeometry.computeVertexNormals();
+ const iceMaterial=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.36,metalness:.08,emissive:0x527da8,emissiveIntensity:.12,flatShading:true});
+ const icicles=new T.Mesh(iceGeometry,iceMaterial);icicles.name='West cliff hanging ice clusters';scene.add(icicles);
 }
 function addStudyShelves(tree,slate,shelfSnow){
  const face=new T.MeshStandardMaterial({color:slate?0xa0afc5:0x293949,map:slate||null,roughness:.88});
