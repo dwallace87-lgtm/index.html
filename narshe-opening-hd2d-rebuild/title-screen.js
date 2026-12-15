@@ -51,6 +51,8 @@ function emblemColor(lum,x,y,kind,drift=0,warmth=0){
 }
 // P6: slow deterministic vertical glow; reduced motion freezes the sweep.
 function mythicPhase(t,reduced=false){return reduced?0:Math.sin((t-29)*Math.PI*2/9.6)}
+// The apparition rises out of darkness, briefly catches pale light, then settles to crimson.
+function emblemReveal(t){return {alpha:ease(22.8,29,t),silver:.76*ease(23,25.6,t)*(1-ease(25.8,29,t)),rise:ease(22.8,27.8,t)}}
 // Restore an intentional emblem opening using integer-pixel translation.
 function expandWordGap(src,out,w,h,extra=WORD_GAP_EXTRA){
  const filled=new Uint8Array(w);
@@ -289,9 +291,9 @@ function mount(hooks){
   return cl(sum/5);
  }
  function drawEmblem(t,op,useNative){
-  if(!emblemMaterial||t<=23){if(emblemCanvas?.parentNode===native)emblemCanvas.hidden=true;return}
+  if(!emblemMaterial||t<=22.8){if(emblemCanvas?.parentNode===native)emblemCanvas.hidden=true;return}
   const M=emblemMaterial,L=M.layout,w=emblemCanvas.width,h=emblemCanvas.height,c=emblemCtx;
-  const a=ease(23,26,t)*op,p=ease(25.7,29,t),l=flash(t),phase=mythicPhase(t,settings.reduced),blend=3+2*phase,lo=Math.floor(blend),hi=Math.min(5,lo+1);
+  const R=emblemReveal(t),a=R.alpha*op,p=1-R.silver,l=flash(t),phase=mythicPhase(t,settings.reduced),blend=3+2*phase,lo=Math.floor(blend),hi=Math.min(5,lo+1);
   c.globalAlpha=1;c.globalCompositeOperation='source-over';c.drawImage(M.palettes[lo],0,0);
   // Crossfade precomputed luminance palettes, keeping every source pixel stationary.
   c.globalAlpha=blend-lo;c.drawImage(M.palettes[hi],0,0);
@@ -305,9 +307,11 @@ function mount(hooks){
    c.globalCompositeOperation='screen';c.fillStyle=g;c.fillRect(0,0,w,h);
   }
   // Apply alpha exactly once, so graded layers never fill the transparent ink gaps.
-  c.globalCompositeOperation='destination-in';c.drawImage(M.alpha,0,0);c.globalCompositeOperation='source-over';
+  c.globalCompositeOperation='destination-in';c.drawImage(M.alpha,0,0);
+  if(R.rise<1&&!settings.reduced){const edge=h*(1-R.rise),soft=h*.24,g=c.createLinearGradient(0,Math.max(0,edge-soft),0,Math.min(h,edge+soft));g.addColorStop(0,'rgba(0,0,0,.12)');g.addColorStop(1,'rgba(0,0,0,1)');c.fillStyle=g;c.fillRect(0,0,w,h)}
+  c.globalCompositeOperation='source-over';
   if(useNative){
-   if(emblemCanvas.parentNode!==native){native.appendChild(emblemCanvas);Object.assign(emblemCanvas.style,{position:'absolute',left:L.x/W*100+'%',top:L.y/H*100+'%',width:L.w/W*100+'%',height:L.h/H*100+'%',pointerEvents:'none'})}
+   if(emblemCanvas.parentNode!==native){native.insertBefore(emblemCanvas,native.firstChild);Object.assign(emblemCanvas.style,{position:'absolute',left:L.x/W*100+'%',top:L.y/H*100+'%',width:L.w/W*100+'%',height:L.h/H*100+'%',pointerEvents:'none',zIndex:'0'})}
    emblemCanvas.hidden=false;emblemCanvas.style.opacity=a;emblemCanvas.style.filter='drop-shadow(0 0 3px rgba(153,22,39,'+(.12*p)+'))';
   }else{
    ctx.save();ctx.globalAlpha=a;
@@ -318,14 +322,14 @@ function mount(hooks){
  function drawLogo(t,fade){
   const reveal=ease(18,23,t),line=ease(15,18,t),op=1-fade;if(!maskCanvas||op<=0){native.hidden=true;return}
   const L=logoLayout,U=lineLayout(),useNative=status.fire==='NATIVE GIF';
-  if(useNative){native.hidden=false;const n=$('.ff-native-mask'),ln=$('.ff-native-line');n.style.opacity=op;n.style.clipPath='inset('+((1-reveal)*100)+'% 0 0 0)';ln.style.transform='scaleX('+line+')';ln.style.opacity=op}
+  drawEmblem(t,op,useNative);
+  if(useNative){native.hidden=false;const n=$('.ff-native-mask'),ln=$('.ff-native-line');n.style.zIndex=ln.style.zIndex='1';n.style.opacity=op;n.style.clipPath='inset('+((1-reveal)*100)+'% 0 0 0)';ln.style.transform='scaleX('+line+')';ln.style.opacity=op}
   else{
    if(line>0){ctx.save();ctx.globalAlpha=op;const ww=U.w*line;ctx.beginPath();ctx.rect(U.x+(U.w-ww)/2,U.y,ww,U.h);ctx.clip();paintFire(ctx,U.x,U.y,U.w,U.h,t,true);ctx.restore()}
    if(reveal>0&&fireStrip){fireFrame(t);if(logoFrameKey!==frameNo){logoCtx.clearRect(0,0,MASK_W,MASK_H);paintFire(logoCtx,0,0,MASK_W,MASK_H,t);logoCtx.globalCompositeOperation='destination-in';logoCtx.drawImage(maskCanvas,0,0,MASK_W,MASK_H);logoCtx.globalCompositeOperation='source-over';if(fireGlow){try{updateGlow(fireGlow,logoCanvas)}catch(e){fireGlow=null;status.bloom='FIRE GLOW FALLBACK';errors.push('Fire glow: '+e.message)}}logoFrameKey=frameNo}
     ctx.save();ctx.beginPath();ctx.rect(L.x-22,L.y+L.h*(1-reveal)-1,L.w+44,L.h*reveal+23);ctx.clip();drawGlow(fireGlow,L.x,L.y,L.w,L.h,op*.24);ctx.restore();
     ctx.save();ctx.globalAlpha=op;ctx.beginPath();ctx.rect(L.x,L.y+L.h*(1-reveal),L.w,L.h*reveal);ctx.clip();ctx.drawImage(logoCanvas,L.x,L.y,L.w,L.h);ctx.restore()}
   }
-  drawEmblem(t,op,useNative);
  }
  const cursor=$('.ff-selection'),optionButtons=[...options.querySelectorAll('button')];
  function isolate(on){
@@ -364,7 +368,7 @@ function mount(hooks){
   inOptions=on;options.hidden=!on;showMenu(!on&&elapsed>=29);
   if(on){refreshOptions();$('[data-opt="music"]').focus({preventScroll:true})}else select(2,true)
  }
- function report(){return ['TITLE V2 P8 — FULL STORM INTRO','Assets '+status.loaded+'/13 image assets (includes still/stencil)','Fire: '+status.fire+(status.frames?' · '+status.frames+' frames · '+status.period+' ms loop':''),'Mask alpha: '+status.maskCheck,'Decoded fire variation: '+status.fireChange,'Fire seam audit: '+status.fireSeams,'Storm: layer attenuation 47 / 46 / 56% · localized density mask','Emblem: '+status.emblem,'Word spacing: '+status.spacing,'Intro: '+(introStarted?'RUNNING':'WAITING')+' · Audio: '+hooks.audioState(),'Canvas '+art.width+'×'+art.height+' · '+status.draws+' frames submitted','Narshe: '+(sceneReady?'READY':sceneError||'LOADING'),'Menu: measured cursor · keyboard / touch / gamepad · responsive portrait','Renderer: Canvas2D · linear-light emission / sRGB display','FPS: '+(status.fps===null?'sampling':status.fps.toFixed(1))+' · CPU submit '+status.cpuMs.toFixed(1)+' ms (peak '+status.peakCpuMs.toFixed(1)+')','Quality: '+settings.quality.toUpperCase()+' / '+Math.round(art.width/W*100)+'%','Prepared fire frames: '+status.fireCacheMiB.toFixed(2)+' MiB','Bloom: '+status.bloom,'Film grain: '+status.grain,'Transition: '+status.transition,'Render errors: '+status.renderErrors,'Continue: no connected save system',...errors].join('\n')}
+ function report(){return ['TITLE V2 P9 — HAUNTING EMBLEM / THREE CUES','Assets '+status.loaded+'/13 image assets (includes still/stencil)','Fire: '+status.fire+(status.frames?' · '+status.frames+' frames · '+status.period+' ms loop':''),'Mask alpha: '+status.maskCheck,'Decoded fire variation: '+status.fireChange,'Fire seam audit: '+status.fireSeams,'Storm: layer attenuation 47 / 46 / 56% · localized density mask','Emblem: '+status.emblem+' · behind letters · soft apparition','Word spacing: '+status.spacing,'Intro: '+(introStarted?'RUNNING':'WAITING')+' · Audio: '+hooks.audioState(),'Canvas '+art.width+'×'+art.height+' · '+status.draws+' frames submitted','Narshe: '+(sceneReady?'READY':sceneError||'LOADING'),'Menu: measured cursor · keyboard / touch / gamepad · responsive portrait','Renderer: Canvas2D · linear-light emission / sRGB display','FPS: '+(status.fps===null?'sampling':status.fps.toFixed(1))+' · CPU submit '+status.cpuMs.toFixed(1)+' ms (peak '+status.peakCpuMs.toFixed(1)+')','Quality: '+settings.quality.toUpperCase()+' / '+Math.round(art.width/W*100)+'%','Prepared fire frames: '+status.fireCacheMiB.toFixed(2)+' MiB','Bloom: '+status.bloom,'Film grain: '+status.grain,'Transition: '+status.transition,'Render errors: '+status.renderErrors,'Continue: no connected save system',...errors].join('\n')}
  function startIntro(){
   if(!assetsReady||introStarted||transition)return;
   introRequested=true;hooks.startIntro(settings.music);
@@ -450,7 +454,7 @@ function mount(hooks){
   status.draws++;status.firstDraw=true;sampleTitle(raw,performance.now()-began,ms);if(!audit.hidden&&inOptions&&status.draws%30===0)audit.textContent=report();
   }catch(e){status.renderErrors++;const msg='Title render: '+e.message;if(!errors.includes(msg))errors.push(msg);if(status.renderErrors>=3){fireGlow=null;boltGlows={};settings.grain=false;status.bloom='DISABLED AFTER RENDER ERROR';status.grain='OFF';if(status.renderErrors>=6){active=false;root.hidden=true;isolate(false);console.error(msg);return}}}raf=requestAnimationFrame(render)
  }
- function open(){active=true;root.hidden=false;isolate(true);introStarted=true;previewMode=true;gate.hidden=true;elapsed=32;fixedTime=null;transition=null;status.transition='IDLE';last=0;frameStats.frames=frameStats.ms=frameStats.cpu=0;inOptions=false;options.hidden=true;gamepadConfirm=gamepadBack=true;showMenu(true);select(0,false);cancelAnimationFrame(raf);resize();raf=requestAnimationFrame(render)}
+ function open(){active=true;root.hidden=false;isolate(true);introStarted=true;previewMode=true;gate.hidden=true;hooks.startIntro(settings.music);elapsed=32;fixedTime=null;transition=null;status.transition='IDLE';last=0;frameStats.frames=frameStats.ms=frameStats.cpu=0;inOptions=false;options.hidden=true;gamepadConfirm=gamepadBack=true;showMenu(true);select(0,false);cancelAnimationFrame(raf);resize();raf=requestAnimationFrame(render)}
  isolate(true);refreshOptions();resize();window.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(queueCursor).observe(nav);document.fonts?.ready.then(queueCursor);hooks.settings(settings);raf=requestAnimationFrame(render);
  (async()=>{
   await Promise.all(Object.entries(ASSETS).filter(([k])=>k!=='fire').map(async([k,a])=>{try{const im=await loadImage(a.url);if(im.naturalWidth!==a.width||im.naturalHeight!==a.height)errors.push(a.name+': unexpected dimensions');images[k]=im;status.loaded++}catch(e){errors.push(a.name+': load failed')}}));
@@ -488,5 +492,5 @@ function mount(hooks){
  })().catch(e=>{errors.push('Title startup: '+e.message);assetsReady=true;elapsed=32;info.textContent='Title assets incomplete'});
  return {open,get active(){return active},setReady(){sceneReady=true;sceneError=''},setError(e){sceneError=String(e)},status:()=>({...status,errors:[...errors]})};
 }
-window.NarsheTitle={mount,decodeGif,frameIndex,fireSpec,prepareFireTile,alphaBounds,logoLayout,stormProfiles,stormEvent,stormPose,emblemColor,emblemLayout,nextEnabled,menuCursorPosition,emissionMask,blurEmission,adaptiveStep,transitionAt,mythicPhase,expandWordGap,assets:ASSETS};
+window.NarsheTitle={mount,decodeGif,frameIndex,fireSpec,prepareFireTile,alphaBounds,logoLayout,stormProfiles,stormEvent,stormPose,emblemColor,emblemLayout,nextEnabled,menuCursorPosition,emissionMask,blurEmission,adaptiveStep,transitionAt,mythicPhase,emblemReveal,expandWordGap,assets:ASSETS};
 })();
