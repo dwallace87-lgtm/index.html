@@ -164,6 +164,8 @@ function addEvergreen(x,z,h,index,parent=scene,lift=0){
  tree.material.color.set(index===1?0xd6e3fb:0xc4d6f1);
  return tree;
 }
+const factoryFocusDepth=new T.Vector3(3.6,4.0,-157.5),focusVector=new T.Vector3(),focusDirection=new T.Vector3(),factoryFocus={value:0};
+const surroundingSteam=[];
 function addIndustrialSkyline(){
  const iron=new T.MeshStandardMaterial({color:0x202937,roughness:.91,fog:true});
  const rimSteel=new T.MeshStandardMaterial({color:0x525465,roughness:.84,emissive:0x744429,emissiveIntensity:.38,fog:true});
@@ -222,6 +224,10 @@ function addIndustrialSkyline(){
   furnaceGlows.push(hotWindows);
   const wash=new T.PointLight(0xff6d23,340,33,2);wash.position.set(centerX+.5,3.4,facadeZ+3.1);scene.add(wash);
   addFactoryAtlasFX();
+  for(let i=0;i<17;i++){
+   const fog=new T.Sprite(new T.SpriteMaterial({map:stackPuffTex,color:0xc48b63,transparent:true,opacity:0,depthWrite:false,fog:false}));
+   fog.renderOrder=3;scene.add(fog);surroundingSteam.push(fog);
+  }
   const overnightWindows=[[.085,.79],[.126,.94],[.165,.76],[.357,.82],[.404,.86],[.486,.87],[.543,.89],[.585,.79],[.630,.49],[.668,.49],[.731,.53],[.767,.394],[.773,.52],[.838,.675],[.875,.70],[.904,.785],[.926,.785]];
   overnightWindows.forEach(([u,v],i)=>{
    const p=point(u,v);
@@ -684,6 +690,18 @@ for(let i=0;i<32;i++){
  puff.renderOrder=3;scene.add(puff);smoke.push(puff);
 }
 function updateIndustrial(t){
+ for(const [i,p] of surroundingSteam.entries()){
+  const age=(t*(.093+i%3*.013)+i*.193)%1;
+  const gust=Math.sin(t*.61+i*1.72);
+  const x=(i%5-2)*2.55;
+  const y=1.8+(i%4)*.88;
+  p.position.set(factoryFocusDepth.x+x+age*7.9,
+   y+age*(2.1+(i%3)*.72)+gust*.33,factoryFocusDepth.z+2.25+(i%3)*.8+age*2.8);
+  p.scale.set(2.2+age*5.5,1.10+age*3.1,1);
+  p.material.rotation=.18+gust*.24;
+  p.material.color.setRGB(.80+(.20*(1-age)),.56+age*.15,.42+age*.35);
+  p.material.opacity=(.27+.16*factoryFocus.value)*smooth(0,.14,age)*(1-smooth(.50,1,age));
+ }
  const heat=.90+.072*Math.sin(t*2.7)+.039*Math.sin(t*5.9+.4);
  furnacePulse.value=heat;
  furnaceGlows.forEach((g,i)=>{g.material.opacity=.92*heat+.07*Math.sin(t*2.4+i*1.6)});
@@ -712,11 +730,11 @@ function initFX(){
  const rt=new T.WebGLRenderTarget(1,1,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:true,stencilBuffer:false});rt.texture.colorSpace=T.LinearSRGBColorSpace;
  rt.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType);
  const qScene=new T.Scene(),qCam=new T.Camera();
- const mat=new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,uniforms:{colorTex:{value:rt.texture},depthTex:{value:rt.depthTexture},px:{value:new T.Vector2(1,1)},near:{value:camera.near},far:{value:camera.far},focus:{value:11},strength:{value:1}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:[
- 'uniform sampler2D colorTex,depthTex;uniform vec2 px;uniform float near,far,focus,strength;varying vec2 vUv;',
+ const mat=new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,uniforms:{colorTex:{value:rt.texture},depthTex:{value:rt.depthTexture},px:{value:new T.Vector2(1,1)},near:{value:camera.near},far:{value:camera.far},focus:{value:11},rack:factoryFocus,strength:{value:1}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:[
+ 'uniform sampler2D colorTex,depthTex;uniform vec2 px;uniform float near,far,focus,rack,strength;varying vec2 vUv;',
  'float linearDepth(float d){return (near*far)/(far-(far-near)*d);}',
  'void main(){vec4 c=texture2D(colorTex,vUv);if(c.a<.01){gl_FragColor=vec4(0.);return;}float z=linearDepth(texture2D(depthTex,vUv).r);',
- 'float coc=(smoothstep(19.,65.,z)*2.6+(1.-smoothstep(3.0,9.5,z))*8.2)*strength;vec4 sum=c*4.;float wt=4.;vec3 bloom=max(c.rgb-vec3(.75),0.);',
+ 'float foreground=(1.-smoothstep(3.0,9.5,z))*8.2;float initial=smoothstep(19.,65.,z)*2.6;float factoryPlane=smoothstep(4.,42.,abs(z-focus))*1.8;float coc=(mix(initial,factoryPlane,rack)+foreground)*strength;vec4 sum=c*4.;float wt=4.;vec3 bloom=max(c.rgb-vec3(.75),0.);',
  'for(int i=0;i<8;i++){float a=float(i)*.785398;vec2 o=vec2(cos(a),sin(a))*px*max(coc,.65);vec4 b=texture2D(colorTex,vUv+o);float bz=linearDepth(texture2D(depthTex,vUv+o).r);float w=step(.02,b.a)*(1.-smoothstep(3.,17.,abs(z-bz)));sum+=b*w;wt+=w;bloom+=max(b.rgb-vec3(.75),0.)*.125;}',
  'vec3 base=mix(c.rgb,sum.rgb/wt,clamp(coc*.39,0.,.88));gl_FragColor=vec4(base+bloom*.15,c.a);',
  '#include <tonemapping_fragment>','#include <colorspace_fragment>','}'].join('\n')});
@@ -766,10 +784,16 @@ function clockText(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padSt
 function update(t,dt){const z=-SPEED*t;let reveal=smooth(79,110,t),intro=smooth(0,6,t);marchUniform.value=z;ridgeLightUniform.value=t<43?-22:t<79?-58:-91;
  cullSections(z);townLight.intensity=35+42*reveal;
  for(let a of actors){let zz=z+a.z,step=Math.floor(t*3.1+a.phase/3),frame=Math.floor(t*6.2+a.phase)%6;
- a.root.position.set(a.x+.019*Math.sin(t*3.1*Math.PI+a.phase),height(a.x,zz),zz);if(a.sp.material.map!==a.frames[frame]){a.sp.material.map=a.frames[frame];a.sp.material.needsUpdate=true;a.silhouette.material.uniforms.mask.value=a.frames[frame]}
+ a.root.position.set(a.x+.019*Math.sin(t*3.1*Math.PI+a.phase),height(a.x,zz),zz);
+ const footPhase=t*3.1+a.phase/3-step;
+ const settle=smooth(0,.18,footPhase)*(1-smooth(.48,.89,footPhase));
+ a.sp.position.y=-.158*settle+.034*smooth(.75,.89,footPhase)*(1-smooth(.90,1,footPhase));
+ if(a.sp.material.map!==a.frames[frame]){a.sp.material.map=a.frames[frame];a.sp.material.needsUpdate=true;a.silhouette.material.uniforms.mask.value=a.frames[frame]}
  a.light.intensity=16+1.4*Math.sin(t*3+a.phase);if(step!==a.lastStep){if(a.lastStep>=0){let first=Math.max(a.lastStep+1,step-8);for(let k=first;k<=step;k++){let footZ=stepZ(a,k);stamp(a.x,footZ,k%2?1:-1)}if(!rebuild.powder)puff(a.x+(step%2?.32:-.32),zz)}a.lastStep=step}}
  // Source-like continuous tracking shot. Keep the horizon and the credit safe zone stable.
  camera.position.set(.08*Math.sin(t*.047),mix(3.80,3.65,reveal)+.08*(1-intro),z+12.5);camera.lookAt(.20,-.55,z-6.0);
+ factoryFocus.value=smooth(83,113,t);
+ if(fx)fx.mat.uniforms.focus.value=focusVector.copy(factoryFocusDepth).sub(camera.position).dot(camera.getWorldDirection(focusDirection));
  updateBlizzard(t,z);
  updateIndustrial(t);
  if(rebuild.powder)updateRebuildEffects(t,z);
