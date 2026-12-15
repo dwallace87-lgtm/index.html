@@ -337,8 +337,14 @@ function terrain(mats,paintedIce){
     'float amber=clamp(amberL+amberR+amberC,0.,1.);vec2 eg=vec2((q.x+6.8)/2.9,(q.y-marchZ+2.)/9.);float edgeGlow=exp(-dot(eg,eg));',
     'vec2 cell=q*37.;float g=grainHash(floor(cell));float aa=clamp(1.-max(fwidth(cell.x),fwidth(cell.y))*.65,0.,1.);',
     'float scintilla=smoothstep(.86,.995,g)*aa;vec2 rg=vec2((q.x-(ridgeZ< -40. && ridgeZ> -70.?-11.:12.))/1.1,(q.y-ridgeZ)/10.);float townReflection=exp(-dot(rg,rg));',
-    'outgoingLight=outgoingLight*mix(vec3(.87,.91,1.15),vec3(1.),amber*.6);',
-    'outgoingLight+=vec3(.69,.33,.095)*amber*(.33+scintilla*1.6)*(1.-vIceMix*.5);',
+    // The marching lights have a warm gold core and a dim rose fringe, independent
+    // of the cold directional lighting. Preserve the snow grain in the illuminated area.
+    'float goldCore=smoothstep(.12,.94,amber);float roseFringe=pow(amber,.65)*(1.-goldCore);',
+    'float snowLuma=dot(outgoingLight,vec3(.2126,.7152,.0722));',
+    'vec3 localSnow=outgoingLight*vec3(1.10,.92,.73);',
+    'outgoingLight=mix(outgoingLight,localSnow,goldCore*.74);',
+    'outgoingLight+=vec3(.92,.49,.18)*goldCore*(.38+scintilla*1.20)*(1.-vIceMix*.5);',
+    'outgoingLight+=vec3(.36,.14,.24)*roseFringe*(.52+snowLuma*.24)*(1.-vIceMix*.5);',
     'outgoingLight+=vec3(.24,.42,.78)*scintilla*.26*(1.-vIceMix);',
     'float reflection=0.;',
     'for(int i=0;i<3;i++){vec3 lamp=pondWindows[i];',
@@ -762,11 +768,13 @@ const actors=[];function actor(frames,x,z,phase,h){let root=new T.Group();scene.
    'float amber=smoothstep(.055,.24,diffuseColor.r-diffuseColor.b)*smoothstep(.23,.75,diffuseColor.r);',
    'float lampRegion=smoothstep(.35,.50,vArmorUV.y)*(1.-smoothstep(.94,.99,vArmorUV.y));',
    'float lampMask=amber*lampRegion*smoothstep(.25,.75,diffuseColor.a);',
-   'diffuseColor.rgb+=vec3(.48,.20,.038)*lampMask*lampPulse;'
+   'float lampCore=lampMask*smoothstep(.40,.82,vArmorUV.y)*(1.-smoothstep(.30,.46,abs(vArmorUV.x-.5)));',
+   'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.13,.97,.78)+vec3(.50,.30,.085)*lampPulse,lampMask*.80);',
+   'diffuseColor.rgb+=vec3(.42,.24,.065)*lampCore*lampPulse;'
   ].join('\n'));
  };
- m.customProgramCacheKey=()=> 'narshe-armor-attached-lamp-v1';
- let light=new T.PointLight(0xffb45c,18,6.4,2);light.position.set(0,.52,-.34);root.add(light);
+ m.customProgramCacheKey=()=> 'narshe-armor-attached-gold-lamp-v2';
+ let light=new T.PointLight(0xffc178,21,6.4,2);light.position.set(0,.52,-.34);root.add(light);
  // Project the actual sprite silhouette onto the snow, in the direction opposite the warm key.
  const shadowGeo=new T.BufferGeometry(),L=h*1.60,W=h*.92;shadowGeo.setAttribute('position',new T.Float32BufferAttribute([-W*.5,.018,.06, W*.5,.018,.06, -W*.5-1.25,.028,L, W*.5-1.25,.028,L],3));shadowGeo.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,0,1,1,1],2));shadowGeo.setIndex([0,2,1,1,2,3]);
  const shadowMat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,uniforms:{mask:{value:frames[0]}},vertexShader:'varying vec2 vUV;void main(){vUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D mask;varying vec2 vUV;void main(){float a=texture2D(mask,vUV).a;gl_FragColor=vec4(.055,.098,.195,smoothstep(.12,.70,a)*mix(.73,.39,vUV.y));}'});
@@ -1087,7 +1095,7 @@ function update(t,dt){const z=-SPEED*t;let reveal=smooth(79,110,t);marchUniform.
  if(a.sp.material.map!==a.frames[frame]){a.sp.material.map=a.frames[frame];a.sp.material.needsUpdate=true;a.silhouette.material.uniforms.mask.value=a.frames[frame]}
  a.light.position.y=.52+a.sp.position.y;
  a.lampPulse.value=.91+.09*Math.sin(t*3+a.phase);
- a.light.intensity=16+1.4*Math.sin(t*3+a.phase);if(step!==a.lastStep){if(!rebuild.powder&&step>=0){const p=footContact(a,step);puff(p.x,p.z)}stepChanged=true;a.lastStep=step}}
+ a.light.intensity=20+1.4*Math.sin(t*3+a.phase);if(step!==a.lastStep){if(!rebuild.powder&&step>=0){const p=footContact(a,step);puff(p.x,p.z)}stepChanged=true;a.lastStep=step}}
  if(stepChanged)rebuildTracks(t);
  // Source-like continuous tracking shot. Keep the horizon and the credit safe zone stable.
  stageMarchCamera(t,z);
@@ -1123,7 +1131,7 @@ async function start(){const creditImage=new Image();creditImage.onload=()=>{};c
  let mats=tm;if(!mats){let snow=await checked('ORIGINAL SNOW',async()=>tiled(await tex(URLS.originalSnow)));mats=[snow,null,null,snow]}
  const [basalt,slate,shelfSnow,frost,paintedIce,talus]=painted||[];
  if(rebuilt){initRebuildEffects();for(const [i,layer] of printLayers.entries()){layer.mesh.material.map=i?rebuild.right:rebuild.left;layer.mesh.material.needsUpdate=true}}
- terrain(mats,paintedIce);addEastRidge(slate,shelfSnow);landscape({tree,boulder,cliff},talus);addForegroundFraming(boulder,slate,shelfSnow);addStudyShelves(tree,slate,shelfSnow);addWestCliff(basalt,shelfSnow,frost);addIndustrialSkyline();actor(escorts,-2.28,-3.10,0,2.42);actor(escorts,2.25,-1.50,2,2.35);actor(frames,0,1.75,4,2.18);resetEffects(0);ready=true;$('review').disabled=false;$('play').disabled=false;$('play').textContent='PLAY OPENING ▶';$('loadNote').textContent=loaded.length+' ASSETS READY'+(failed.length?' · '+failed.length+' FALLBACKS':' · ALL PRIMARY ASSETS LOADED');$('status').textContent='HD-2D / '+loaded.length+' ASSETS / HD-2D REBUILD';update(0,0);$('fade').style.opacity='0';requestAnimationFrame(frame)}
+ terrain(mats,paintedIce);addEastRidge(slate,shelfSnow);landscape({tree,boulder,cliff},talus);addForegroundFraming(boulder,slate,shelfSnow);addStudyShelves(tree,slate,shelfSnow);addWestCliff(basalt,shelfSnow,frost);addIndustrialSkyline();actor(escorts,-2.28,-3.10,0,2.42);actor(escorts,2.25,-1.50,2,2.35);actor(frames,0,1.75,4,2.18);resetEffects(0);ready=true;$('review').disabled=false;$('play').disabled=false;$('play').textContent='PLAY OPENING ▶';$('loadNote').textContent=loaded.length+' ASSETS READY'+(failed.length?' · '+failed.length+' FALLBACKS':' · ALL PRIMARY ASSETS LOADED');$('status').textContent='HD-2D / '+loaded.length+' ASSETS / WARM LAMPS V2';update(0,0);$('fade').style.opacity='0';requestAnimationFrame(frame)}
 start().catch(e=>{console.error(e);$('loadNote').textContent='PREVIEW ERROR: '+e.message});
 })();
 </script></body></html>
