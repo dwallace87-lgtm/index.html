@@ -28,6 +28,27 @@ function stormPose(p,t,aspect){
  return {x:(W-ww)/2+Math.sin(t*p.speed)*p.amp,y:(H-hh)/2+p.y+Math.sin(t*p.speed*.77+1)*p.amp*.09,w:ww,h:hh,shear:p.shear*Math.sin(t*p.speed*.43+.6)};
 }
 const logoScale=.85,logoLayout={x:640-480*logoScale,y:279-94*logoScale,w:960*logoScale,h:188*logoScale};
+// Pass 3: proportions measured relative to the wordmark, not to the old 4:3 screen.
+// The emblem's visual (alpha) bounds, not its padded source canvas, drive placement.
+function emblemLayout(bounds,aspect){
+ const left=logoLayout.x+bounds.x*logoScale,w=logoLayout.w*bounds.w/960;
+ const bottom=logoLayout.y+(bounds.y+bounds.h)*logoScale+1.0;
+ const ew=w*.43,eh=ew/aspect;
+ return{x:left+w*.455-ew/2,y:bottom-eh,w:ew,h:eh};
+}
+function emblemColor(lum,x,y,kind){
+ const v=cl(lum/255),detail=.20+.80*Math.pow(v,.86);
+ // Reference: subdued burgundy at crown and base, concentrated scarlet across
+ // the upper armor, with a slight diagonal bias. Preserve ink density.
+ const band=Math.exp(-Math.pow((y-(.49+.055*(x-.5)))/.175,2));
+ const edge=ease(.02,.24,y)*(1-ease(.80,.99,y));
+ if(kind===0){const silver=39+216*Math.pow(v,.86);return [silver,silver*.985,silver*.98]}
+ const warm=kind===2?1:0;
+ const r=(53+151*band+15*edge+warm*(13+30*band))*detail;
+ const g=(8+22*band+3*edge+warm*(3+14*band))*detail;
+ const b=(28-9*band+warm*1)*detail;
+ return [r,g,b];
+}
 function fireSpec(w,h){
  const border=Math.min(4,Math.floor(Math.min(w,h)/8)),inner=w-2*border,overlap=Math.min(28,Math.max(1,Math.floor(inner/8))),period=inner-overlap;
  return {border,inner,overlap,period,h:h-2*border};
@@ -109,7 +130,7 @@ function mount(hooks){
  const style=document.createElement('style');style.textContent='#ff6-title{position:fixed;inset:0;background:#05070f;z-index:70;display:grid;place-items:center;font-family:Georgia,serif;color:#f2dfc2}#ff6-title[hidden],#ff6-title [hidden]{display:none!important}#ff6-title .ff-stage{position:relative;width:min(100vw,177.778vh);height:min(56.25vw,100vh);overflow:hidden;isolation:isolate;background:#05070f}#ff6-title .ff-art{position:absolute;inset:0;width:100%;height:100%}#ff6-title .ff-native{position:absolute;inset:0;pointer-events:none;z-index:1}#ff6-title .ff-native-mask{position:absolute;left:10%;top:20.96%;width:80%;height:35.63%;background-repeat:repeat-x;background-size:auto 100%;mask-size:100% 100%;-webkit-mask-size:100% 100%;mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat}#ff6-title .ff-native-line{position:absolute;left:14.8%;top:51.9%;width:70.4%;height:.65%;background-size:auto 1800%;background-position:center 78%;transform-origin:center}#ff6-title .ff-menu{position:absolute;z-index:2;left:50%;top:57%;transform:translateX(-50%);width:48%;display:flex;flex-direction:column;align-items:center;gap:0;max-height:38%;}#ff6-title button{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;min-height:0;padding:0;box-shadow:none;border-radius:0}#ff6-title .ff-menu button{position:relative;letter-spacing:.19em;font-size:clamp(11px,2.05vmin,23px);line-height:1.65;width:100%;white-space:nowrap;text-align:center;text-shadow:0 2px 5px #000}#ff6-title .ff-menu button:disabled{opacity:.36;cursor:default}#ff6-title .ff-menu button.selected{color:#fff1d5}#ff6-title .ff-menu button.selected:before{content:"";position:absolute;left:9%;top:50%;width:clamp(12px,2.2vmin,27px);height:clamp(12px,2.2vmin,27px);background:var(--ff-cursor) center/contain no-repeat;transform:translateY(-50%);animation:ffpulse 1.8s ease-in-out infinite}#ff6-title button:focus-visible,#ff6-title a:focus-visible{outline:1px solid #e4cba4;outline-offset:3px}@keyframes ffpulse{50%{opacity:.6;transform:translate(3px,-50%)}}#ff6-title .ff-options{z-index:3;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,520px);max-height:90%;overflow:auto;background:#090e1aef;padding:clamp(8px,2vmin,24px);border:1px solid #68546a;text-align:center;font-size:clamp(10px,2vmin,20px)}#ff6-title .ff-options h2{font-size:1em;letter-spacing:.2em;margin:0 0 .5em}#ff6-title .ff-options button{display:block;width:100%;padding:.3em;letter-spacing:.08em}#ff6-title .ff-audit{font:10px/1.4 system-ui;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}#ff6-title .ff-skip,#ff6-title .ff-info,#ff6-title .ff-credit{position:absolute;z-index:4;font:clamp(7px,1.2vmin,12px) system-ui;letter-spacing:.06em;text-shadow:0 1px 4px #000}#ff6-title .ff-skip{right:3%;bottom:5%;padding:8px}#ff6-title .ff-info{left:3%;bottom:5%;max-width:48%;color:#c6c9d7}#ff6-title .ff-credit{bottom:1.4%;left:50%;transform:translateX(-50%);white-space:nowrap;color:#9095a6}#ff6-title a{color:inherit;text-decoration:none;border:0;background:none;padding:0;min-height:0}#ff6-title .ff-credit a{text-decoration:underline}';
  document.head.appendChild(style);document.body.appendChild(root);root.style.setProperty('--ff-cursor','url("'+ASSETS.cursor.url+'")');
  const $=s=>root.querySelector(s),art=$('.ff-art'),ctx=art.getContext('2d',{alpha:false}),nav=$('.ff-menu'),options=$('.ff-options'),info=$('.ff-info'),skip=$('.ff-skip'),audit=$('.ff-audit'),native=$('.ff-native');
- const buttons=[...nav.querySelectorAll('button')],images={},errors=[],status={loaded:0,fire:'LOADING',frames:0,period:0,draws:0,firstDraw:false,maskCheck:'PENDING',fireChange:'PENDING',fireSeams:'PENDING'};let gif=null,fireCanvas=null,fireCtx=null,fireTile=null,firePixels=null,fireStrip=null,fireStripCtx=null,frameNo=-1,maskCanvas=null,logoBounds={x:0,y:0,w:960,h:188},logoCanvas=null,logoCtx=null,emblemCanvas=null,emblemCtx=null,cursorCanvas=null,selected=0,active=true,transition=null,elapsed=0,last=0,raf=0,assetsReady=false,sceneReady=false,sceneError='',inOptions=false,gamepadLast=0,gamepadConfirm=false,shown=false;
+ const buttons=[...nav.querySelectorAll('button')],images={},errors=[],status={loaded:0,fire:'LOADING',frames:0,period:0,draws:0,firstDraw:false,maskCheck:'PENDING',fireChange:'PENDING',fireSeams:'PENDING',emblem:'PENDING'};let gif=null,fireCanvas=null,fireCtx=null,fireTile=null,firePixels=null,fireStrip=null,fireStripCtx=null,frameNo=-1,maskCanvas=null,logoBounds={x:0,y:0,w:960,h:188},logoCanvas=null,logoCtx=null,emblemCanvas=null,emblemCtx=null,emblemMaterial=null,cursorCanvas=null,selected=0,active=true,transition=null,elapsed=0,last=0,raf=0,assetsReady=false,sceneReady=false,sceneError='',inOptions=false,gamepadLast=0,gamepadConfirm=false,shown=false;
  // Three reusable offscreen surfaces; no extra WebGL context competing with Narshe.
  let stormSurfaces=null;
  function stormBuffers(){
@@ -183,6 +204,63 @@ function mount(hooks){
   }
  }
  function lineLayout(){return{x:logoLayout.x+logoBounds.x*logoScale,y:logoLayout.y+(logoBounds.y+logoBounds.h)*logoScale+2.4,w:logoBounds.w*logoScale,h:4.7*logoScale}}
+ function initEmblem(){
+  const im=images.emblem;if(!im)return;
+  // Read the original alpha at a bounded working resolution, retain the source file.
+  const dim=768,src=makeCanvas(dim,Math.round(dim*im.height/im.width)),c=src.getContext('2d',{willReadFrequently:true});
+  c.drawImage(im,0,0,src.width,src.height);
+  const data=c.getImageData(0,0,src.width,src.height),b=alphaBounds(data.data,src.width,src.height,8);
+  if(!b)throw Error('Emblem has no visible alpha');
+  const w=b.w,h=b.h,alpha=makeCanvas(w,h),ac=alpha.getContext('2d'),mask=ac.createImageData(w,h);
+  const palettes=[0,1,2].map(()=>{const canvas=makeCanvas(w,h),cx=canvas.getContext('2d');return {canvas,cx,pixels:cx.createImageData(w,h)}});
+  let transparent=0,solid=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const i=(y*w+x)*4,j=((y+b.y)*src.width+x+b.x)*4,a=data.data[j+3],lum=.2126*data.data[j]+.7152*data.data[j+1]+.0722*data.data[j+2];
+   // Suppress isolated low-alpha matte specks; retain soft antialiased linework.
+   const ma=Math.round(a*ease(4,14,a));mask.data[i]=mask.data[i+1]=mask.data[i+2]=255;mask.data[i+3]=ma;
+   if(ma===0)transparent++;if(ma>=250)solid++;
+   for(let k=0;k<3;k++){const p=palettes[k].pixels.data,rgb=emblemColor(lum,x/Math.max(1,w-1),y/Math.max(1,h-1),k);p[i]=rgb[0];p[i+1]=rgb[1];p[i+2]=rgb[2];p[i+3]=255}
+  }
+  if(!transparent||!solid)throw Error('Emblem alpha is not usable');
+  ac.putImageData(mask,0,0);for(const p of palettes)p.cx.putImageData(p.pixels,0,0);
+  emblemCanvas=makeCanvas(w,h);emblemCtx=emblemCanvas.getContext('2d');
+  emblemMaterial={alpha,palettes:palettes.map(p=>p.canvas),layout:emblemLayout(logoBounds,w/h)};
+  status.emblem='PASS · '+w+'×'+h+' alpha-cropped · luminance palettes · 43% wordmark width';
+ }
+ function emblemFire(t){
+  // Sample the actual graded GIF material, not a random flicker or new fire.
+  if(!gif||!firePixels)return .36;
+  fireFrame(t);const {period,h}=fireTile,p=firePixels.data;let sum=0;
+  for(const u of [.18,.36,.54,.72,.89]){const i=(Math.floor(h*.57)*period+Math.floor((period-1)*u))*4;sum+=p[i+1]/255}
+  return cl(sum/5);
+ }
+ function drawEmblem(t,op,useNative){
+  if(!emblemMaterial||t<=23){if(emblemCanvas?.parentNode===native)emblemCanvas.hidden=true;return}
+  const M=emblemMaterial,L=M.layout,w=emblemCanvas.width,h=emblemCanvas.height,c=emblemCtx;
+  const a=ease(23,26,t)*op,p=ease(25.7,29,t),fire=emblemFire(t),l=flash(t);
+  c.globalAlpha=1;c.globalCompositeOperation='source-over';c.drawImage(M.palettes[1],0,0);
+  // Fire raises the scarlet center gently while crown and base remain burgundy.
+  c.globalAlpha=p*(.17+.28*fire);c.drawImage(M.palettes[2],0,0);
+  c.globalAlpha=1-p;c.drawImage(M.palettes[0],0,0);
+  c.globalAlpha=1;
+  // A small local lightning response; no full-emblem flash or permanent halo.
+  if(l&&l.energy>.001){
+   const cx=(l.x-L.x)/L.w*w,cy=(l.y-L.y)/L.h*h,rad=w*.64;
+   const g=c.createRadialGradient(cx,cy,0,cx,cy,rad);
+   g.addColorStop(0,'rgba(212,180,224,'+(l.energy*(.045+.035*(1-p)))+')');g.addColorStop(1,'rgba(212,180,224,0)');
+   c.globalCompositeOperation='screen';c.fillStyle=g;c.fillRect(0,0,w,h);
+  }
+  // Apply alpha exactly once, so graded layers never fill the transparent ink gaps.
+  c.globalCompositeOperation='destination-in';c.drawImage(M.alpha,0,0);c.globalCompositeOperation='source-over';
+  if(useNative){
+   if(emblemCanvas.parentNode!==native){native.appendChild(emblemCanvas);Object.assign(emblemCanvas.style,{position:'absolute',left:L.x/W*100+'%',top:L.y/H*100+'%',width:L.w/W*100+'%',height:L.h/H*100+'%',pointerEvents:'none'})}
+   emblemCanvas.hidden=false;emblemCanvas.style.opacity=a;
+  }else{
+   ctx.save();ctx.globalAlpha=a;
+   if(p<.45){ctx.shadowColor='rgba(237,214,222,.45)';ctx.shadowBlur=4*(1-p)*ease(23,25,t)}
+   ctx.drawImage(emblemCanvas,L.x,L.y,L.w,L.h);ctx.restore();
+  }
+ }
  function drawLogo(t,fade){
   const reveal=ease(18,23,t),line=ease(15,18,t),op=1-fade;if(!maskCanvas||op<=0){native.hidden=true;return}
   const L=logoLayout,U=lineLayout(),useNative=status.fire==='NATIVE GIF';
@@ -192,14 +270,14 @@ function mount(hooks){
    if(reveal>0&&fireStrip){fireFrame(t);logoCtx.clearRect(0,0,960,188);paintFire(logoCtx,0,0,960,188,t);logoCtx.globalCompositeOperation='destination-in';logoCtx.drawImage(maskCanvas,0,0,960,188);logoCtx.globalCompositeOperation='source-over';
     ctx.save();ctx.globalAlpha=op;ctx.beginPath();ctx.rect(L.x,L.y+L.h*(1-reveal),L.w,L.h*reveal);ctx.clip();ctx.drawImage(logoCanvas,L.x,L.y,L.w,L.h);ctx.restore()}
   }
-  if(images.emblem&&t>23){const p=ease(26,29,t),a=ease(23,26,t)*op;emblemCtx.clearRect(0,0,384,384);emblemCtx.drawImage(images.emblem,0,0,384,384);emblemCtx.globalCompositeOperation='multiply';emblemCtx.fillStyle='rgb('+Math.round(lerp(255,151,p))+','+Math.round(lerp(255,18,p))+','+Math.round(lerp(255,44,p))+')';emblemCtx.fillRect(0,0,384,384);emblemCtx.globalCompositeOperation='destination-in';emblemCtx.drawImage(images.emblem,0,0,384,384);emblemCtx.globalCompositeOperation='source-over';ctx.save();ctx.globalAlpha=a;ctx.drawImage(emblemCanvas,640+(355-640)*logoScale,279+(53-279)*logoScale,320*logoScale,320*logoScale);ctx.restore()}
+  drawEmblem(t,op,useNative);
  }
  function showMenu(on){if(nav.hidden===!on)return;nav.hidden=!on;if(on)select(selected,false)}
  function select(index,focus){selected=index;buttons.forEach((b,i)=>b.classList.toggle('selected',i===index));if(focus&&!buttons[index].disabled)buttons[index].focus({preventScroll:true})}
  function step(dir){let i=selected;do{i=mod(i+dir,buttons.length)}while(buttons[i].disabled);select(i,true)}
  function refreshOptions(){for(const [key,v] of [['music',settings.music?'ON':'OFF'],['reduced',settings.reduced?'ON':'OFF'],['quality',settings.quality.toUpperCase()]])$('[data-opt="'+key+'"]').textContent=({'music':'MUSIC','reduced':'REDUCED FLASHES','quality':'QUALITY'})[key]+': '+v}
  function showOptions(on){inOptions=on;options.hidden=!on;showMenu(!on&&elapsed>=29);if(on){refreshOptions();$('[data-opt="music"]').focus({preventScroll:true})}else select(2,true)}
- function report(){return ['TITLE V2 P2 — STORM DEPTH','Assets '+status.loaded+'/13 image assets (includes still/stencil)','Fire: '+status.fire+(status.frames?' · '+status.frames+' frames · '+status.period+' ms loop':''),'Mask alpha: '+status.maskCheck,'Decoded fire variation: '+status.fireChange,'Fire seam audit: '+status.fireSeams,'Storm: layer attenuation 47 / 46 / 56% · localized density mask','Canvas '+art.width+'×'+art.height+' · '+status.draws+' frames submitted','Narshe: '+(sceneReady?'READY':sceneError||'LOADING'),'Continue: no connected save system',...errors].join('\n')}
+ function report(){return ['TITLE V2 P3 — CRIMSON EMBLEM','Assets '+status.loaded+'/13 image assets (includes still/stencil)','Fire: '+status.fire+(status.frames?' · '+status.frames+' frames · '+status.period+' ms loop':''),'Mask alpha: '+status.maskCheck,'Decoded fire variation: '+status.fireChange,'Fire seam audit: '+status.fireSeams,'Storm: layer attenuation 47 / 46 / 56% · localized density mask','Emblem: '+status.emblem,'Canvas '+art.width+'×'+art.height+' · '+status.draws+' frames submitted','Narshe: '+(sceneReady?'READY':sceneError||'LOADING'),'Continue: no connected save system',...errors].join('\n')}
  function begin(mode){if(transition||!sceneReady||!assetsReady)return;hooks.settings(settings);hooks.unlock();inOptions=false;options.hidden=true;nav.hidden=true;skip.hidden=true;transition={time:0,mode};info.textContent='';}
  function activate(act){if(act==='options'){showOptions(true);return}if(act==='new'||act==='watch')begin(act)}
  nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)activate(b.dataset.act)});
@@ -231,7 +309,7 @@ function mount(hooks){
   await Promise.all(Object.entries(ASSETS).filter(([k])=>k!=='fire').map(async([k,a])=>{try{const im=await loadImage(a.url);if(im.naturalWidth!==a.width||im.naturalHeight!==a.height)errors.push(a.name+': unexpected dimensions');images[k]=im;status.loaded++}catch(e){errors.push(a.name+': load failed')}}));
   if(images.bg){const im=images.bg,c=makeCanvas(Math.round(im.width*.65),Math.round(im.height*.65)),a=c.getContext('2d');a.imageSmoothingEnabled=true;a.imageSmoothingQuality='high';a.drawImage(im,0,0,c.width,c.height);images.bg=c;}
   if(images.mask){maskCanvas=makeCanvas(960,188);const m=maskCanvas.getContext('2d',{willReadFrequently:true});m.drawImage(images.mask,64,68,1920,375,0,0,960,188);logoCanvas=makeCanvas(960,188);logoCtx=logoCanvas.getContext('2d');try{const p=m.getImageData(0,0,960,188).data;let clear=0,opaque=0;for(let i=3;i<p.length;i+=4){if(p[i]===0)clear++;if(p[i]>=250)opaque++}logoBounds=alphaBounds(p,960,188,0)||logoBounds;status.maskCheck=clear&&opaque?'PASS · '+Math.round(clear/(p.length/4)*100)+'% transparent':'FAIL · missing alpha range'}catch(e){status.maskCheck='READBACK UNAVAILABLE'}}
-  emblemCanvas=makeCanvas(384,384);emblemCtx=emblemCanvas.getContext('2d');
+  try{initEmblem()}catch(e){status.emblem='FAIL · '+e.message;errors.push('Emblem preparation: '+e.message)}
   if(images.cursor){try{cursorCanvas=makeCanvas(128,128);const c=cursorCanvas.getContext('2d');c.drawImage(images.cursor,330,449,578,381,6,25,116,77);root.style.setProperty('--ff-cursor','url("'+cursorCanvas.toDataURL()+'")')}catch(e){errors.push('Cursor preprocessing: '+e.message)}}
   if(images.light){try{const c=makeCanvas(images.light.width,images.light.height),m=c.getContext('2d',{willReadFrequently:true});m.drawImage(images.light,0,0);const a=m.getImageData(0,0,c.width,c.height);for(let i=0;i<a.data.length;i+=4){const lum=(.2126*a.data[i]+.7152*a.data[i+1]+.0722*a.data[i+2])/255;a.data[i]=211;a.data[i+1]=169;a.data[i+2]=240;a.data[i+3]=Math.round(a.data[i+3]*lum)}m.putImageData(a,0,0);images.light=c}catch(e){errors.push('Light mask preprocessing: '+e.message)}}
   try{
@@ -249,5 +327,5 @@ function mount(hooks){
  })().catch(e=>{errors.push('Title startup: '+e.message);assetsReady=true;elapsed=32;info.textContent='Title assets incomplete'});
  return {open,get active(){return active},setReady(){sceneReady=true;sceneError=''},setError(e){sceneError=String(e)},status:()=>({...status,errors:[...errors]})};
 }
-window.NarsheTitle={mount,decodeGif,frameIndex,fireSpec,prepareFireTile,alphaBounds,logoLayout,stormProfiles,stormEvent,stormPose,assets:ASSETS};
+window.NarsheTitle={mount,decodeGif,frameIndex,fireSpec,prepareFireTile,alphaBounds,logoLayout,stormProfiles,stormEvent,stormPose,emblemColor,emblemLayout,assets:ASSETS};
 })();
