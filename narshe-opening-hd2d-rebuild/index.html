@@ -17,10 +17,10 @@ body.clean #ui,body.clean #seekbar,body.clean #status{opacity:0;pointer-events:n
 /* Full-viewport fade above every scene layer, including credits and letterbox. Controls stay operable. */
 #fade{position:fixed;inset:0;width:100%;height:100%;transform:none;z-index:8;pointer-events:none}
 #ui,#seekbar,#status,#progress{z-index:9}body.clean #progress{opacity:0}body.shadowDiagnostic #status{opacity:1!important;z-index:11;background:#091321dd;padding:5px 8px;border-radius:4px;pointer-events:none}body.shadowDiagnostic #ui{opacity:1;pointer-events:auto}
-</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / ICE F5 — CLIFFS</div><div id="ui"><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="shadowInspect" hidden>LAYERS: ALL</button><button id="icePick" title="Choose the original 512×512 ice texture">ICE TEXTURE</button><input id="iceFile" type="file" accept="image/png,image/webp,image/jpeg" hidden><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><div id="seekbar"><input id="seek" type="range" min="0" max="124" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 2:04</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>2:04 · HD-2D REBUILD · ICE F5 — CLIFFS</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab66aad/EIeP-u1XFP9ZTqeMlei1g_Distant%20Worlds%20II%20Terra_s_%20Theme.mp3"></audio><script src="../narshe3d/three.min.js"></script><script>
+</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / ICE F6 — GLACIAL MATERIAL</div><div id="ui"><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="shadowInspect" hidden>LAYERS: ALL</button><button id="icePick" title="Choose the original 512×512 ice texture">ICE TEXTURE</button><input id="iceFile" type="file" accept="image/png,image/webp,image/jpeg" hidden><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><div id="seekbar"><input id="seek" type="range" min="0" max="124" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 2:04</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>2:04 · HD-2D REBUILD · ICE F6 — GLACIAL MATERIAL</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab66aad/EIeP-u1XFP9ZTqeMlei1g_Distant%20Worlds%20II%20Terra_s_%20Theme.mp3"></audio><script src="../narshe3d/three.min.js"></script><script>
 (()=>{'use strict';
 const T=THREE,$=s=>document.getElementById(s),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=(a,b,v)=>{const q=cl((v-a)/(b-a),0,1);return q*q*(3-2*q)},mix=(a,b,t)=>a+(b-a)*t;
-const BUILD_ID='ICE F5 — CLIFFS';const diagMode=new URLSearchParams(window.location.search).get('inspect')==='shadow';
+const BUILD_ID='ICE F6 — GLACIAL MATERIAL';const diagMode=new URLSearchParams(window.location.search).get('inspect')==='shadow';
 const shadowControl={value:1};let groundFxEnabled=true,diagnosticMode=0;
 if(diagMode)document.body.classList.add('shadowDiagnostic');
 const URLS={
@@ -817,9 +817,21 @@ function addWestCliff(basalt,shelfSnow,frost,iceAlbedo){
  // Smooth the duplicated UV seam normals without averaging adjacent separate icicles.
  const iceNormals=iceGeometry.attributes.normal;
  for(const [a,b] of iceSeamPairs){const n=new T.Vector3(iceNormals.getX(a)+iceNormals.getX(b),iceNormals.getY(a)+iceNormals.getY(b),iceNormals.getZ(a)+iceNormals.getZ(b)).normalize();iceNormals.setXYZ(a,n.x,n.y,n.z);iceNormals.setXYZ(b,n.x,n.y,n.z);}
- // Standard Three.js albedo sampling; no custom color-fragment override or dark vertex multiplication.
- const iceMaterial=new T.MeshStandardMaterial({vertexColors:!iceAlbedo,color:0xffffff,side:T.DoubleSide,roughness:.36,metalness:.08,emissive:0x527da8,emissiveIntensity:.12,flatShading:false,map:iceAlbedo||null});
- const icicles=new T.Mesh(iceGeometry,iceMaterial);icicles.name='West cliff hanging ice clusters';icicles.userData={originalIceCount,endIceCount,fusedIceCount,curtainCount,rockPanels,textureReady:true,textureApplied:!!iceAlbedo};scene.add(icicles);
+ // Full-strength original albedo; dielectric ice with varied frost and wet crystal.
+ const iceMaterial=new T.MeshStandardMaterial({vertexColors:!iceAlbedo,color:0xffffff,side:T.DoubleSide,roughness:iceAlbedo?.88:.52,metalness:0,emissive:0x000000,flatShading:false,map:iceAlbedo||null,normalScale:new T.Vector2(.68,.68)});
+ if(iceAlbedo)applyIceMaps(iceMaterial,iceAlbedo);
+ // A small opaque approximation to scattering at grazing angles. No transparent
+ // layers or refraction buffers, so all ice still writes reliable depth for the lens.
+ iceMaterial.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',[
+   'float iceGrazing=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);',
+   'float iceClear=1.-smoothstep(.37,.82,roughnessFactor);',
+   'outgoingLight+=diffuseColor.rgb*vec3(.20,.29,.42)*iceGrazing*iceClear*.23;',
+   '#include <opaque_fragment>'
+  ].join('\n'));
+ };
+ iceMaterial.customProgramCacheKey=()=> 'narshe-ice-dielectric-f6';
+ const icicles=new T.Mesh(iceGeometry,iceMaterial);icicles.name='West cliff hanging ice clusters';icicles.userData={originalIceCount,endIceCount,fusedIceCount,curtainCount,rockPanels,textureReady:true,textureApplied:!!iceAlbedo,materialVersion:6};scene.add(icicles);
  iceMesh=icicles;
 }
 function addStudyShelves(tree,slate,shelfSnow){
@@ -1433,6 +1445,49 @@ function configureIceTexture(t){
  t.generateMipmaps=true;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;
  return t;
 }
+// Build tile-safe non-color maps from the albedo's painted vertical relief.
+// These are artistic approximations, not measured physical material data.
+function deriveIceChannels(rgba,w,h){
+ const n=w*h,lum=new Float32Array(n),relief=new Float32Array(n),normal=new Uint8ClampedArray(n*4),rough=new Uint8ClampedArray(n*4);
+ const at=(x,y)=>((y+h)%h)*w+((x+w)%w);
+ for(let i=0;i<n;i++)lum[i]=(rgba[i*4]*.2126+rgba[i*4+1]*.7152+rgba[i*4+2]*.0722)/255;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=y*w+x;
+  const nearby=(lum[at(x-1,y)]+lum[at(x+1,y)]+lum[at(x,y-1)]+lum[at(x,y+1)])*.25;
+  const broad=(lum[at(x-4,y)]+lum[at(x+4,y)]+lum[at(x,y-4)]+lum[at(x,y+4)])*.25;
+  relief[i]=nearby*.72+(nearby-broad)*.28;
+ }
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=y*w+x,p=i*4;
+  // Horizontal channel walls have stronger relief than the vertical grain.
+  const dx=(relief[at(x+1,y)]-relief[at(x-1,y)])*2.7;
+  const dy=(relief[at(x,y+1)]-relief[at(x,y-1)])*1.65;
+  const len=Math.hypot(dx,dy,1);
+  normal[p]=Math.round(127.5*(1-dx/len));normal[p+1]=Math.round(127.5*(1+dy/len));normal[p+2]=Math.round(127.5*(1+1/len));normal[p+3]=255;
+  const frost=smooth(.30,.72,lum[i]);
+  const r=Math.round(255*mix(.29,.91,frost));
+  rough[p]=rough[p+1]=rough[p+2]=r;rough[p+3]=255;
+ }
+ return {normal,rough};
+}
+function iceDataTexture(bytes,w,h){
+ const c=document.createElement('canvas');c.width=w;c.height=h;
+ const ctx=c.getContext('2d'),im=ctx.createImageData(w,h);im.data.set(bytes);ctx.putImageData(im,0,0);
+ const t=new T.CanvasTexture(c);
+ t.colorSpace=T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;
+ t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;
+ t.generateMipmaps=true;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;
+ return t;
+}
+function applyIceMaps(material,albedo){
+ const im=albedo.image,w=im.width,h=im.height,ctx=im.getContext('2d',{willReadFrequently:true});
+ const {normal,rough}=deriveIceChannels(ctx.getImageData(0,0,w,h).data,w,h);
+ const normalMap=iceDataTexture(normal,w,h),roughnessMap=iceDataTexture(rough,w,h);
+ const previousNormal=material.normalMap,previousRough=material.roughnessMap;
+ material.map=albedo;material.normalMap=normalMap;material.roughnessMap=roughnessMap;
+ material.vertexColors=false;material.roughness=.88;material.needsUpdate=true;
+ if(previousNormal)previousNormal.dispose();if(previousRough)previousRough.dispose();
+}
 function markIceTexture(t,origin){
  const w=t.image.naturalWidth||t.image.width,h=t.image.naturalHeight||t.image.height;
  iceResolution=w+'×'+h+' '+origin;
@@ -1467,7 +1522,7 @@ iceFile.onchange=async()=>{
   const t=configureIceTexture(await tex(url));
   const w=t.image.naturalWidth||t.image.width,h=t.image.naturalHeight||t.image.height;
   if(w!==512||h!==512){t.dispose();throw Error('Choose the original 512 × 512 texture.');}
-  const old=iceMesh.material.map;iceMesh.material.map=t;iceMesh.material.vertexColors=false;iceMesh.material.needsUpdate=true;
+  const old=iceMesh.material.map;applyIceMaps(iceMesh.material,t);
   iceMesh.userData.textureApplied=true;markIceTexture(t,'LOCAL ORIGINAL');if(old)old.dispose();
   $('status').textContent=BUILD_ID+' / '+iceResolution;if(ready)renderWorld();
  }catch(e){console.warn(e);alert('Ice texture: '+e.message)}finally{URL.revokeObjectURL(url);iceFile.value=''}
