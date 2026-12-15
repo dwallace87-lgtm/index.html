@@ -17,10 +17,10 @@ body.clean #ui,body.clean #seekbar,body.clean #status{opacity:0;pointer-events:n
 /* Full-viewport fade above every scene layer, including credits and letterbox. Controls stay operable. */
 #fade{position:fixed;inset:0;width:100%;height:100%;transform:none;z-index:8;pointer-events:none}
 #ui,#seekbar,#status,#progress{z-index:9}body.clean #progress{opacity:0}body.shadowDiagnostic #status{opacity:1!important;z-index:11;background:#091321dd;padding:5px 8px;border-radius:4px;pointer-events:none}body.shadowDiagnostic #ui{opacity:1;pointer-events:auto}
-</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / BEAM P5</div><div id="ui"><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="shadowInspect" hidden>LAYERS: ALL</button><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><div id="seekbar"><input id="seek" type="range" min="0" max="124" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 2:04</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>2:04 · HD-2D REBUILD · BEAM P5</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab66aad/EIeP-u1XFP9ZTqeMlei1g_Distant%20Worlds%20II%20Terra_s_%20Theme.mp3"></audio><script src="../narshe3d/three.min.js"></script><script>
+</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / LIGHT P1–5</div><div id="ui"><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="shadowInspect" hidden>LAYERS: ALL</button><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><div id="seekbar"><input id="seek" type="range" min="0" max="124" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 2:04</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>2:04 · HD-2D REBUILD · LIGHT P1–5</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab66aad/EIeP-u1XFP9ZTqeMlei1g_Distant%20Worlds%20II%20Terra_s_%20Theme.mp3"></audio><script src="../narshe3d/three.min.js"></script><script>
 (()=>{'use strict';
 const T=THREE,$=s=>document.getElementById(s),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=(a,b,v)=>{const q=cl((v-a)/(b-a),0,1);return q*q*(3-2*q)},mix=(a,b,t)=>a+(b-a)*t;
-const BUILD_ID='BEAM P5';const diagMode=new URLSearchParams(window.location.search).get('inspect')==='shadow';
+const BUILD_ID='LIGHT P1–5';const diagMode=new URLSearchParams(window.location.search).get('inspect')==='shadow';
 const shadowControl={value:1};let groundFxEnabled=true,diagnosticMode=0;
 if(diagMode)document.body.classList.add('shadowDiagnostic');
 const URLS={
@@ -97,6 +97,21 @@ function tintGroundParticle(sprite,extra=0){
 // Shared per-frame alpha masks for ground-conforming Magitek silhouettes.
 const marchingShadowMasks=[{value:null},{value:null},{value:null}];
 const marchingShadowHeights=[2.42,2.35,2.18];
+// The dominant directional moon is the cast-shadow source. Project the camera-facing
+// sprite basis along its rays onto the actual ground height, not a flat shadow plane.
+const shadowSlope=new T.Vector2(),shadowRight=new T.Vector2(1,0),shadowUp=new T.Vector2(0,1);
+const shadowBaseY=[0,0,0],shadowBob=[0,0,0];
+const plantedFeet=roadLights.map(()=>new T.Vector3()),trailingFeet=roadLights.map(()=>new T.Vector3());
+const shadowMoonVector=new T.Vector3(),shadowCamRight=new T.Vector3(),shadowCamUp=new T.Vector3();
+function updateShadowBasis(){
+ shadowMoonVector.copy(moon.position).sub(moon.target.position);
+ shadowSlope.set(-shadowMoonVector.x/Math.max(.01,shadowMoonVector.y),-shadowMoonVector.z/Math.max(.01,shadowMoonVector.y));
+ camera.updateMatrixWorld();
+ shadowCamRight.setFromMatrixColumn(camera.matrixWorld,0);
+ shadowCamUp.setFromMatrixColumn(camera.matrixWorld,1);
+ shadowRight.set(shadowCamRight.x+shadowSlope.x*shadowCamRight.y,shadowCamRight.z+shadowSlope.y*shadowCamRight.y);
+ shadowUp.set(shadowCamUp.x+shadowSlope.x*shadowCamUp.y,shadowCamUp.z+shadowSlope.y*shadowCamUp.y);
+}
 const height=(x,z)=>{const distance=Math.abs(x-roadCenter(z));let base=.025*Math.sin(z*.3)+.018*Math.cos(x*.6+z*.4)+smooth(4.1,13,distance)*(.40+.25*Math.sin(z*.2+x*.45)+.12*Math.sin(z*.65));const edge=8.7+Math.sin(z*.18+Math.sign(x))*1.05+Math.sin(z*.49)*.32;const bank=smooth(edge,edge+3.4,distance)*(.55+.55*Math.sin(z*.27)**2);return mix(base+bank-.032*roadMask(x,z),-.085,pondMask(x,z))};
 function cropTexture(im,x,y,w,h){return ctex(canvas(w,h,c=>c.drawImage(im,x,y,w,h,0,0,w,h)))}
 function materials(t){let im=t.image,w=Math.floor(im.width/2),h=Math.floor(im.height/2);return [cropTexture(im,0,0,w,h),cropTexture(im,w,0,w,h),cropTexture(im,0,h,w,h),cropTexture(im,w,h,w,h)].map(tiled)}
@@ -356,9 +371,9 @@ function terrain(mats,paintedIce){
  const surfaceMat=new T.MeshStandardMaterial({map:snowTile,bumpMap:mats[0],bumpScale:.025,color:0xb3c5e9,vertexColors:true,roughness:.72,metalness:.025});
  const pathTex=mats[3]||snowTile,iceTex=mats[1]||snowTile;
  surfaceMat.onBeforeCompile=shader=>{
-  shader.uniforms.roadLights={value:roadLights};shader.uniforms.beamOrigins={value:beamOrigins};shader.uniforms.beamDirections={value:beamDirections};shader.uniforms.beamCone=beamCone;shader.uniforms.beamPulse={value:beamPulse};shader.uniforms.shadowEnabled=shadowControl;shader.uniforms.shadowMaskA=marchingShadowMasks[0];shader.uniforms.shadowMaskB=marchingShadowMasks[1];shader.uniforms.shadowMaskC=marchingShadowMasks[2];shader.uniforms.shadowHeights={value:marchingShadowHeights};shader.uniforms.iceFrame=iceFrame;shader.uniforms.iceShimmer={value:rebuild.shimmer||iceTex};shader.uniforms.hasShimmer={value:rebuild.shimmer?1:0};shader.uniforms.furnacePulse=furnacePulse;shader.uniforms.furnaceReflection={value:furnaceLevels.reflection};shader.uniforms.furnaceSpill={value:furnaceLevels.spill};shader.uniforms.pondWindows={value:pondWindows};shader.uniforms.paintedIce={value:paintedIce||iceTex};shader.uniforms.usePaintedIce={value:paintedIce?1:0};shader.uniforms.pathTex={value:pathTex};shader.uniforms.iceTex={value:iceTex};shader.uniforms.marchZ=marchUniform;shader.uniforms.ridgeZ=ridgeLightUniform;
+  shader.uniforms.roadLights={value:roadLights};shader.uniforms.beamOrigins={value:beamOrigins};shader.uniforms.beamDirections={value:beamDirections};shader.uniforms.beamCone=beamCone;shader.uniforms.beamPulse={value:beamPulse};shader.uniforms.shadowEnabled=shadowControl;shader.uniforms.shadowMaskA=marchingShadowMasks[0];shader.uniforms.shadowMaskB=marchingShadowMasks[1];shader.uniforms.shadowMaskC=marchingShadowMasks[2];shader.uniforms.shadowHeights={value:marchingShadowHeights};shader.uniforms.shadowSlope={value:shadowSlope};shader.uniforms.shadowRight={value:shadowRight};shader.uniforms.shadowUp={value:shadowUp};shader.uniforms.shadowBaseY={value:shadowBaseY};shader.uniforms.shadowBob={value:shadowBob};shader.uniforms.plantedFeet={value:plantedFeet};shader.uniforms.trailingFeet={value:trailingFeet};shader.uniforms.iceFrame=iceFrame;shader.uniforms.iceShimmer={value:rebuild.shimmer||iceTex};shader.uniforms.hasShimmer={value:rebuild.shimmer?1:0};shader.uniforms.furnacePulse=furnacePulse;shader.uniforms.furnaceReflection={value:furnaceLevels.reflection};shader.uniforms.furnaceSpill={value:furnaceLevels.spill};shader.uniforms.pondWindows={value:pondWindows};shader.uniforms.paintedIce={value:paintedIce||iceTex};shader.uniforms.usePaintedIce={value:paintedIce?1:0};shader.uniforms.pathTex={value:pathTex};shader.uniforms.iceTex={value:iceTex};shader.uniforms.marchZ=marchUniform;shader.uniforms.ridgeZ=ridgeLightUniform;
   shader.vertexShader='attribute float routeMix;attribute float iceMix;varying float vRouteMix;varying float vIceMix;varying float vSnowHeight;varying vec2 vSnowWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRouteMix=routeMix;vIceMix=iceMix;vSnowWorld=position.xz;vSnowHeight=position.y;');
-  shader.fragmentShader='uniform vec3 pondWindows[3];uniform vec2 roadLights[3];uniform vec3 beamOrigins[3],beamDirections[3];uniform vec2 beamCone;uniform float beamPulse[3];uniform sampler2D shadowMaskA,shadowMaskB,shadowMaskC;uniform float shadowHeights[3];uniform float shadowEnabled;uniform float furnacePulse,furnaceReflection,furnaceSpill,iceFrame,hasShimmer;uniform sampler2D iceShimmer;uniform sampler2D pathTex;uniform sampler2D iceTex,paintedIce;uniform float usePaintedIce;uniform float marchZ,ridgeZ;varying float vRouteMix;varying float vIceMix;varying float vSnowHeight;varying vec2 vSnowWorld;\n'+beamOpticsGLSL+'\nfloat headlightFootprint(vec3 p,vec3 origin,vec3 axis){vec3 toLamp=origin-p;float incidence=max(0.,toLamp.y/max(length(toLamp),.001));return beamEnergy(p,origin,axis)*incidence*1.65;}\nfloat grainHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat armorShadow(sampler2D mask,vec2 delta,float h){float v=(delta.y-.06)/max(h*1.60-.06,.01);vec2 uv=vec2((delta.x+1.25*v)/(h*.92)+.5,v);if(uv.x<-.04||uv.x>1.04||v<-.04||v>1.04)return 0.;float r=mix(.008,.030,clamp(v,0.,1.));vec2 d=vec2(r,r*.70);float a=texture2D(mask,clamp(uv,0.,1.)).a*.40; a+=.15*(texture2D(mask,clamp(uv+vec2(d.x,0.),0.,1.)).a+texture2D(mask,clamp(uv-vec2(d.x,0.),0.,1.)).a+texture2D(mask,clamp(uv+vec2(0.,d.y),0.,1.)).a+texture2D(mask,clamp(uv-vec2(0.,d.y),0.,1.)).a);float border=smoothstep(-.025,.025,uv.x)*smoothstep(-.025,.025,1.-uv.x)*smoothstep(-.025,.025,v)*smoothstep(-.025,.04,1.-v);return smoothstep(.07,.86,a)*mix(.66,.35,clamp(v,0.,1.))*border;}\nfloat footContactShadow(vec2 d){vec2 p=(d-vec2(.04,.16))/vec2(.72,.54);return .22*exp(-dot(p,p)*2.4);}\n'+shader.fragmentShader
+  shader.fragmentShader='uniform vec3 pondWindows[3];uniform vec2 roadLights[3];uniform vec3 beamOrigins[3],beamDirections[3];uniform vec2 beamCone;uniform float beamPulse[3];uniform sampler2D shadowMaskA,shadowMaskB,shadowMaskC;uniform float shadowHeights[3],shadowBaseY[3],shadowBob[3];uniform vec2 shadowSlope,shadowRight,shadowUp;uniform vec3 plantedFeet[3],trailingFeet[3];uniform float shadowEnabled;uniform float furnacePulse,furnaceReflection,furnaceSpill,iceFrame,hasShimmer;uniform sampler2D iceShimmer;uniform sampler2D pathTex;uniform sampler2D iceTex,paintedIce;uniform float usePaintedIce;uniform float marchZ,ridgeZ;varying float vRouteMix;varying float vIceMix;varying float vSnowHeight;varying vec2 vSnowWorld;\n'+beamOpticsGLSL+'\nfloat headlightFootprint(vec3 p,vec3 origin,vec3 axis){vec3 toLamp=origin-p;float incidence=max(0.,toLamp.y/max(length(toLamp),.001));return beamEnergy(p,origin,axis)*incidence*1.65;}\nfloat grainHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat shadowAlpha(sampler2D mask,vec2 uv){float edge=smoothstep(0.,.015,uv.x)*smoothstep(0.,.015,1.-uv.x)*smoothstep(0.,.015,uv.y)*smoothstep(0.,.015,1.-uv.y);return texture2D(mask,clamp(uv,0.,1.)).a*edge;}\nfloat armorShadow(sampler2D mask,vec2 delta,float h,float dy){vec2 d=delta-shadowSlope*dy;float det=shadowRight.x*shadowUp.y-shadowRight.y*shadowUp.x;if(abs(det)<.03)return 0.;vec2 uv=vec2((d.x*shadowUp.y-d.y*shadowUp.x)/det,(shadowRight.x*d.y-shadowRight.y*d.x)/det)/h+vec2(.5,.035);if(uv.x<-.15||uv.x>1.15||uv.y<-.15||uv.y>1.15)return 0.;float v=clamp(uv.y,0.,1.);float r=mix(.006,.065,pow(v,.85));float a=shadowAlpha(mask,uv)*.24;for(int k=0;k<8;k++){float ang=float(k)*.785398;vec2 off=vec2(cos(ang),sin(ang)*.78)*r;a+=shadowAlpha(mask,uv+off)*.095;}return smoothstep(.025,.94,a)*mix(.72,.29,v);}\nfloat footContactShadow(vec2 q,vec3 foot){vec2 p=(q-foot.xy)/vec2(.32,.39);return .48*foot.z*exp(-dot(p,p)*1.85);}\n'+shader.fragmentShader
    .replace('#include <map_fragment>','#include <map_fragment>\nvec3 path=texture2D(pathTex,vMapUv*1.14).rgb;vec3 ice=texture2D(iceTex,vMapUv*.85).rgb;\nfloat eastPond=usePaintedIce*smoothstep(2.5,5.,vSnowWorld.x)*(1.-smoothstep(23.,45.,abs(vSnowWorld.y+99.)));\nvec2 eastUV=(vSnowWorld-vec2(8.2,-91.))/vec2(7.,23.)+.5;\nice=mix(ice,texture2D(paintedIce,eastUV).rgb*vec3(.49,.57,.69),eastPond);float road=vRouteMix*(1.-smoothstep(.08,.90,vIceMix));\nfloat packedGrain=clamp(dot(path,vec3(.2126,.7152,.0722))-.48,-.28,.28);\nfloat scuff=sin(vSnowWorld.y*.91+vSnowWorld.x*1.25)*sin(vSnowWorld.x*1.43-vSnowWorld.y*.34);\nvec3 compacted=diffuseColor.rgb*vec3(.75,.82,.93)*(1.+packedGrain*.32+scuff*.045);\ndiffuseColor.rgb=mix(diffuseColor.rgb,compacted,road*.91);\ndiffuseColor.rgb=mix(diffuseColor.rgb,ice*vec3(.70,.86,1.),vIceMix*.85);\nfloat stratum=smoothstep(.28,.73,sin(floor(vSnowWorld.y*12.)*.33+floor(abs(vSnowWorld.x)*17.)*.23));\nfloat snowbank=smoothstep(8.,9.8,abs(vSnowWorld.x))*(1.-smoothstep(10.,13.,abs(vSnowWorld.x)));\ndiffuseColor.rgb*=1.-snowbank*stratum*.24*(1.-vIceMix);')
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.63,vRouteMix*(1.-vIceMix));\nroughnessFactor=mix(roughnessFactor,.31,vIceMix);')
    .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.24,vIceMix);')
@@ -372,17 +387,21 @@ function terrain(mats,paintedIce){
     // The marching lights have a warm gold core and a dim rose fringe, independent
     // of the cold directional lighting. Preserve the snow grain in the illuminated area.
     'float goldCore=amber*smoothstep(.12,.68,amber);float roseFringe=amber*(1.-smoothstep(.24,.76,amber));',
+    // Moon occlusion dims the ambient snow before the golden headlight contribution.
+    // The independent headlamps fill cast shadows; foot contact remains localized.
+    'float sa=armorShadow(shadowMaskA,q-roadLights[0],shadowHeights[0],shadowBaseY[0]+shadowBob[0]-vSnowHeight);',
+    'float sb=armorShadow(shadowMaskB,q-roadLights[1],shadowHeights[1],shadowBaseY[1]+shadowBob[1]-vSnowHeight);',
+    'float sc=armorShadow(shadowMaskC,q-roadLights[2],shadowHeights[2],shadowBaseY[2]+shadowBob[2]-vSnowHeight);',
+    'float castShade=max(sa,max(sb,sc));float contact=0.;',
+    'for(int i=0;i<3;i++){contact=max(contact,max(footContactShadow(q,plantedFeet[i]),footContactShadow(q,trailingFeet[i])));}',
+    'float shade=clamp(castShade*(1.-amber*.68)+contact*(1.-castShade),0.,.80);',
+    'outgoingLight=mix(outgoingLight,outgoingLight*vec3(.36,.47,.68),shade*shadowEnabled);',
     'float snowLuma=dot(outgoingLight,vec3(.2126,.7152,.0722));',
     'vec3 localSnow=outgoingLight*vec3(1.10,.92,.73);',
     'outgoingLight=mix(outgoingLight,localSnow,goldCore*.74);',
     'outgoingLight+=vec3(.92,.49,.18)*goldCore*(.48+scintilla*1.08)*(1.-vIceMix*.5);',
     'outgoingLight+=vec3(.36,.14,.24)*roseFringe*(.72+snowLuma*.24)*(1.-vIceMix*.5);',
     'outgoingLight+=vec3(.24,.42,.78)*scintilla*.26*(1.-vIceMix);',
-    // Project the three animated alpha masks on the same snow surface, not overlapping quads.
-    'float sa=armorShadow(shadowMaskA,q-roadLights[0],shadowHeights[0]);float sb=armorShadow(shadowMaskB,q-roadLights[1],shadowHeights[1]);float sc=armorShadow(shadowMaskC,q-roadLights[2],shadowHeights[2]);',
-    'float contact=max(footContactShadow(q-roadLights[0]),max(footContactShadow(q-roadLights[1]),footContactShadow(q-roadLights[2])));',
-    'float shade=clamp(max(sa,max(sb,sc))+contact*(1.-max(sa,max(sb,sc))),0.,.79);',
-    'outgoingLight=mix(outgoingLight,outgoingLight*vec3(.30,.44,.69),shade*shadowEnabled);',
     'float reflection=0.;',
     'for(int i=0;i<3;i++){vec3 lamp=pondWindows[i];',
     'float t=clamp((cameraPosition.y+.085)/max(cameraPosition.y+lamp.y+.17,.01),0.,1.);',
@@ -1173,6 +1192,10 @@ function update(t,dt){const z=-SPEED*t;let reveal=smooth(79,110,t);marchUniform.
  const footPhase=t*3.1+a.phase/3-step;
  const settle=smooth(0,.18,footPhase)*(1-smooth(.48,.89,footPhase));
  a.sp.position.y=-.158*settle+.034*smooth(.75,.89,footPhase)*(1-smooth(.90,1,footPhase));
+ shadowBaseY[i]=a.root.position.y;shadowBob[i]=a.sp.position.y;
+ const planted=footContact(a,step),trailing=footContact(a,step-1);
+ plantedFeet[i].set(planted.x,planted.z,.72+.28*smooth(0,.20,footPhase));
+ trailingFeet[i].set(trailing.x,trailing.z,(1-smooth(.08,.64,footPhase))*.80);
  if(a.sp.material.map!==a.frames[frame]){a.sp.material.map=a.frames[frame];a.sp.material.needsUpdate=true;marchingShadowMasks[a.shadowIndex].value=a.frames[frame]}
  // Aim at the snow ahead along the local road heading. Both the physical spot and
  // the stylized snow highlight use exactly this axis, including the walking bob.
@@ -1191,6 +1214,7 @@ function update(t,dt){const z=-SPEED*t;let reveal=smooth(79,110,t);marchUniform.
  if(stepChanged)rebuildTracks(t);
  // Source-like continuous tracking shot. Keep the horizon and the credit safe zone stable.
  stageMarchCamera(t,z);
+ updateShadowBasis();
  updateBlizzard(t,z);
  updateIndustrial(t);
  if(rebuild.powder)updateRebuildEffects(t,z);
