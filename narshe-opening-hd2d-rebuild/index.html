@@ -14,7 +14,10 @@ body.clean #ui,body.clean #seekbar,body.clean #status{opacity:0;pointer-events:n
 #stage,#stormHaze,#vignette,#fade,#credits{inset:50% auto auto 50%;width:min(100vw,177.778vh);height:min(56.25vw,100vh);transform:translate(-50%,-50%)}body.study #credits,body.study #stormHaze{visibility:hidden}#ui,#ui>div{flex-wrap:wrap}@media(max-width:600px){#seekbar{bottom:calc(102px + env(safe-area-inset-bottom))}}
 #credits.arrival-credits{justify-content:flex-start;padding-left:min(4vw,7.11vh)}
 #credits.arrival-credits #creditArt{width:min(46vw,81.78vh,680px)}
-</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / REAL-TIME / V4</div><div id="ui"><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><div id="seekbar"><input id="seek" type="range" min="0" max="118" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 1:58</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>1:58 · HD-2D REBUILD</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab66aad/EIeP-u1XFP9ZTqeMlei1g_Distant%20Worlds%20II%20Terra_s_%20Theme.mp3"></audio><script src="../narshe3d/three.min.js"></script><script>
+/* Full-viewport fade above every scene layer, including credits and letterbox. Controls stay operable. */
+#fade{position:fixed;inset:0;width:100%;height:100%;transform:none;z-index:8;pointer-events:none}
+#ui,#seekbar,#status,#progress{z-index:9}body.clean #progress{opacity:0}
+</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / REAL-TIME / V4</div><div id="ui"><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><div id="seekbar"><input id="seek" type="range" min="0" max="124" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 2:04</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>2:04 · HD-2D REBUILD</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab66aad/EIeP-u1XFP9ZTqeMlei1g_Distant%20Worlds%20II%20Terra_s_%20Theme.mp3"></audio><script src="../narshe3d/three.min.js"></script><script>
 (()=>{'use strict';
 const T=THREE,$=s=>document.getElementById(s),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=(a,b,v)=>{const q=cl((v-a)/(b-a),0,1);return q*q*(3-2*q)},mix=(a,b,t)=>a+(b-a)*t;
 const URLS={
@@ -33,7 +36,7 @@ const warm=new T.DirectionalLight(0xffb56e,1.36);warm.position.set(-12,5,-4);sce
 const townLight=new T.PointLight(0xffb359,75,22,2);townLight.position.set(16,5,-126);scene.add(townLight);
 let seed=973881;function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const loader=new T.TextureLoader();loader.setCrossOrigin('anonymous');
-const loaded=[],failed=[];const chunks=[];const marchUniform={value:0};const ridgeLightUniform={value:-45};const DURATION=118,OUTRO_START=114,OUTRO_BLACK=117.25,SPEED=.94,TOWN_Z=-128;const CREDIT_URL='https://v3b.fal.media/files/b/0ab66aac/26Y4jdY4auPkYbL7blm7H_credits-22.png';const credits=[ [12,'PRODUCER','HIRONOBU SAKAGUCHI'],[16.9,'DIRECTOR','YOSHINORI KITASE','HIROYUKI ITOU'],[21.5,'MAIN PROGRAMMER','KEN NARITA','KIYOSHI YOSHII'],[26.3,'GRAPHIC DIRECTOR','TETSUYA TAKAHASHI','KAZUKO SHIBUYA'],[31,'GRAPHIC DIRECTOR','HIDEO MINABA','TETSUYA NOMURA'],[35.8,'MUSIC','NOBUO UEMATSU'],[40.4,'IMAGE DESIGNER','YOSHITAKA AMANO'],[45,'BATTLE PLANNER','YASUYUKI HASEBE','AKIYOSHI OOTA'],[49.8,'FIELD PLANNER','YOSHIHIKO MAEKAWA','KEITA ETOH'],[54.6,'FIELD PLANNER','SATORU TSUJI','HIDETOSHI KEZUKA'],[59.2,'EVENT PLANNER','TSUKASA FUJITA','KEISUKE MATSUHARA'],[63.9,'EFFECT PROGRAMMER','HIROSHI HARATA','SATOSHI OGATA'],[68.6,'BATTLE PROGRAMMER','AKIHIRO YAMAGUCHI'],[73.4,'SOUND PROGRAMMER','MINORU AKAO'],[77.9,'EFFECT GRAPHIC DESIGNER','HIROKATSU SASAKI'],[82.6,'FIELD GRAPHIC DESIGNER','TAKAHARU MATSUO','YUSUKE NAORA','NOBUYUKI IKEDA'],[87.4,'FIELD GRAPHIC DESIGNER','TOMOE INAZAWA','KAORI TANAKA','TAKAMICHI SHIBUYA'],[92.1,'FIELD GRAPHIC DESIGNER','SHINICHIROU HAMASAKA','AKIYOSHI MASUDA'],[96.9,'MONSTER GRAPHIC DESIGNER','HITOSHI SASAKI'],[101.4,'OBJECT GRAPHIC DESIGNER','KAZUHIRO OHKAWA'],[106.3,'SOUND ENGINEER','EIJI NAKAMURA'],[111,'REMAKE PLANNER','WEIMIN LI','AIKO ITO'] ];let creditReady=true,lastCredit=-2;function logAsset(name,ok){(ok?loaded:failed).push(name);$('loadNote').textContent=loaded.length+' ASSETS READY · '+failed.length+' FALLBACKS';}
+const loaded=[],failed=[];const chunks=[];const marchUniform={value:0};const ridgeLightUniform={value:-45};const DURATION=124,CREDIT_OUT_START=116.5,CREDIT_OUT_END=118.25,OUTRO_START=119,OUTRO_BLACK=123,SPEED=.94,TOWN_Z=-128;const CREDIT_URL='https://v3b.fal.media/files/b/0ab66aac/26Y4jdY4auPkYbL7blm7H_credits-22.png';const credits=[ [12,'PRODUCER','HIRONOBU SAKAGUCHI'],[16.9,'DIRECTOR','YOSHINORI KITASE','HIROYUKI ITOU'],[21.5,'MAIN PROGRAMMER','KEN NARITA','KIYOSHI YOSHII'],[26.3,'GRAPHIC DIRECTOR','TETSUYA TAKAHASHI','KAZUKO SHIBUYA'],[31,'GRAPHIC DIRECTOR','HIDEO MINABA','TETSUYA NOMURA'],[35.8,'MUSIC','NOBUO UEMATSU'],[40.4,'IMAGE DESIGNER','YOSHITAKA AMANO'],[45,'BATTLE PLANNER','YASUYUKI HASEBE','AKIYOSHI OOTA'],[49.8,'FIELD PLANNER','YOSHIHIKO MAEKAWA','KEITA ETOH'],[54.6,'FIELD PLANNER','SATORU TSUJI','HIDETOSHI KEZUKA'],[59.2,'EVENT PLANNER','TSUKASA FUJITA','KEISUKE MATSUHARA'],[63.9,'EFFECT PROGRAMMER','HIROSHI HARATA','SATOSHI OGATA'],[68.6,'BATTLE PROGRAMMER','AKIHIRO YAMAGUCHI'],[73.4,'SOUND PROGRAMMER','MINORU AKAO'],[77.9,'EFFECT GRAPHIC DESIGNER','HIROKATSU SASAKI'],[82.6,'FIELD GRAPHIC DESIGNER','TAKAHARU MATSUO','YUSUKE NAORA','NOBUYUKI IKEDA'],[87.4,'FIELD GRAPHIC DESIGNER','TOMOE INAZAWA','KAORI TANAKA','TAKAMICHI SHIBUYA'],[92.1,'FIELD GRAPHIC DESIGNER','SHINICHIROU HAMASAKA','AKIYOSHI MASUDA'],[96.9,'MONSTER GRAPHIC DESIGNER','HITOSHI SASAKI'],[101.4,'OBJECT GRAPHIC DESIGNER','KAZUHIRO OHKAWA'],[106.3,'SOUND ENGINEER','EIJI NAKAMURA'],[111,'REMAKE PLANNER','WEIMIN LI','AIKO ITO'] ];let creditReady=true,lastCredit=-2;function logAsset(name,ok){(ok?loaded:failed).push(name);$('loadNote').textContent=loaded.length+' ASSETS READY · '+failed.length+' FALLBACKS';}
 async function tex(url){const t=await loader.loadAsync(url);t.colorSpace=T.SRGBColorSpace;return t}
 function canvas(w,h,paint){let c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);return c}
 function ctex(c){const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
@@ -811,14 +814,22 @@ function initFX(){
  const rt=new T.WebGLRenderTarget(1,1,{type:hdr?T.HalfFloatType:T.UnsignedByteType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:true,stencilBuffer:false});rt.texture.colorSpace=T.LinearSRGBColorSpace;
  rt.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType);
  const qScene=new T.Scene(),qCam=new T.Camera();
- const mat=new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,uniforms:{colorTex:{value:rt.texture},depthTex:{value:rt.depthTexture},px:{value:new T.Vector2(1,1)},near:{value:camera.near},far:{value:camera.far},focus:{value:11},rack:factoryFocus,strength:{value:1},bloomFloor:{value:hdr?.76:.59}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:[
- 'uniform sampler2D colorTex,depthTex;uniform vec2 px;uniform float near,far,focus,rack,strength,bloomFloor;varying vec2 vUv;',
+ const mat=new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,uniforms:{colorTex:{value:rt.texture},depthTex:{value:rt.depthTexture},px:{value:new T.Vector2(1,1)},near:{value:camera.near},far:{value:camera.far},focus:{value:11},rack:factoryFocus,strength:{value:1},resolutionScale:{value:1},bloomFloor:{value:hdr?.76:.59}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:[
+ 'uniform sampler2D colorTex,depthTex;uniform vec2 px;uniform float near,far,focus,rack,strength,bloomFloor,resolutionScale;varying vec2 vUv;',
  'float linearDepth(float d){return (near*far)/(far-(far-near)*d);}',
  'vec3 warmBloom(vec3 c){float hot=smoothstep(bloomFloor,bloomFloor+.31,c.r);float warm=smoothstep(.17,.43,c.r-max(c.g,c.b));return min(max(c-vec3(bloomFloor*.72,.25,.12),vec3(0.)),vec3(1.10,.46,.16))*hot*warm;}',
  'void main(){vec4 c=texture2D(colorTex,vUv);if(c.a<.01){gl_FragColor=vec4(0.);return;}float z=linearDepth(texture2D(depthTex,vUv).r);',
- 'float foreground=(1.-smoothstep(3.0,9.5,z))*8.2;float initial=smoothstep(19.,65.,z)*2.6;float factoryPlane=smoothstep(4.,42.,abs(z-focus))*1.8;float coc=(mix(initial,factoryPlane,rack)+foreground)*strength;vec4 sum=c*4.;float wt=4.;vec3 centerHot=warmBloom(c.rgb);vec3 bloom=centerHot*.22;',
- 'for(int i=0;i<8;i++){float a=float(i)*.785398;vec2 dir=vec2(cos(a),sin(a));vec2 o=dir*px*max(coc,.65);vec4 b=texture2D(colorTex,vUv+o);float bz=linearDepth(texture2D(depthTex,vUv+o).r);float w=step(.02,b.a)*(1.-smoothstep(3.,17.,abs(z-bz)));sum+=b*w;wt+=w;vec2 buv=vUv+dir*px*1.65;vec4 h=texture2D(colorTex,buv);float hz=linearDepth(texture2D(depthTex,buv).r);float hw=step(.02,h.a)*(1.-smoothstep(2.,11.,abs(z-hz)));bloom+=warmBloom(h.rgb)*.0975*hw;}',
- 'float detail=clamp(max(centerHot.r,centerHot.g)*1.45,0.,1.);vec3 base=mix(c.rgb,sum.rgb/wt,clamp(coc*.39,0.,.88)*(1.-detail*.84));gl_FragColor=vec4(base+bloom*.18,c.a);',
+ // Depth-selective miniature lens: near rocks soft, marching band sharp, distant cliffs gently soft.
+ 'float nearBlur=(1.-smoothstep(3.2,8.7,z))*6.2;',
+ 'float farBlur=smoothstep(18.,56.,z)*3.8;',
+ 'float factorySharp=(1.-smoothstep(3.,16.,abs(z-focus)))*rack;',
+ 'float coc=max(nearBlur,farBlur*(1.-factorySharp*.85))*strength;',
+ 'float radius=coc*resolutionScale;vec4 sum=c*2.5;float wt=2.5;vec3 centerHot=warmBloom(c.rgb);vec3 bloom=centerHot*.22;',
+ 'for(int i=0;i<8;i++){float a=float(i)*.785398;vec2 dir=vec2(cos(a),sin(a));',
+ 'if(radius>.35){vec2 o=dir*px*radius*mix(.56,1.,mod(float(i),2.));vec4 b=texture2D(colorTex,vUv+o);float bz=linearDepth(texture2D(depthTex,vUv+o).r);',
+ 'float edge=max(1.25,z*.075);float w=step(.02,b.a)*(1.-smoothstep(edge,edge*2.8,abs(z-bz)));sum+=b*w;wt+=w;}',
+ 'vec2 buv=vUv+dir*px*1.65;vec4 h=texture2D(colorTex,buv);float hz=linearDepth(texture2D(depthTex,buv).r);float hw=step(.02,h.a)*(1.-smoothstep(2.,11.,abs(z-hz)));bloom+=warmBloom(h.rgb)*.0975*hw;}',
+ 'float detail=clamp(max(centerHot.r,centerHot.g)*1.45,0.,1.);vec3 base=mix(c.rgb,sum.rgb/wt,smoothstep(.28,4.6,coc)*.88*(1.-detail*.84));gl_FragColor=vec4(base+bloom*.18,c.a);',
  '#include <tonemapping_fragment>','#include <colorspace_fragment>','}'].join('\n')});
  qScene.add(new T.Mesh(new T.PlaneGeometry(2,2),mat));return {rt,qScene,qCam,mat,w:0,h:0}
 }
@@ -826,7 +837,7 @@ try{fx=initFX()}catch(e){console.warn('Lens unavailable',e)}
 if(!fx){fxEnabled=false;$('fxToggle').textContent='LENS OFF'}
 function renderWorld(){
  if(!fx||!fxEnabled){let v=new T.Vector2();renderer.getDrawingBufferSize(v);sm.uniforms.pixels.value=v.y/(2*Math.tan(camera.fov*Math.PI/360));renderer.setRenderTarget(null);renderer.render(scene,camera);return}
- try{let v=new T.Vector2();renderer.getDrawingBufferSize(v);const ratio=Math.min(1,1440/Math.max(v.x,v.y)),w=Math.max(2,Math.round(v.x*ratio)),h=Math.max(2,Math.round(v.y*ratio));if(w!==fx.w||h!==fx.h){fx.w=w;fx.h=h;fx.rt.setSize(w,h);fx.mat.uniforms.px.value.set(1/w,1/h)}
+ try{let v=new T.Vector2();renderer.getDrawingBufferSize(v);const ratio=Math.min(1,1440/Math.max(v.x,v.y)),w=Math.max(2,Math.round(v.x*ratio)),h=Math.max(2,Math.round(v.y*ratio));if(w!==fx.w||h!==fx.h){fx.w=w;fx.h=h;fx.rt.setSize(w,h);fx.mat.uniforms.px.value.set(1/w,1/h);fx.mat.uniforms.resolutionScale.value=h/810}
  sm.uniforms.pixels.value=h/(2*Math.tan(camera.fov*Math.PI/360));renderer.setRenderTarget(fx.rt);renderer.clear();renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.clear();renderer.render(fx.qScene,fx.qCam)}
  catch(e){console.warn('Lens render fallback',e);fxEnabled=false;$('fxToggle').textContent='LENS OFF';renderWorld()}
 }
@@ -917,7 +928,7 @@ function update(t,dt){const z=-SPEED*t;let reveal=smooth(79,110,t);marchUniform.
  updateIndustrial(t);
  if(rebuild.powder)updateRebuildEffects(t,z);
  for(let p of puffs){p.life=Math.max(0,p.life-dt);p.s.material.opacity=p.life*.60;p.s.scale.setScalar(.20+(1-p.life)*.75);p.s.position.y+=dt*.34}
- const idx=creditAt(t);let opacity=0;if(idx>=0){let a=credits[idx][0],b=credits[idx+1]?.[0]??duration;opacity=smooth(a,a+.64,t)*(idx===21?1:1-smooth(b-.69,b,t))}
+ const idx=creditAt(t);let opacity=0;if(idx>=0){let a=credits[idx][0],b=credits[idx+1]?.[0]??duration;opacity=smooth(a,a+.64,t)*(idx===credits.length-1?1-smooth(CREDIT_OUT_START,CREDIT_OUT_END,t):1-smooth(b-.69,b,t))}
  if(idx!==lastCredit){lastCredit=idx;let card=idx>=0?credits[idx].slice(1):[];$('captionText').textContent=card.join(' — ');$('creditArt').style.backgroundPosition='center '+(idx<0?0:idx/21*100)+'%';if(!creditReady)$('creditArt').textContent=card.join('\n')}
  $('credits').style.opacity=String(opacity);
  // Let the last credit and the industrial reveal breathe, then fade the entire composition.
@@ -925,13 +936,14 @@ function update(t,dt){const z=-SPEED*t;let reveal=smooth(79,110,t);marchUniform.
  $('fade').style.backgroundColor=t>=OUTRO_START?'#000':'#030711';
  $('fade').style.opacity=String(Math.max(1-smooth(.7,5,t),outro));
  $('progress').style.width=t/duration*100+'%';if(!seekActive)$('seek').value=t;$('clock').textContent=clockText(t)+' / '+clockText(duration);
- if(sound)music.volume=.68*(1-smooth(OUTRO_START-.2,OUTRO_BLACK,t));
+ if(sound)music.volume=.68*(1-smooth(OUTRO_START-.35,OUTRO_BLACK,t));
  renderWorld()
 }
 function frame(ms){
  const raw=last?Math.max(0,(ms-last)/1000):0;last=ms;
  if(running&&!paused&&!done&&!document.hidden){let before=elapsed;
-  if(sound&&audioMaster&&!music.paused&&!music.ended&&Number.isFinite(music.currentTime))elapsed=cl(Math.max(elapsed,music.currentTime),0,duration);
+  // From the last credit onward the scene clock owns the timeline, even if the audio stalls or ends.
+  if(elapsed<111&&sound&&audioMaster&&!music.paused&&!music.ended&&Number.isFinite(music.currentTime))elapsed=cl(Math.max(elapsed,music.currentTime),0,duration);
   else elapsed=Math.min(duration,elapsed+Math.min(raw,.25));
   if(reviewLoop&&elapsed>=95){seek(90);requestAnimationFrame(frame);return}
   let d=elapsed-before;if(Math.abs(d)>.8)resetEffects(elapsed);
