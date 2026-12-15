@@ -203,15 +203,15 @@ function addIndustrialSkyline(){
   };
  }
  if(rebuild.town){
-  const height=7.55,width=height*rebuild.town.image.width/rebuild.town.image.height;
+  const height=6.45,width=height*rebuild.town.image.width/rebuild.town.image.height;
   const town=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({map:rebuild.town,color:0xcbd5ec,alphaTest:.24,fog:true,toneMapped:false}));
   town.material.onBeforeCompile=shader=>{
    shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>',T.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb, fogColor, fogFactor','gl_FragColor.rgb, fogColor, fogFactor * 0.47'));
   };
-  const baseY=3.05, centerX=13.35, facadeZ=-117.25;
+  const baseY=1.48, centerX=14.1, facadeZ=-120.25;
   town.position.set(centerX,baseY+height/2,facadeZ);scene.add(town);
-  const foundation=new T.Mesh(new T.CylinderGeometry(5.8,7.0,3.6,9),rock);
-  foundation.scale.z=.85;foundation.position.set(centerX,1.22,facadeZ-2.75);scene.add(foundation);
+  const foundation=new T.Mesh(new T.CylinderGeometry(5.8,7.0,2.25,9),rock);
+  foundation.scale.z=.85;foundation.position.set(centerX,.39,facadeZ-1.9);scene.add(foundation);
   const point=(u,v)=>new T.Vector3(centerX+(u-.5)*width,baseY+height*(1-v),facadeZ+.075);
   pondWindows[0].copy(point(.63,.55));pondWindows[1].copy(point(.69,.56));pondWindows[2].copy(point(.81,.67));
   stackMouths[0].copy(point(.685,.015));stackMouths[1].copy(point(.743,.015));
