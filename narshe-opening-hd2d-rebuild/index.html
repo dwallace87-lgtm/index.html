@@ -36,7 +36,7 @@ const warm=new T.DirectionalLight(0xffb56e,1.36);warm.position.set(-12,5,-4);sce
 const townLight=new T.PointLight(0xffb359,75,22,2);townLight.position.set(16,5,-126);scene.add(townLight);
 let seed=973881;function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const loader=new T.TextureLoader();loader.setCrossOrigin('anonymous');
-const loaded=[],failed=[];const chunks=[];const marchUniform={value:0};const ridgeLightUniform={value:-45};const DURATION=124,CREDIT_OUT_START=116.5,CREDIT_OUT_END=118.25,OUTRO_START=119,OUTRO_BLACK=123,SPEED=.94,TOWN_Z=-128;const CREDIT_URL='https://v3b.fal.media/files/b/0ab66aac/26Y4jdY4auPkYbL7blm7H_credits-22.png';const credits=[ [12,'PRODUCER','HIRONOBU SAKAGUCHI'],[16.9,'DIRECTOR','YOSHINORI KITASE','HIROYUKI ITOU'],[21.5,'MAIN PROGRAMMER','KEN NARITA','KIYOSHI YOSHII'],[26.3,'GRAPHIC DIRECTOR','TETSUYA TAKAHASHI','KAZUKO SHIBUYA'],[31,'GRAPHIC DIRECTOR','HIDEO MINABA','TETSUYA NOMURA'],[35.8,'MUSIC','NOBUO UEMATSU'],[40.4,'IMAGE DESIGNER','YOSHITAKA AMANO'],[45,'BATTLE PLANNER','YASUYUKI HASEBE','AKIYOSHI OOTA'],[49.8,'FIELD PLANNER','YOSHIHIKO MAEKAWA','KEITA ETOH'],[54.6,'FIELD PLANNER','SATORU TSUJI','HIDETOSHI KEZUKA'],[59.2,'EVENT PLANNER','TSUKASA FUJITA','KEISUKE MATSUHARA'],[63.9,'EFFECT PROGRAMMER','HIROSHI HARATA','SATOSHI OGATA'],[68.6,'BATTLE PROGRAMMER','AKIHIRO YAMAGUCHI'],[73.4,'SOUND PROGRAMMER','MINORU AKAO'],[77.9,'EFFECT GRAPHIC DESIGNER','HIROKATSU SASAKI'],[82.6,'FIELD GRAPHIC DESIGNER','TAKAHARU MATSUO','YUSUKE NAORA','NOBUYUKI IKEDA'],[87.4,'FIELD GRAPHIC DESIGNER','TOMOE INAZAWA','KAORI TANAKA','TAKAMICHI SHIBUYA'],[92.1,'FIELD GRAPHIC DESIGNER','SHINICHIROU HAMASAKA','AKIYOSHI MASUDA'],[96.9,'MONSTER GRAPHIC DESIGNER','HITOSHI SASAKI'],[101.4,'OBJECT GRAPHIC DESIGNER','KAZUHIRO OHKAWA'],[106.3,'SOUND ENGINEER','EIJI NAKAMURA'],[111,'REMAKE PLANNER','WEIMIN LI','AIKO ITO'] ];let creditReady=true,lastCredit=-2;function logAsset(name,ok){(ok?loaded:failed).push(name);$('loadNote').textContent=loaded.length+' ASSETS READY · '+failed.length+' FALLBACKS';}
+const loaded=[],failed=[];const chunks=[];const marchUniform={value:0};const ridgeLightUniform={value:-45};const DURATION=124,CREDIT_OUT_START=116.5,CREDIT_OUT_END=118.25,OUTRO_START=119,OUTRO_BLACK=123,MUSIC_FADE_START=114.5,SPEED=.94,TOWN_Z=-128;const CREDIT_URL='https://v3b.fal.media/files/b/0ab66aac/26Y4jdY4auPkYbL7blm7H_credits-22.png';const credits=[ [12,'PRODUCER','HIRONOBU SAKAGUCHI'],[16.9,'DIRECTOR','YOSHINORI KITASE','HIROYUKI ITOU'],[21.5,'MAIN PROGRAMMER','KEN NARITA','KIYOSHI YOSHII'],[26.3,'GRAPHIC DIRECTOR','TETSUYA TAKAHASHI','KAZUKO SHIBUYA'],[31,'GRAPHIC DIRECTOR','HIDEO MINABA','TETSUYA NOMURA'],[35.8,'MUSIC','NOBUO UEMATSU'],[40.4,'IMAGE DESIGNER','YOSHITAKA AMANO'],[45,'BATTLE PLANNER','YASUYUKI HASEBE','AKIYOSHI OOTA'],[49.8,'FIELD PLANNER','YOSHIHIKO MAEKAWA','KEITA ETOH'],[54.6,'FIELD PLANNER','SATORU TSUJI','HIDETOSHI KEZUKA'],[59.2,'EVENT PLANNER','TSUKASA FUJITA','KEISUKE MATSUHARA'],[63.9,'EFFECT PROGRAMMER','HIROSHI HARATA','SATOSHI OGATA'],[68.6,'BATTLE PROGRAMMER','AKIHIRO YAMAGUCHI'],[73.4,'SOUND PROGRAMMER','MINORU AKAO'],[77.9,'EFFECT GRAPHIC DESIGNER','HIROKATSU SASAKI'],[82.6,'FIELD GRAPHIC DESIGNER','TAKAHARU MATSUO','YUSUKE NAORA','NOBUYUKI IKEDA'],[87.4,'FIELD GRAPHIC DESIGNER','TOMOE INAZAWA','KAORI TANAKA','TAKAMICHI SHIBUYA'],[92.1,'FIELD GRAPHIC DESIGNER','SHINICHIROU HAMASAKA','AKIYOSHI MASUDA'],[96.9,'MONSTER GRAPHIC DESIGNER','HITOSHI SASAKI'],[101.4,'OBJECT GRAPHIC DESIGNER','KAZUHIRO OHKAWA'],[106.3,'SOUND ENGINEER','EIJI NAKAMURA'],[111,'REMAKE PLANNER','WEIMIN LI','AIKO ITO'] ];let creditReady=true,lastCredit=-2;function logAsset(name,ok){(ok?loaded:failed).push(name);$('loadNote').textContent=loaded.length+' ASSETS READY · '+failed.length+' FALLBACKS';}
 async function tex(url){const t=await loader.loadAsync(url);t.colorSpace=T.SRGBColorSpace;return t}
 function canvas(w,h,paint){let c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);return c}
 function ctex(c){const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
@@ -804,6 +804,34 @@ function updateIndustrial(t){
 
 const puffs=[];for(let i=0;i<18;i++){let s=new T.Sprite(new T.SpriteMaterial({map:smokeTex,transparent:true,depthWrite:false,opacity:0,color:0xe1eaf9}));scene.add(s);puffs.push({s,life:0})}let puffIndex=0;function puff(x,z){let p=puffs[puffIndex++%puffs.length];p.life=.6;p.s.position.set(x,height(x,z)+.15,z);p.s.material.opacity=.5}
 let running=false,paused=false,done=false,ready=false,sound=true,elapsed=0,last=0,audioMaster=false,seekActive=false;const duration=DURATION,music=$('music');music.volume=.68;let fx=null,fxEnabled=true;
+ // iOS may ignore HTMLMediaElement.volume. Prepare a CORS-validated local blob
+ // so the optional Web Audio graph cannot silently lose a cross-origin signal.
+ let audioCtx=null,audioGain=null,musicBlobURL=null;
+ if(window.AudioContext||window.webkitAudioContext){
+  fetch(music.src,{mode:'cors'}).then(r=>{if(!r.ok)throw Error('Music fetch '+r.status);return r.blob()}).then(b=>{musicBlobURL=URL.createObjectURL(b)}).catch(()=>{ /* native media fallback */ });
+ }
+ function musicLevel(t){return .68*Math.pow(1-smooth(MUSIC_FADE_START,OUTRO_BLACK,t),1.45)}
+ function setMusicLevel(t,immediate=false){
+  const level=musicLevel(t);
+  music.muted=level===0;
+  if(audioGain&&audioCtx){
+   const p=audioGain.gain,now=audioCtx.currentTime;
+   if(immediate||level===0){p.cancelScheduledValues(now);p.setValueAtTime(level,now)}
+   else if(t>=MUSIC_FADE_START){p.cancelScheduledValues(now);p.setTargetAtTime(level,now,.035)}
+   else if(p.value!==level){p.cancelScheduledValues(now);p.setValueAtTime(level,now)}
+  }else{music.volume=level}
+ }
+ function prepareMusicGraph(){
+  if(audioCtx||!musicBlobURL)return;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  try{
+   const ctx=new AC(),gain=ctx.createGain();gain.gain.value=musicLevel(0);gain.connect(ctx.destination);
+   // Blob fetched successfully; if unavailable keep the original native player.
+   music.pause();music.src=musicBlobURL;music.volume=1;
+   const source=ctx.createMediaElementSource(music);source.connect(gain);
+   audioCtx=ctx;audioGain=gain;ctx.resume().catch(()=>{});
+  }catch(e){console.warn('Music gain unavailable; native volume fallback',e)}
+ }
 // A small depth-aware lens pass. It uses the actual scene depth rather than a global CSS blur.
 // If the GPU or render target cannot support it, the direct antialiased render stays available.
 function initFX(){
@@ -814,14 +842,14 @@ function initFX(){
  const rt=new T.WebGLRenderTarget(1,1,{type:hdr?T.HalfFloatType:T.UnsignedByteType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:true,stencilBuffer:false});rt.texture.colorSpace=T.LinearSRGBColorSpace;
  rt.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType);
  const qScene=new T.Scene(),qCam=new T.Camera();
- const mat=new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,uniforms:{colorTex:{value:rt.texture},depthTex:{value:rt.depthTexture},px:{value:new T.Vector2(1,1)},near:{value:camera.near},far:{value:camera.far},focus:{value:11},rack:factoryFocus,strength:{value:1},resolutionScale:{value:1},bloomFloor:{value:hdr?.76:.59}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:[
- 'uniform sampler2D colorTex,depthTex;uniform vec2 px;uniform float near,far,focus,rack,strength,bloomFloor,resolutionScale;varying vec2 vUv;',
+ const mat=new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,uniforms:{colorTex:{value:rt.texture},depthTex:{value:rt.depthTexture},px:{value:new T.Vector2(1,1)},near:{value:camera.near},far:{value:camera.far},focus:{value:11},actorNear:{value:9},actorFar:{value:17},rack:factoryFocus,strength:{value:1},resolutionScale:{value:1},bloomFloor:{value:hdr?.76:.59}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:[
+ 'uniform sampler2D colorTex,depthTex;uniform vec2 px;uniform float near,far,focus,actorNear,actorFar,rack,strength,bloomFloor,resolutionScale;varying vec2 vUv;',
  'float linearDepth(float d){return (near*far)/(far-(far-near)*d);}',
  'vec3 warmBloom(vec3 c){float hot=smoothstep(bloomFloor,bloomFloor+.31,c.r);float warm=smoothstep(.17,.43,c.r-max(c.g,c.b));return min(max(c-vec3(bloomFloor*.72,.25,.12),vec3(0.)),vec3(1.10,.46,.16))*hot*warm;}',
  'void main(){vec4 c=texture2D(colorTex,vUv);if(c.a<.01){gl_FragColor=vec4(0.);return;}float z=linearDepth(texture2D(depthTex,vUv).r);',
  // Depth-selective miniature lens: near rocks soft, marching band sharp, distant cliffs gently soft.
- 'float nearBlur=(1.-smoothstep(3.2,8.7,z))*6.2;',
- 'float farBlur=smoothstep(18.,56.,z)*3.8;',
+ 'float nearBlur=(1.-smoothstep(max(.35,actorNear-6.),actorNear,z))*6.2;',
+ 'float farBlur=smoothstep(actorFar,actorFar+38.,z)*3.8;',
  'float factorySharp=(1.-smoothstep(3.,16.,abs(z-focus)))*rack;',
  'float coc=max(nearBlur,farBlur*(1.-factorySharp*.85))*strength;',
  'float radius=coc*resolutionScale;vec4 sum=c*2.5;float wt=2.5;vec3 centerHot=warmBloom(c.rgb);vec3 bloom=centerHot*.22;',
@@ -844,10 +872,10 @@ function renderWorld(){
 $('clean').onclick=()=>document.body.classList.add('clean');$('stage').addEventListener('pointerdown',()=>document.body.classList.remove('clean'));document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('clean')});$('fxToggle').onclick=()=>{if(!fx)return;fxEnabled=!fxEnabled;$('fxToggle').textContent=fxEnabled?'LENS ON':'LENS OFF';if(paused||done)renderWorld()};
 function resize(){let w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();let v=new T.Vector2();renderer.getDrawingBufferSize(v);sm.uniforms.pixels.value=v.y/(2*Math.tan(camera.fov*Math.PI/360));if(ready&&(paused||done))renderWorld()}
 window.addEventListener('resize',resize);new ResizeObserver(resize).observe(host);resize();
-function playMusic(){if(!sound||!running||paused||done||document.hidden)return;if(Number.isFinite(music.duration)&&elapsed>=music.duration-.02){audioMaster=false;music.pause();return;}audioMaster=false;music.play().then(()=>{if(sound&&running&&!paused&&!done)audioMaster=true;else music.pause()}).catch(()=>{$('soundHint').textContent='MUSIC BLOCKED — USE MUSIC ON CONTROL';audioMaster=false})}
-function reset(){if(!ready)return;running=true;paused=false;done=false;elapsed=0;last=0;audioMaster=false;music.currentTime=0;music.volume=.68;resetEffects(0);lastCredit=-2;$('splash').hidden=true;$('pause').textContent='PAUSE';$('enter').textContent='SKIP ›';playMusic();update(0,0)}
+function playMusic(){if(!sound||!running||paused||done||document.hidden)return;if(audioCtx?.state==='suspended')audioCtx.resume().catch(()=>{});setMusicLevel(elapsed,true);if(Number.isFinite(music.duration)&&elapsed>=music.duration-.02){audioMaster=false;music.pause();return;}audioMaster=false;music.play().then(()=>{if(sound&&running&&!paused&&!done)audioMaster=true;else music.pause()}).catch(()=>{$('soundHint').textContent='MUSIC BLOCKED — USE MUSIC ON CONTROL';audioMaster=false})}
+function reset(){if(!ready)return;prepareMusicGraph();running=true;paused=false;done=false;elapsed=0;last=0;audioMaster=false;try{music.currentTime=0}catch(e){}setMusicLevel(0,true);resetEffects(0);lastCredit=-2;$('splash').hidden=true;$('pause').textContent='PAUSE';$('enter').textContent='SKIP ›';playMusic();update(0,0)}
 function seek(t){
- if(!ready)return;elapsed=cl(Number(t)||0,0,duration);done=false;last=0;audioMaster=false;try{music.currentTime=elapsed}catch(e){}resetEffects(elapsed);lastCredit=-2;update(elapsed,0);if(!paused&&running)playMusic()
+ if(!ready)return;elapsed=cl(Number(t)||0,0,duration);done=false;last=0;audioMaster=false;try{music.currentTime=elapsed}catch(e){}resetEffects(elapsed);lastCredit=-2;setMusicLevel(elapsed,true);update(elapsed,0);if(!paused&&running)playMusic()
 }
 function stepZ(actor,step){return actor.z-SPEED*((step-actor.phase/3)/3.1)}
 function footContact(actor,step){
@@ -907,7 +935,19 @@ function stageMarchCamera(t,z){
  const fov=mix(a.fov,b.fov,w);
  if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
  factoryFocus.value=mix(a.rack,b.rack,w);
- if(fx)fx.mat.uniforms.focus.value=focusVector.copy(factoryFocusDepth).sub(camera.position).dot(camera.getWorldDirection(focusDirection));
+ if(fx){
+  camera.getWorldDirection(focusDirection);
+  fx.mat.uniforms.focus.value=focusVector.copy(factoryFocusDepth).sub(camera.position).dot(focusDirection);
+  let nearest=Infinity,farthest=-Infinity;
+  for(const a of actors){
+   // Sprite center is camera-facing; include feet and upper armor in the sharp band.
+   const d=focusVector.copy(a.root.position).sub(camera.position).dot(focusDirection);
+   const top=d+a.h*focusDirection.y;
+   nearest=Math.min(nearest,d,top);farthest=Math.max(farthest,d,top);
+  }
+  fx.mat.uniforms.actorNear.value=Number.isFinite(nearest)?Math.max(2,nearest-1.15):9;
+  fx.mat.uniforms.actorFar.value=Number.isFinite(farthest)?Math.max(14,farthest+1.35):17;
+ }
  $('credits').classList.toggle('arrival-credits',t>=106);
 }
 function update(t,dt){const z=-SPEED*t;let reveal=smooth(79,110,t);marchUniform.value=z;ridgeLightUniform.value=t<43?-22:t<79?-58:-91;
@@ -936,7 +976,7 @@ function update(t,dt){const z=-SPEED*t;let reveal=smooth(79,110,t);marchUniform.
  $('fade').style.backgroundColor=t>=OUTRO_START?'#000':'#030711';
  $('fade').style.opacity=String(Math.max(1-smooth(.7,5,t),outro));
  $('progress').style.width=t/duration*100+'%';if(!seekActive)$('seek').value=t;$('clock').textContent=clockText(t)+' / '+clockText(duration);
- if(sound)music.volume=.68*(1-smooth(OUTRO_START-.35,OUTRO_BLACK,t));
+ setMusicLevel(t);
  renderWorld()
 }
 function frame(ms){
