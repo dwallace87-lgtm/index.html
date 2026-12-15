@@ -17,10 +17,10 @@ body.clean #ui,body.clean #seekbar,body.clean #status{opacity:0;pointer-events:n
 /* Full-viewport fade above every scene layer, including credits and letterbox. Controls stay operable. */
 #fade{position:fixed;inset:0;width:100%;height:100%;transform:none;z-index:8;pointer-events:none}
 #ui,#seekbar,#status,#progress{z-index:9}body.clean #progress{opacity:0}body.shadowDiagnostic #status{opacity:1!important;z-index:11;background:#091321dd;padding:5px 8px;border-radius:4px;pointer-events:none}body.shadowDiagnostic #ui{opacity:1;pointer-events:auto}
-</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / ICE F9 — LIVING REFLECTIONS</div><div id="ui"><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="shadowInspect" hidden>LAYERS: ALL</button><button id="icePick" title="Choose the original 512×512 ice texture">ICE TEXTURE</button><input id="iceFile" type="file" accept="image/png,image/webp,image/jpeg" hidden><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><div id="seekbar"><input id="seek" type="range" min="0" max="124" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 2:04</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>2:04 · HD-2D REBUILD · ICE F9 — LIVING REFLECTIONS</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab66aad/EIeP-u1XFP9ZTqeMlei1g_Distant%20Worlds%20II%20Terra_s_%20Theme.mp3"></audio><script src="../narshe3d/three.min.js"></script><script>
+</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / ICE F10 — CRYSTALLINE DEPTH</div><div id="ui"><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="shadowInspect" hidden>LAYERS: ALL</button><button id="icePick" title="Choose the original 512×512 ice texture">ICE TEXTURE</button><input id="iceFile" type="file" accept="image/png,image/webp,image/jpeg" hidden><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><div id="seekbar"><input id="seek" type="range" min="0" max="124" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 2:04</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>2:04 · HD-2D REBUILD · ICE F10 — CRYSTALLINE DEPTH</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab66aad/EIeP-u1XFP9ZTqeMlei1g_Distant%20Worlds%20II%20Terra_s_%20Theme.mp3"></audio><script src="../narshe3d/three.min.js"></script><script>
 (()=>{'use strict';
 const T=THREE,$=s=>document.getElementById(s),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=(a,b,v)=>{const q=cl((v-a)/(b-a),0,1);return q*q*(3-2*q)},mix=(a,b,t)=>a+(b-a)*t;
-const BUILD_ID='ICE F9 — LIVING REFLECTIONS';const diagMode=new URLSearchParams(window.location.search).get('inspect')==='shadow';
+const BUILD_ID='ICE F10 — CRYSTALLINE DEPTH';const diagMode=new URLSearchParams(window.location.search).get('inspect')==='shadow';
 const shadowControl={value:1};let groundFxEnabled=true,diagnosticMode=0;
 if(diagMode)document.body.classList.add('shadowDiagnostic');
 const URLS={
@@ -506,7 +506,7 @@ function addWestCliff(basalt,shelfSnow,frost,iceAlbedo){
  const positions=[],colors=[],snowMasks=[],lipMasks=[],iceContactMasks=[];
  // Solid, faceted ice with dark blue cores and icy highlights. One mesh, opaque depth
  // so the existing cinematic lens defocuses the formations at their actual distance.
- const icePositions=[],iceColors=[],iceIndices=[],iceUVs=[],iceSeamPairs=[],iceRootMasks=[];
+ const icePositions=[],iceColors=[],iceIndices=[],iceUVs=[],iceSeamPairs=[],iceRootMasks=[],iceThickness=[];
  let originalIceCount=0,endIceCount=0,fusedIceCount=0,curtainCount=0,rockPanels=0;
  const iceDeep=new T.Color(0x426b96),iceBlue=new T.Color(0x83b6d9),iceRim=new T.Color(0xc0e2ee);
  const iceNoise=(seed)=>{const v=Math.sin(seed*127.1+19.71)*43758.5453;return v-Math.floor(v)};
@@ -534,6 +534,8 @@ function addWestCliff(basalt,shelfSnow,frost,iceAlbedo){
     const pz=z+Math.sin(theta)*rz*width+leanZ*u+bendZ*u*u;
     icePositions.push(px,py+(isBranch?0:.045*(1-smooth(0,.18,u))),pz);iceUVs.push(uOffset+k/sides,vOffset+(1-u)*vSpan);
     iceRootMasks.push((1-smooth(.035,.34,u))*(.72+.28*iceNoise(seed+face*9.1)));
+    // Approximate local diameter from the actual irregular cross-section, in scene units.
+    iceThickness.push(Math.max(.002,2*Math.sqrt(rx*rz)*width));
     const front=Math.max(0,Math.cos(theta)),frost=(1-u)*(face%3===0?.24:.10);
     const shade=iceDeep.clone().lerp(iceBlue,.22+.58*front).lerp(iceRim,frost+.10*iceNoise(seed+face*9.1));
     iceColors.push(shade.r,shade.g,shade.b);
@@ -575,6 +577,8 @@ function addWestCliff(basalt,shelfSnow,frost,iceAlbedo){
     icePositions.push(p.x+p.nx*push,p.y+.075-localDrop*v,p.z+p.nz*push);
     iceUVs.push(offset+u*width/.78,vOffset+(1-v)*localDrop/1.35);
     iceRootMasks.push((1-smooth(.035,.32,v))*(.64+.36*rib));
+    // Both faces of the closed curtain share its local front-to-back thickness.
+    iceThickness.push(Math.max(.002,thickness*1.48+bulge));
     const shade=rootShade.clone().lerp(tipShade,v*.78);iceColors.push(shade.r,shade.g,shade.b);
    }
   }
@@ -823,6 +827,8 @@ function addWestCliff(basalt,shelfSnow,frost,iceAlbedo){
  // Explicit wrapped UVs: U around the circumference, V root-to-tip. Texture-ready.
  iceGeometry.setAttribute('uv',new T.Float32BufferAttribute(iceUVs,2));
  iceGeometry.setAttribute('iceRootMask',new T.Float32BufferAttribute(iceRootMasks,1));
+ if(iceThickness.length!==icePositions.length/3||iceThickness.some(d=>!Number.isFinite(d)||d<=0))throw Error('Ice optical thickness attribute mismatch');
+ iceGeometry.setAttribute('iceThickness',new T.Float32BufferAttribute(iceThickness,1));
  if(iceRootMasks.length!==icePositions.length/3||iceContactMasks.length!==positions.length/3)throw Error('Ice frost attribute mismatch');
  iceGeometry.setIndex(iceIndices);iceGeometry.computeVertexNormals();
  // Smooth the duplicated UV seam normals without averaging adjacent separate icicles.
@@ -837,17 +843,37 @@ function addWestCliff(basalt,shelfSnow,frost,iceAlbedo){
   shader.uniforms.iceMoonDirection={value:moon.position.clone().sub(moon.target.position).normalize()};
   shader.uniforms.iceBeamOrigins={value:beamOrigins};shader.uniforms.iceBeamDirections={value:beamDirections};shader.uniforms.beamCone=beamCone;shader.uniforms.iceBeamPulse={value:beamPulse};
   shader.uniforms.iceFurnaceWindows={value:pondWindows};shader.uniforms.iceFurnacePulse=furnacePulse;
-  shader.vertexShader='attribute float iceRootMask; varying float vIceRoot; varying vec3 vIceWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvIceRoot=iceRootMask; vIceWorld=(modelMatrix*vec4(position,1.)).xyz;');
-  shader.fragmentShader='uniform vec3 iceMoonDirection; uniform vec3 iceBeamOrigins[3],iceBeamDirections[3],iceFurnaceWindows[3]; uniform vec2 beamCone; uniform float iceBeamPulse[3],iceFurnacePulse; varying float vIceRoot; varying vec3 vIceWorld;\n'+beamOpticsGLSL+'\n'+shader.fragmentShader;
+  shader.vertexShader='attribute float iceRootMask; attribute float iceThickness; varying float vIceRoot; varying float vIceThickness; varying vec3 vIceWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvIceRoot=iceRootMask; vIceThickness=iceThickness; vIceWorld=(modelMatrix*vec4(position,1.)).xyz;');
+  shader.fragmentShader='uniform vec3 iceMoonDirection; uniform vec3 iceBeamOrigins[3],iceBeamDirections[3],iceFurnaceWindows[3]; uniform vec2 beamCone; uniform float iceBeamPulse[3],iceFurnacePulse; varying float vIceRoot; varying float vIceThickness; varying vec3 vIceWorld;\n'+beamOpticsGLSL+'\n'+shader.fragmentShader;
   shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat rootFrost=clamp(vIceRoot,0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb,vec3(.34,.45,.60),.64),rootFrost*.83);')
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.94,rootFrost*.84);')
    .replace('#include <opaque_fragment>',[
-   'float iceGrazing=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);',
+   // Approximate absorption inside an opaque dielectric, with a shorter
+   // optical chord toward rounded crystal edges. Retain the albedo's painted detail.
+   'float iceFacing=clamp(dot(normal,normalize(vViewPosition)),0.,1.);',
+   'float iceGrazing=pow(1.-iceFacing,3.);',
+   'float iceCloud=clamp(max(rootFrost*.92,smoothstep(.50,.93,roughnessFactor)*.78),0.,1.);',
    'float iceClear=1.-smoothstep(.37,.82,roughnessFactor);',
+   'float opticalChord=max(.002,vIceThickness)*mix(.19,1.,sqrt(iceFacing));',
+   'float opticalDensity=opticalChord*mix(3.1,1.35,iceCloud);',
+   'vec3 iceTransmission=exp(-opticalDensity*vec3(1.16,.62,.25));',
+   'vec3 iceAbsorption=mix(vec3(1.),iceTransmission,.53*(1.-iceCloud*.68));',
+   'outgoingLight*=iceAbsorption;',
+   // Use the existing painted albedo to drive fine fracture transmission,
+   // plus a band-limited world-space striation to avoid repeated bright seams.
+   'float icePaintLuma=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));',
+   'float iceFracture=smoothstep(.045,.46,icePaintLuma);',
+   'float iceStratum=vIceWorld.x*15.2+vIceWorld.z*11.8+sin(vIceWorld.y*2.7)*.42;',
+   'float iceStratumAA=1.-smoothstep(.22,.85,fwidth(iceStratum));',
+   'float iceVein=(1.-smoothstep(.045,.18,abs(fract(iceStratum)-.5)))*iceStratumAA;',
+   'float iceInterior=mix(.36,.94,iceFracture)*(.86+.14*iceVein)*(1.-iceCloud*.74);',
    'vec3 iceMoonView=normalize(mat3(viewMatrix)*iceMoonDirection);',
    'float moonFacing=clamp(dot(normal,iceMoonView),0.,1.);',
    'float moonRim=iceGrazing*smoothstep(.03,.62,moonFacing);',
    'float crystalLight=moonRim*(.19+.54*iceClear)*(1.-rootFrost*.70);',
+   'float iceBackMoon=max(0.,dot(-normal,iceMoonView));',
+   'float iceTransmittedMoon=(.17*moonFacing+.46*iceBackMoon)*iceGrazing*iceInterior;',
+   'outgoingLight+=vec3(.19,.38,.61)*iceTransmission*iceTransmittedMoon*.26;',
    'outgoingLight+=mix(diffuseColor.rgb,vec3(.22,.36,.56),.40)*vec3(.63,.82,1.)*crystalLight*.48;',
    'outgoingLight+=diffuseColor.rgb*vec3(.17,.26,.39)*moonFacing*rootFrost*.16;',
    // The real scene spotlights already illuminate the material. Add only a small
@@ -859,6 +885,7 @@ function addWestCliff(basalt,shelfSnow,frost,iceAlbedo){
    'warmIce+=e*(.16+.84*face);roseIce+=e*(1.-face)*iceGrazing*.34;}',
    'warmIce=1.-exp(-warmIce);roseIce=1.-exp(-roseIce);',
    'float crystalMask=mix(.30,.90,iceClear)*(1.-rootFrost*.65);',
+   'crystalMask*=mix(.82,1.08,iceInterior);',
    'outgoingLight+=vec3(.69,.37,.14)*warmIce*crystalMask*(.15+.30*iceGrazing);',
    'outgoingLight+=vec3(.31,.14,.23)*roseIce*crystalMask*.20;',
    // The factory is distant: respect distance and view-facing crystal normals.
@@ -871,8 +898,8 @@ function addWestCliff(basalt,shelfSnow,frost,iceAlbedo){
    '#include <opaque_fragment>'
   ].join('\n'));
  };
- iceMaterial.customProgramCacheKey=()=> 'narshe-ice-dynamic-f9';
- const icicles=new T.Mesh(iceGeometry,iceMaterial);icicles.name='West cliff hanging ice clusters';icicles.userData={originalIceCount,endIceCount,fusedIceCount,curtainCount,rockPanels,textureReady:true,textureApplied:!!iceAlbedo,materialVersion:9};scene.add(icicles);
+ iceMaterial.customProgramCacheKey=()=> 'narshe-ice-crystalline-depth-f10';
+ const icicles=new T.Mesh(iceGeometry,iceMaterial);icicles.name='West cliff hanging ice clusters';icicles.userData={originalIceCount,endIceCount,fusedIceCount,curtainCount,rockPanels,textureReady:true,textureApplied:!!iceAlbedo,materialVersion:10,opticalThickness:true};scene.add(icicles);
  iceMesh=icicles;
 }
 function addStudyShelves(tree,slate,shelfSnow){
