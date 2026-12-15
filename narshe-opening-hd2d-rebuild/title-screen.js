@@ -27,14 +27,14 @@ function stormPose(p,t,aspect){
  const ww=W*p.zoom*(1+p.breath*Math.sin(t*p.speed*.61+1.1)),hh=ww/aspect;
  return {x:(W-ww)/2+Math.sin(t*p.speed)*p.amp,y:(H-hh)/2+p.y+Math.sin(t*p.speed*.77+1)*p.amp*.09,w:ww,h:hh,shear:p.shear*Math.sin(t*p.speed*.43+.6)};
 }
-const logoScale=.85,logoLayout={x:640-480*logoScale,y:279-94*logoScale,w:960*logoScale,h:188*logoScale};
+const logoScale=.85,BASE_MASK_W=960,MASK_H=188,WORD_GAP_EXTRA=10,MASK_W=BASE_MASK_W+WORD_GAP_EXTRA,logoLayout={x:640-MASK_W*logoScale/2,y:279-94*logoScale,w:MASK_W*logoScale,h:MASK_H*logoScale};
 // Pass 3: proportions measured relative to the wordmark, not to the old 4:3 screen.
 // The emblem's visual (alpha) bounds, not its padded source canvas, drive placement.
 function emblemLayout(bounds,aspect){
- const left=logoLayout.x+bounds.x*logoScale,w=logoLayout.w*bounds.w/960;
+ const left=logoLayout.x+bounds.x*logoScale,w=bounds.w*logoScale;
  const bottom=logoLayout.y+(bounds.y+bounds.h)*logoScale+1.0;
  const ew=w*.43,eh=ew/aspect;
- return{x:left+w*.440-ew/2,y:bottom-eh,w:ew,h:eh};
+ return{x:left+w*.410-ew/2,y:bottom-eh,w:ew,h:eh};
 }
 function emblemColor(lum,x,y,kind,drift=0,warmth=0){
  const v=cl(lum/255),detail=.20+.80*Math.pow(v,.86);
@@ -51,21 +51,16 @@ function emblemColor(lum,x,y,kind,drift=0,warmth=0){
 }
 // P6: slow deterministic vertical glow; reduced motion freezes the sweep.
 function mythicPhase(t,reduced=false){return reduced?0:Math.sin((t-29)*Math.PI*2/9.6)}
-function tightenMask(src,out,w,h){
- // Find the transparent central word gap around the known FINAL/FANTASY join.
- // Work at the existing 960x188 mask resolution; never rescale the glyphs.
+// Restore an intentional emblem opening using integer-pixel translation.
+function expandWordGap(src,out,w,h,extra=WORD_GAP_EXTRA){
  const filled=new Uint8Array(w);
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(src[(y*w+x)*4+3]>0)filled[x]=1;
  const pivot=Math.round(w*334/960);if(filled[pivot])return null;
  let a=pivot,b=pivot;while(a>0&&!filled[a-1])a--;while(b<w&&!filled[b])b++;
- const gap=b-a,shift=Math.round(gap*.05);if(shift<1||gap<20||a===0||b===w)return null;
- out.fill(0);
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-  if(x>=a&&x<b)continue;
-  const dx=x<pivot?x+shift:x-shift;
-  if(dx>=0&&dx<w){const i=(y*w+x)*4,j=(y*w+dx)*4;out[j]=src[i];out[j+1]=src[i+1];out[j+2]=src[i+2];out[j+3]=src[i+3]}
- }
- return {before:gap,after:gap-2*shift,shift};
+ const gap=b-a;if(gap<20||a===0||b===w)return null;
+ const dw=w+extra;out.fill(0);
+ for(let y=0;y<h;y++){const i=y*w*4,j=y*dw*4;out.set(src.subarray(i,i+b*4),j);out.set(src.subarray(i+b*4,i+w*4),j+(b+extra)*4)}
+ return {before:gap,after:gap+extra,extra,split:b};
 }
 function fireSpec(w,h){
  const border=Math.min(4,Math.floor(Math.min(w,h)/8)),inner=w-2*border,overlap=Math.min(28,Math.max(1,Math.floor(inner/8))),period=inner-overlap;
@@ -172,7 +167,7 @@ function mount(hooks){
  style.textContent+='#ff6-title{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#ff6-title .ff-stage{container-type:inline-size;width:min(100%,calc((100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*1.777778));height:auto;aspect-ratio:16/9}#ff6-title .ff-options button{min-height:34px;touch-action:manipulation}#ff6-title .ff-credit{max-width:96%;text-align:center;white-space:normal;line-height:1.3}#ff6-title .ff-skip{min-height:28px;touch-action:manipulation}#ff6-title.motion-reduced .ff-menu,#ff6-title.motion-reduced .ff-selection{transition:none}#ff6-title.motion-reduced .ff-selection i{animation:none}@media(prefers-reduced-motion:reduce){#ff6-title .ff-menu,#ff6-title .ff-selection{transition:none}#ff6-title .ff-selection i{animation:none}}@media(orientation:portrait) and (max-width:700px){#ff6-title .ff-stage{width:100%;height:min(100%,calc(56.25vw + 210px));aspect-ratio:auto;background:linear-gradient(#05070f,#05070f)}#ff6-title .ff-art,#ff6-title .ff-native{height:auto;aspect-ratio:16/9;bottom:auto}#ff6-title .ff-art{mask-image:linear-gradient(#000 73%,transparent 100%);-webkit-mask-image:linear-gradient(#000 73%,transparent 100%)}#ff6-title .ff-menu{top:calc(36vw + 5px);top:calc(36cqw + 5px);width:84%}#ff6-title .ff-menu button{font-size:clamp(13px,4.3vw,19px);font-size:clamp(13px,4.3cqw,19px);min-height:44px}#ff6-title .ff-selection{width:20px;height:20px}#ff6-title .ff-options{font-size:14px}#ff6-title .ff-options button{min-height:44px}#ff6-title .ff-credit{font-size:9px;bottom:2%}#ff6-title .ff-skip{font-size:11px;min-height:44px;bottom:7%}#ff6-title .ff-info{font-size:10px;bottom:7%;max-width:55%}}';
  document.head.appendChild(style);document.body.appendChild(root);root.style.setProperty('--ff-cursor','url("'+ASSETS.cursor.url+'")');
  const $=s=>root.querySelector(s),art=$('.ff-art'),ctx=art.getContext('2d',{alpha:false}),nav=$('.ff-menu'),options=$('.ff-options'),info=$('.ff-info'),skip=$('.ff-skip'),audit=$('.ff-audit'),native=$('.ff-native');
- const buttons=[...nav.querySelectorAll('button')],images={},errors=[],status={loaded:0,fire:'LOADING',frames:0,period:0,draws:0,firstDraw:false,maskCheck:'PENDING',fireChange:'PENDING',fireSeams:'PENDING',emblem:'PENDING',spacing:'PENDING',fps:null,cpuMs:0,peakCpuMs:0,fireCacheMiB:0,bloom:'PENDING',grain:'ON',transition:'IDLE',renderErrors:0};let gif=null,fireCanvas=null,fireCtx=null,fireTile=null,firePixels=null,fireStrip=null,fireStripCtx=null,frameNo=-1,maskCanvas=null,logoBounds={x:0,y:0,w:960,h:188},logoCanvas=null,logoCtx=null,emblemCanvas=null,emblemCtx=null,emblemMaterial=null,cursorCanvas=null,selected=0,active=true,transition=null,elapsed=0,last=0,raf=0,assetsReady=false,sceneReady=false,sceneError='',inOptions=false,gamepadLast=0,gamepadConfirm=false,gamepadBack=false,shown=false,menuEpoch=0,cursorRAF=0,backgroundState=[],logoFrameKey=-2,fireGlow=null,boltGlows={},grainCanvas=null,grainPattern=null,vignette=null,frameStats={frames:0,ms:0,cpu:0,level:0,slow:0,fast:0,changed:-Infinity},fixedTime=null;
+ const buttons=[...nav.querySelectorAll('button')],images={},errors=[],status={loaded:0,fire:'LOADING',frames:0,period:0,draws:0,firstDraw:false,maskCheck:'PENDING',fireChange:'PENDING',fireSeams:'PENDING',emblem:'PENDING',spacing:'PENDING',fps:null,cpuMs:0,peakCpuMs:0,fireCacheMiB:0,bloom:'PENDING',grain:'ON',transition:'IDLE',renderErrors:0};let gif=null,fireCanvas=null,fireCtx=null,fireTile=null,firePixels=null,fireStrip=null,fireStripCtx=null,frameNo=-1,maskCanvas=null,logoBounds={x:0,y:0,w:MASK_W,h:MASK_H},logoCanvas=null,logoCtx=null,emblemCanvas=null,emblemCtx=null,emblemMaterial=null,cursorCanvas=null,selected=0,active=true,transition=null,elapsed=0,last=0,raf=0,assetsReady=false,sceneReady=false,sceneError='',inOptions=false,gamepadLast=0,gamepadConfirm=false,gamepadBack=false,shown=false,menuEpoch=0,cursorRAF=0,backgroundState=[],logoFrameKey=-2,fireGlow=null,boltGlows={},grainCanvas=null,grainPattern=null,vignette=null,frameStats={frames:0,ms:0,cpu:0,level:0,slow:0,fast:0,changed:-Infinity},fixedTime=null;
  // Three reusable offscreen surfaces; no extra WebGL context competing with Narshe.
  let stormSurfaces=null;
  function stormBuffers(){
@@ -325,7 +320,7 @@ function mount(hooks){
   if(useNative){native.hidden=false;const n=$('.ff-native-mask'),ln=$('.ff-native-line');n.style.opacity=op;n.style.clipPath='inset('+((1-reveal)*100)+'% 0 0 0)';ln.style.transform='scaleX('+line+')';ln.style.opacity=op}
   else{
    if(line>0){ctx.save();ctx.globalAlpha=op;const ww=U.w*line;ctx.beginPath();ctx.rect(U.x+(U.w-ww)/2,U.y,ww,U.h);ctx.clip();paintFire(ctx,U.x,U.y,U.w,U.h,t,true);ctx.restore()}
-   if(reveal>0&&fireStrip){fireFrame(t);if(logoFrameKey!==frameNo){logoCtx.clearRect(0,0,960,188);paintFire(logoCtx,0,0,960,188,t);logoCtx.globalCompositeOperation='destination-in';logoCtx.drawImage(maskCanvas,0,0,960,188);logoCtx.globalCompositeOperation='source-over';if(fireGlow){try{updateGlow(fireGlow,logoCanvas)}catch(e){fireGlow=null;status.bloom='FIRE GLOW FALLBACK';errors.push('Fire glow: '+e.message)}}logoFrameKey=frameNo}
+   if(reveal>0&&fireStrip){fireFrame(t);if(logoFrameKey!==frameNo){logoCtx.clearRect(0,0,MASK_W,MASK_H);paintFire(logoCtx,0,0,MASK_W,MASK_H,t);logoCtx.globalCompositeOperation='destination-in';logoCtx.drawImage(maskCanvas,0,0,MASK_W,MASK_H);logoCtx.globalCompositeOperation='source-over';if(fireGlow){try{updateGlow(fireGlow,logoCanvas)}catch(e){fireGlow=null;status.bloom='FIRE GLOW FALLBACK';errors.push('Fire glow: '+e.message)}}logoFrameKey=frameNo}
     ctx.save();ctx.beginPath();ctx.rect(L.x-22,L.y+L.h*(1-reveal)-1,L.w+44,L.h*reveal+23);ctx.clip();drawGlow(fireGlow,L.x,L.y,L.w,L.h,op*.24);ctx.restore();
     ctx.save();ctx.globalAlpha=op;ctx.beginPath();ctx.rect(L.x,L.y+L.h*(1-reveal),L.w,L.h*reveal);ctx.clip();ctx.drawImage(logoCanvas,L.x,L.y,L.w,L.h);ctx.restore()}
   }
@@ -368,7 +363,7 @@ function mount(hooks){
   inOptions=on;options.hidden=!on;showMenu(!on&&elapsed>=29);
   if(on){refreshOptions();$('[data-opt="music"]').focus({preventScroll:true})}else select(2,true)
  }
- function report(){return ['TITLE V2 P6 — MYTHIC EMBLEM','Assets '+status.loaded+'/13 image assets (includes still/stencil)','Fire: '+status.fire+(status.frames?' · '+status.frames+' frames · '+status.period+' ms loop':''),'Mask alpha: '+status.maskCheck,'Decoded fire variation: '+status.fireChange,'Fire seam audit: '+status.fireSeams,'Storm: layer attenuation 47 / 46 / 56% · localized density mask','Emblem: '+status.emblem,'Word spacing: '+status.spacing,'Canvas '+art.width+'×'+art.height+' · '+status.draws+' frames submitted','Narshe: '+(sceneReady?'READY':sceneError||'LOADING'),'Menu: measured cursor · keyboard / touch / gamepad · responsive portrait','Renderer: Canvas2D · linear-light emission / sRGB display','FPS: '+(status.fps===null?'sampling':status.fps.toFixed(1))+' · CPU submit '+status.cpuMs.toFixed(1)+' ms (peak '+status.peakCpuMs.toFixed(1)+')','Quality: '+settings.quality.toUpperCase()+' / '+Math.round(art.width/W*100)+'%','Prepared fire frames: '+status.fireCacheMiB.toFixed(2)+' MiB','Bloom: '+status.bloom,'Film grain: '+status.grain,'Transition: '+status.transition,'Render errors: '+status.renderErrors,'Continue: no connected save system',...errors].join('\n')}
+ function report(){return ['TITLE V2 P7 — EMBLEM SPACING & AUDIO','Assets '+status.loaded+'/13 image assets (includes still/stencil)','Fire: '+status.fire+(status.frames?' · '+status.frames+' frames · '+status.period+' ms loop':''),'Mask alpha: '+status.maskCheck,'Decoded fire variation: '+status.fireChange,'Fire seam audit: '+status.fireSeams,'Storm: layer attenuation 47 / 46 / 56% · localized density mask','Emblem: '+status.emblem,'Word spacing: '+status.spacing,'Canvas '+art.width+'×'+art.height+' · '+status.draws+' frames submitted','Narshe: '+(sceneReady?'READY':sceneError||'LOADING'),'Menu: measured cursor · keyboard / touch / gamepad · responsive portrait','Renderer: Canvas2D · linear-light emission / sRGB display','FPS: '+(status.fps===null?'sampling':status.fps.toFixed(1))+' · CPU submit '+status.cpuMs.toFixed(1)+' ms (peak '+status.peakCpuMs.toFixed(1)+')','Quality: '+settings.quality.toUpperCase()+' / '+Math.round(art.width/W*100)+'%','Prepared fire frames: '+status.fireCacheMiB.toFixed(2)+' MiB','Bloom: '+status.bloom,'Film grain: '+status.grain,'Transition: '+status.transition,'Render errors: '+status.renderErrors,'Continue: no connected save system',...errors].join('\n')}
  function begin(mode){
   if(!active||transition||!sceneReady||!assetsReady||inOptions)return;
   // Lock before any audio or UI hook, including rapid click/key/controller repeats.
@@ -445,7 +440,19 @@ function mount(hooks){
   // Depth-specific resampling is confined to atmospheric layers.
   for(const [k,q] of [['bg',.48],['mid',.82]])if(images[k]){const im=images[k],c=makeCanvas(Math.round(im.width*q),Math.round(im.height*q)),a=c.getContext('2d');a.imageSmoothingEnabled=true;a.imageSmoothingQuality='high';a.drawImage(im,0,0,c.width,c.height);images[k]=c;}
   try{initGrain();for(const k of ['boltA','boltB'])if(images[k]){const im=images[k],g=makeGlow(Math.min(820,im.width),Math.min(410,im.height),'bolt');updateGlow(g,im);boltGlows[k]=g}status.bloom='THRESHOLD / LOCAL'}catch(e){errors.push('Optional bloom preparation: '+e.message);boltGlows={};status.bloom='PARTIAL FALLBACK'}
-  if(images.mask){maskCanvas=makeCanvas(960,188);const m=maskCanvas.getContext('2d',{willReadFrequently:true});m.drawImage(images.mask,64,68,1920,375,0,0,960,188);logoCanvas=makeCanvas(960,188);logoCtx=logoCanvas.getContext('2d');try{fireGlow=makeGlow(960,188,'fire')}catch(e){errors.push('Fire glow: '+e.message)}try{const source=m.getImageData(0,0,960,188),tight=m.createImageData(960,188),spacing=tightenMask(source.data,tight.data,960,188);if(spacing){m.putImageData(tight,0,0);status.spacing=spacing.before+' → '+spacing.after+' px · '+(100*(1-spacing.after/spacing.before)).toFixed(1)+'% tighter · no glyph scaling'}else status.spacing='Original spacing retained (gap check unavailable)';const p=spacing?tight.data:source.data;let clear=0,opaque=0;for(let i=3;i<p.length;i+=4){if(p[i]===0)clear++;if(p[i]>=250)opaque++}logoBounds=alphaBounds(p,960,188,0)||logoBounds;status.maskCheck=clear&&opaque?'PASS · '+Math.round(clear/(p.length/4)*100)+'% transparent':'FAIL · missing alpha range'}catch(e){status.maskCheck='READBACK UNAVAILABLE'}}
+  if(images.mask){
+   const sourceCanvas=makeCanvas(BASE_MASK_W,MASK_H),sm=sourceCanvas.getContext('2d',{willReadFrequently:true});
+   sm.drawImage(images.mask,64,68,1920,375,0,0,BASE_MASK_W,MASK_H);
+   maskCanvas=makeCanvas(MASK_W,MASK_H);const m=maskCanvas.getContext('2d',{willReadFrequently:true});
+   logoCanvas=makeCanvas(MASK_W,MASK_H);logoCtx=logoCanvas.getContext('2d');
+   try{fireGlow=makeGlow(MASK_W,MASK_H,'fire')}catch(e){errors.push('Fire glow: '+e.message)}
+   try{const source=sm.getImageData(0,0,BASE_MASK_W,MASK_H),expanded=m.createImageData(MASK_W,MASK_H),spacing=expandWordGap(source.data,expanded.data,BASE_MASK_W,MASK_H);
+    if(spacing){m.putImageData(expanded,0,0);status.spacing=spacing.before+' → '+spacing.after+' px · restored central gap · no glyph scaling'}
+    else{m.drawImage(sourceCanvas,WORD_GAP_EXTRA/2,0);status.spacing='Original gap retained · no glyph scaling'}
+    const p=m.getImageData(0,0,MASK_W,MASK_H).data;let clear=0,opaque=0;for(let i=3;i<p.length;i+=4){if(p[i]===0)clear++;if(p[i]>=250)opaque++}
+    logoBounds=alphaBounds(p,MASK_W,MASK_H,0)||logoBounds;status.maskCheck=clear&&opaque?'PASS · '+Math.round(clear/(p.length/4)*100)+'% transparent':'FAIL · missing alpha range';
+   }catch(e){m.drawImage(sourceCanvas,WORD_GAP_EXTRA/2,0);logoBounds={x:WORD_GAP_EXTRA/2,y:0,w:BASE_MASK_W,h:MASK_H};status.maskCheck='READBACK UNAVAILABLE'}
+  }
   try{initEmblem()}catch(e){status.emblem='FAIL · '+e.message;errors.push('Emblem preparation: '+e.message)}
   if(images.cursor){try{cursorCanvas=makeCanvas(128,128);const c=cursorCanvas.getContext('2d');c.drawImage(images.cursor,330,449,578,381,6,25,116,77);root.style.setProperty('--ff-cursor','url("'+cursorCanvas.toDataURL()+'")')}catch(e){errors.push('Cursor preprocessing: '+e.message)}}
   if(images.light){try{const c=makeCanvas(images.light.width,images.light.height),m=c.getContext('2d',{willReadFrequently:true});m.drawImage(images.light,0,0);const a=m.getImageData(0,0,c.width,c.height);for(let i=0;i<a.data.length;i+=4){const lum=(.2126*a.data[i]+.7152*a.data[i+1]+.0722*a.data[i+2])/255;a.data[i]=211;a.data[i+1]=169;a.data[i+2]=240;a.data[i+3]=Math.round(a.data[i+3]*lum)}m.putImageData(a,0,0);images.light=c}catch(e){errors.push('Light mask preprocessing: '+e.message)}}
@@ -464,5 +471,5 @@ function mount(hooks){
  })().catch(e=>{errors.push('Title startup: '+e.message);assetsReady=true;elapsed=32;info.textContent='Title assets incomplete'});
  return {open,get active(){return active},setReady(){sceneReady=true;sceneError=''},setError(e){sceneError=String(e)},status:()=>({...status,errors:[...errors]})};
 }
-window.NarsheTitle={mount,decodeGif,frameIndex,fireSpec,prepareFireTile,alphaBounds,logoLayout,stormProfiles,stormEvent,stormPose,emblemColor,emblemLayout,nextEnabled,menuCursorPosition,emissionMask,blurEmission,adaptiveStep,transitionAt,mythicPhase,tightenMask,assets:ASSETS};
+window.NarsheTitle={mount,decodeGif,frameIndex,fireSpec,prepareFireTile,alphaBounds,logoLayout,stormProfiles,stormEvent,stormPose,emblemColor,emblemLayout,nextEnabled,menuCursorPosition,emissionMask,blurEmission,adaptiveStep,transitionAt,mythicPhase,expandWordGap,assets:ASSETS};
 })();
