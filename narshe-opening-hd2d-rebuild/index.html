@@ -628,6 +628,63 @@ function landscape(models,talus){const {tree,boulder,cliff}=models; if(cliff)cli
   }
  }
 }
+// World-anchored foreground framing. Low, irregular snow banks occupy the side margins,
+// not the marching lane. Avoid the frozen ponds and the right-hand arrival sightline.
+function foregroundLayout(){
+ const items=[];
+ for(const side of [-1,1]){
+  for(let i=0;i<19;i++){
+   const z=12-i*7.15+(side===1?-3.2:0)+Math.sin(i*2.31+side)*.92;
+   if(side===1&&z< -88)continue;
+   const arrival=smooth(83,105,-z);
+   const h=(.86+.63*(.5+.5*Math.sin(i*1.93+side)))*(1-.27*arrival);
+   const w=1.95+.65*(.5+.5*Math.cos(i*2.41+side));
+   const d=1.35+.55*(.5+.5*Math.sin(i*1.37-side));
+   const yaw=.20*Math.sin(i*2.71+side);
+   const offset=roadHalfWidth(z)+1.95+.35*Math.sin(i*1.13+side)+.50*arrival;
+   const x=roadCenter(z)+side*offset;
+   const fits=(xx,zz,ww,dd,rot)=>{
+    const rx=Math.abs(Math.cos(rot))*ww*.5+Math.abs(Math.sin(rot))*dd*.5;
+    const rz=Math.abs(Math.sin(rot))*ww*.5+Math.abs(Math.cos(rot))*dd*.5;
+    for(const dz of [-rz,0,rz])for(const dx of [-rx,0,rx]){
+     if(Math.abs(xx+dx-roadCenter(zz+dz))<roadHalfWidth(zz+dz)+.35||pondMask(xx+dx,zz+dz)>.16)return false;
+    }
+    return true;
+   };
+   if(!fits(x,z,w,d,yaw))continue;
+   items.push({x,z,h,w,d,yaw,side,variant:i%3});
+   // A smaller companion stone breaks up the repeated silhouette, outward from the road.
+   const xx=x+side*(.95+.17*Math.cos(i)),zz=z+1.35+.28*Math.sin(i*3.1);
+   const cw=w*.52,cd=d*.70,cy=-yaw*.8;
+   if(fits(xx,zz,cw,cd,cy))items.push({x:xx,z:zz,h:h*.47,w:cw,d:cd,yaw:cy,side,variant:(i+1)%3});
+  }
+ }
+ return items;
+}
+function addForegroundFraming(boulder,slate,shelfSnow){
+ const items=foregroundLayout(),group=new T.Group();
+ group.name='world-anchored-foreground-framing';scene.add(group);
+ // Keep the existing snow-covered boulder model; scale the silhouette without changing its art.
+ // The fallback uses the existing painted rock and snow swatches.
+ const rockGeo=new T.DodecahedronGeometry(1,1),capGeo=new T.SphereGeometry(1,12,8);
+ const rockMat=new T.MeshStandardMaterial({map:slate||null,color:0x637a9a,roughness:.94});
+ const capMat=new T.MeshStandardMaterial({map:shelfSnow||null,color:0xb2c9e5,roughness:.90});
+ const modelMat=boulder?.mat?.clone();if(modelMat)modelMat.color.set(0x9caecb);
+ const sections=new Map();
+ for(const p of items){
+  const section=Math.round(p.z/12)*12;
+  if(!sections.has(section)){const g=new T.Group();g.name='foreground-bank-'+section;group.add(g);sections.set(section,g);chunks.push({group:g,center:section,kind:'foreground'});}
+  const g=sections.get(section),y=height(p.x,p.z)-.065;
+  if(boulder&&modelMat){
+   const m=new T.Mesh(boulder.g,modelMat);
+   m.scale.set(p.w/Math.max(.001,boulder.sz.x),p.h/Math.max(.001,boulder.sz.y),p.d/Math.max(.001,boulder.sz.z));
+   m.position.set(p.x,y,p.z);m.rotation.y=p.yaw;g.add(m);
+  }else{
+   const r=new T.Mesh(rockGeo,rockMat);r.position.set(p.x,y+p.h*.43,p.z);r.scale.set(p.w*.50,p.h*.49,p.d*.50);r.rotation.y=p.yaw;g.add(r);
+   const snowTop=new T.Mesh(capGeo,capMat);snowTop.position.set(p.x,y+p.h*.77,p.z);snowTop.scale.set(p.w*.47,p.h*.24,p.d*.46);snowTop.rotation.y=p.yaw;g.add(snowTop);
+  }
+ }
+}
 function cullSections(z){for(const c of chunks)c.group.visible=c.center>z-83&&c.center<z+32}
 // Crop each reference-based frame individually. Normalize all poses to a common cell and foot baseline.
 function cleanSprite(ctx,w,h){
@@ -1028,7 +1085,7 @@ async function start(){const creditImage=new Image();creditImage.onload=()=>{};c
  let mats=tm;if(!mats){let snow=await checked('ORIGINAL SNOW',async()=>tiled(await tex(URLS.originalSnow)));mats=[snow,null,null,snow]}
  const [basalt,slate,shelfSnow,frost,paintedIce,talus]=painted||[];
  if(rebuilt){initRebuildEffects();for(const [i,layer] of printLayers.entries()){layer.mesh.material.map=i?rebuild.right:rebuild.left;layer.mesh.material.needsUpdate=true}}
- terrain(mats,paintedIce);addEastRidge(slate,shelfSnow);landscape({tree,boulder,cliff},talus);addStudyShelves(tree,slate,shelfSnow);addWestCliff(basalt,shelfSnow,frost);addIndustrialSkyline();actor(escorts,-2.28,-3.10,0,2.42);actor(escorts,2.25,-1.50,2,2.35);actor(frames,0,1.75,4,2.18);resetEffects(0);ready=true;$('review').disabled=false;$('play').disabled=false;$('play').textContent='PLAY OPENING ▶';$('loadNote').textContent=loaded.length+' ASSETS READY'+(failed.length?' · '+failed.length+' FALLBACKS':' · ALL PRIMARY ASSETS LOADED');$('status').textContent='HD-2D / '+loaded.length+' ASSETS / HD-2D REBUILD';update(0,0);$('fade').style.opacity='0';requestAnimationFrame(frame)}
+ terrain(mats,paintedIce);addEastRidge(slate,shelfSnow);landscape({tree,boulder,cliff},talus);addForegroundFraming(boulder,slate,shelfSnow);addStudyShelves(tree,slate,shelfSnow);addWestCliff(basalt,shelfSnow,frost);addIndustrialSkyline();actor(escorts,-2.28,-3.10,0,2.42);actor(escorts,2.25,-1.50,2,2.35);actor(frames,0,1.75,4,2.18);resetEffects(0);ready=true;$('review').disabled=false;$('play').disabled=false;$('play').textContent='PLAY OPENING ▶';$('loadNote').textContent=loaded.length+' ASSETS READY'+(failed.length?' · '+failed.length+' FALLBACKS':' · ALL PRIMARY ASSETS LOADED');$('status').textContent='HD-2D / '+loaded.length+' ASSETS / HD-2D REBUILD';update(0,0);$('fade').style.opacity='0';requestAnimationFrame(frame)}
 start().catch(e=>{console.error(e);$('loadNote').textContent='PREVIEW ERROR: '+e.message});
 })();
 </script></body></html>
