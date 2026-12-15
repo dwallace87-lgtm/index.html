@@ -17,10 +17,10 @@ body.clean #ui,body.clean #seekbar,body.clean #status{opacity:0;pointer-events:n
 /* Full-viewport fade above every scene layer, including credits and letterbox. Controls stay operable. */
 #fade{position:fixed;inset:0;width:100%;height:100%;transform:none;z-index:8;pointer-events:none}
 #ui,#seekbar,#status,#progress{z-index:9}body.clean #progress{opacity:0}body.shadowDiagnostic #status{opacity:1!important;z-index:11;background:#091321dd;padding:5px 8px;border-radius:4px;pointer-events:none}body.shadowDiagnostic #ui{opacity:1;pointer-events:auto}
-</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / ICE F3 — CRYSTALS</div><div id="ui"><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="shadowInspect" hidden>LAYERS: ALL</button><button id="icePick" title="Choose the original 512×512 ice texture">ICE TEXTURE</button><input id="iceFile" type="file" accept="image/png,image/webp,image/jpeg" hidden><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><div id="seekbar"><input id="seek" type="range" min="0" max="124" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 2:04</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>2:04 · HD-2D REBUILD · ICE F3 — CRYSTALS</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab66aad/EIeP-u1XFP9ZTqeMlei1g_Distant%20Worlds%20II%20Terra_s_%20Theme.mp3"></audio><script src="../narshe3d/three.min.js"></script><script>
+</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / ICE F1–3 — FULL RES</div><div id="ui"><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="shadowInspect" hidden>LAYERS: ALL</button><button id="icePick" title="Choose the original 512×512 ice texture">ICE TEXTURE</button><input id="iceFile" type="file" accept="image/png,image/webp,image/jpeg" hidden><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><div id="seekbar"><input id="seek" type="range" min="0" max="124" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 2:04</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>2:04 · HD-2D REBUILD · ICE F1–3 — FULL RES</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab66aad/EIeP-u1XFP9ZTqeMlei1g_Distant%20Worlds%20II%20Terra_s_%20Theme.mp3"></audio><script src="../narshe3d/three.min.js"></script><script>
 (()=>{'use strict';
 const T=THREE,$=s=>document.getElementById(s),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=(a,b,v)=>{const q=cl((v-a)/(b-a),0,1);return q*q*(3-2*q)},mix=(a,b,t)=>a+(b-a)*t;
-const BUILD_ID='ICE F3 — CRYSTALS';const diagMode=new URLSearchParams(window.location.search).get('inspect')==='shadow';
+const BUILD_ID='ICE F1–3 — FULL RES';const diagMode=new URLSearchParams(window.location.search).get('inspect')==='shadow';
 const shadowControl={value:1};let groundFxEnabled=true,diagnosticMode=0;
 if(diagMode)document.body.classList.add('shadowDiagnostic');
 const URLS={
@@ -1313,7 +1313,8 @@ const APPROVED_ICE_ALBEDO='data:image/webp;base64,UklGRpgNAABXRUJQVlA4IIwNAAAwOw
 let iceMesh=null;
 let iceResolution='NOT LOADED';
 const icePicker=$('icePick'),iceFile=$('iceFile');
-const iceOriginalPath=new URL('assets/ice_albedo_512.png',window.location.href).href;
+const iceOriginalPath='https://v3b.fal.media/files/b/0ab676d0/bUq2DYcc5c9WumnmIyqYu_ice_albedo_512.png';
+const iceLocalPath=new URL('assets/ice_albedo_512.png',window.location.href).href;
 // Equalize only a narrow boundary strip, preserving the interior albedo and original resolution.
 function seamSafeIce(t){
  const w=t.image.naturalWidth||t.image.width,h=t.image.naturalHeight||t.image.height;
@@ -1346,16 +1347,24 @@ function markIceTexture(t,origin){
  console.info('Icicle albedo:',iceResolution);
 }
 async function loadIceAlbedo(){
- let t;
- try{
-  t=await tex(iceOriginalPath);
-  if((t.image.naturalWidth||t.image.width)!==512||(t.image.naturalHeight||t.image.height)!==512)throw Error('Expected 512×512 original');
-  markIceTexture(t,'HOSTED ORIGINAL');
- }catch(e){
-  console.warn('Original ice texture not hosted; using embedded 128px preview.',e);
-  t=await tex(APPROVED_ICE_ALBEDO);markIceTexture(t,'PREVIEW FALLBACK');
+ // The CDN contains the verified, byte-for-byte original 512px PNG.
+ // Try a local project copy as secondary source; never mislabel fallback.
+ for(const url of [iceOriginalPath,iceLocalPath]){
+  let t;
+  try{
+   t=await tex(url);
+   if((t.image.naturalWidth||t.image.width)!==512||(t.image.naturalHeight||t.image.height)!==512)throw Error('Expected 512×512 original');
+   t=configureIceTexture(t);
+   markIceTexture(t,'HOSTED ORIGINAL');
+   return t;
+  }catch(e){
+   if(t)t.dispose();
+   console.warn('Full-resolution ice load failed:',e);
+  }
  }
- return configureIceTexture(t);
+ const fallback=configureIceTexture(await tex(APPROVED_ICE_ALBEDO));
+ markIceTexture(fallback,'PREVIEW FALLBACK');
+ return fallback;
 }
 icePicker.onclick=()=>iceFile.click();
 iceFile.onchange=async()=>{
