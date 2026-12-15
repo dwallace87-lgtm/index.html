@@ -204,9 +204,15 @@ function addIndustrialSkyline(){
  }
  if(rebuild.town){
   const height=7.55,width=height*rebuild.town.image.width/rebuild.town.image.height;
-  const town=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({map:rebuild.town,color:0xb3c0de,alphaTest:.24,fog:true,toneMapped:false}));
-  town.position.set(15.05,2.48+height/2,-124.05);scene.add(town);
-  const point=(u,v)=>new T.Vector3(15.05+(u-.5)*width,2.48+height*(1-v),-123.97);
+  const town=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({map:rebuild.town,color:0xcbd5ec,alphaTest:.24,fog:true,toneMapped:false}));
+  town.material.onBeforeCompile=shader=>{
+   shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>',T.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb, fogColor, fogFactor','gl_FragColor.rgb, fogColor, fogFactor * 0.47'));
+  };
+  const baseY=3.05, centerX=13.35, facadeZ=-117.25;
+  town.position.set(centerX,baseY+height/2,facadeZ);scene.add(town);
+  const foundation=new T.Mesh(new T.CylinderGeometry(5.8,7.0,3.6,9),rock);
+  foundation.scale.z=.85;foundation.position.set(centerX,1.22,facadeZ-2.75);scene.add(foundation);
+  const point=(u,v)=>new T.Vector3(centerX+(u-.5)*width,baseY+height*(1-v),facadeZ+.075);
   pondWindows[0].copy(point(.63,.55));pondWindows[1].copy(point(.69,.56));pondWindows[2].copy(point(.81,.67));
   stackMouths[0].copy(point(.685,.015));stackMouths[1].copy(point(.743,.015));
   addFactoryAtlasFX();
@@ -305,8 +311,8 @@ function addEastRidge(slate,shelfSnow){
  const colors=[],shelfMasks=[];
  for(let row=0;row<=198;row++){
   const z=16-row*.85;
-  const skylineGap=(1-smooth(12,30,Math.abs(z+124)))*smooth(0,4,-z-101);
-  const toe=10.2+1.15*Math.sin(z*.095)+.65*Math.cos(z*.23)+skylineGap*12;
+  const skylineGap=(1-smooth(12,30,Math.abs(z+119)))*smooth(0,4,-z-101);
+  const toe=10.2+1.15*Math.sin(z*.095)+.65*Math.cos(z*.23)+skylineGap*15;
   const crest=(12.5+2.1*Math.sin(z*.075)+1.9*Math.cos(z*.16)+1.1*Math.sin(z*.37))*(1-.27*skylineGap);
   for(let col=0;col<cols;col++){
    const grain=noise(row,col),x=toe+columns[col]+(grain-.5)*.65;
@@ -519,7 +525,7 @@ function landscape(models,talus){const {tree,boulder,cliff}=models; if(cliff)cli
   // Deliberate alternating open fields, cliff corridors and wooded stretches.
   const density=[.95,1,.82,1,.87,1,.93,.75][i];
   for(const side of [-1,1]){
-   for(let j=0;j<Math.ceil(7*density);j++){let z=zc-11+j*3.3+rnd()*1.5,x=side*(7.5+rnd()*6);const skylineSightline=side>0&&z< -94&&z> -132&&Math.abs(x-(-z-72)*.279)<3.5;if(pondMask(x,z)>.25||skylineSightline||(side<0&&z< -78&&z> -101&&x> -11.7))continue;trees.push([x,z,3.8+rnd()*4.2,rnd()*6.28])}
+   for(let j=0;j<Math.ceil(7*density);j++){let z=zc-11+j*3.3+rnd()*1.5,x=side*(7.5+rnd()*6);const skylineSightline=side>0&&z< -92&&z> -127&&Math.abs(x-(-z-72)*.33)<4.6;if(pondMask(x,z)>.25||skylineSightline||(side<0&&z< -78&&z> -101&&x> -11.7))continue;trees.push([x,z,3.8+rnd()*4.2,rnd()*6.28])}
    for(let j=0;j<6;j++){let z=zc-11+j*4.2+rnd()*1.5,x=side*(8.8+rnd()*3.5);if(pondMask(x,z)>.4)continue;rocks.push([x,z,.45+rnd()*.9,rnd()*6.28,1+rnd()*.18])}
    for(let j=0;j<Math.ceil(3*density);j++){let z=zc-9+j*8+rnd()*2.4,x=side*(16+rnd()*4);if(pondMask(x,z)>.3)continue;cliffs.push([x,z,3.6+rnd()*2.5,(side===1?2.25:.45)+(rnd()-.5)*.45,1.1+rnd()*.15]);if(j%2===0&&side<0)cliffs.push([x-3,z+2,7.8+rnd()*3.0,.55+rnd()*.4,1.1])}
   }
