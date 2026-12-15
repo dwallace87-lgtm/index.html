@@ -34,20 +34,38 @@ function emblemLayout(bounds,aspect){
  const left=logoLayout.x+bounds.x*logoScale,w=logoLayout.w*bounds.w/960;
  const bottom=logoLayout.y+(bounds.y+bounds.h)*logoScale+1.0;
  const ew=w*.43,eh=ew/aspect;
- return{x:left+w*.455-ew/2,y:bottom-eh,w:ew,h:eh};
+ return{x:left+w*.440-ew/2,y:bottom-eh,w:ew,h:eh};
 }
-function emblemColor(lum,x,y,kind){
+function emblemColor(lum,x,y,kind,drift=0,warmth=0){
  const v=cl(lum/255),detail=.20+.80*Math.pow(v,.86);
  // Reference: subdued burgundy at crown and base, concentrated scarlet across
  // the upper armor, with a slight diagonal bias. Preserve ink density.
- const band=Math.exp(-Math.pow((y-(.49+.055*(x-.5)))/.175,2));
+ const band=Math.exp(-Math.pow((y-(.54+drift+.055*(x-.5)))/.175,2));
  const edge=ease(.02,.24,y)*(1-ease(.80,.99,y));
  if(kind===0){const silver=39+216*Math.pow(v,.86);return [silver,silver*.985,silver*.98]}
- const warm=kind===2?1:0;
+ const warm=kind===2?1:cl(warmth);
  const r=(53+151*band+15*edge+warm*(13+30*band))*detail;
  const g=(8+22*band+3*edge+warm*(3+14*band))*detail;
  const b=(28-9*band+warm*1)*detail;
  return [r,g,b];
+}
+// P6: slow deterministic vertical glow; reduced motion freezes the sweep.
+function mythicPhase(t,reduced=false){return reduced?0:Math.sin((t-29)*Math.PI*2/9.6)}
+function tightenMask(src,out,w,h){
+ // Find the transparent central word gap around the known FINAL/FANTASY join.
+ // Work at the existing 960x188 mask resolution; never rescale the glyphs.
+ const filled=new Uint8Array(w);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(src[(y*w+x)*4+3]>0)filled[x]=1;
+ const pivot=Math.round(w*334/960);if(filled[pivot])return null;
+ let a=pivot,b=pivot;while(a>0&&!filled[a-1])a--;while(b<w&&!filled[b])b++;
+ const gap=b-a,shift=Math.round(gap*.05);if(shift<1||gap<20||a===0||b===w)return null;
+ out.fill(0);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  if(x>=a&&x<b)continue;
+  const dx=x<pivot?x+shift:x-shift;
+  if(dx>=0&&dx<w){const i=(y*w+x)*4,j=(y*w+dx)*4;out[j]=src[i];out[j+1]=src[i+1];out[j+2]=src[i+2];out[j+3]=src[i+3]}
+ }
+ return {before:gap,after:gap-2*shift,shift};
 }
 function fireSpec(w,h){
  const border=Math.min(4,Math.floor(Math.min(w,h)/8)),inner=w-2*border,overlap=Math.min(28,Math.max(1,Math.floor(inner/8))),period=inner-overlap;
@@ -154,7 +172,7 @@ function mount(hooks){
  style.textContent+='#ff6-title{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#ff6-title .ff-stage{container-type:inline-size;width:min(100%,calc((100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*1.777778));height:auto;aspect-ratio:16/9}#ff6-title .ff-options button{min-height:34px;touch-action:manipulation}#ff6-title .ff-credit{max-width:96%;text-align:center;white-space:normal;line-height:1.3}#ff6-title .ff-skip{min-height:28px;touch-action:manipulation}#ff6-title.motion-reduced .ff-menu,#ff6-title.motion-reduced .ff-selection{transition:none}#ff6-title.motion-reduced .ff-selection i{animation:none}@media(prefers-reduced-motion:reduce){#ff6-title .ff-menu,#ff6-title .ff-selection{transition:none}#ff6-title .ff-selection i{animation:none}}@media(orientation:portrait) and (max-width:700px){#ff6-title .ff-stage{width:100%;height:min(100%,calc(56.25vw + 210px));aspect-ratio:auto;background:linear-gradient(#05070f,#05070f)}#ff6-title .ff-art,#ff6-title .ff-native{height:auto;aspect-ratio:16/9;bottom:auto}#ff6-title .ff-art{mask-image:linear-gradient(#000 73%,transparent 100%);-webkit-mask-image:linear-gradient(#000 73%,transparent 100%)}#ff6-title .ff-menu{top:calc(36vw + 5px);top:calc(36cqw + 5px);width:84%}#ff6-title .ff-menu button{font-size:clamp(13px,4.3vw,19px);font-size:clamp(13px,4.3cqw,19px);min-height:44px}#ff6-title .ff-selection{width:20px;height:20px}#ff6-title .ff-options{font-size:14px}#ff6-title .ff-options button{min-height:44px}#ff6-title .ff-credit{font-size:9px;bottom:2%}#ff6-title .ff-skip{font-size:11px;min-height:44px;bottom:7%}#ff6-title .ff-info{font-size:10px;bottom:7%;max-width:55%}}';
  document.head.appendChild(style);document.body.appendChild(root);root.style.setProperty('--ff-cursor','url("'+ASSETS.cursor.url+'")');
  const $=s=>root.querySelector(s),art=$('.ff-art'),ctx=art.getContext('2d',{alpha:false}),nav=$('.ff-menu'),options=$('.ff-options'),info=$('.ff-info'),skip=$('.ff-skip'),audit=$('.ff-audit'),native=$('.ff-native');
- const buttons=[...nav.querySelectorAll('button')],images={},errors=[],status={loaded:0,fire:'LOADING',frames:0,period:0,draws:0,firstDraw:false,maskCheck:'PENDING',fireChange:'PENDING',fireSeams:'PENDING',emblem:'PENDING',fps:null,cpuMs:0,peakCpuMs:0,fireCacheMiB:0,bloom:'PENDING',grain:'ON',transition:'IDLE',renderErrors:0};let gif=null,fireCanvas=null,fireCtx=null,fireTile=null,firePixels=null,fireStrip=null,fireStripCtx=null,frameNo=-1,maskCanvas=null,logoBounds={x:0,y:0,w:960,h:188},logoCanvas=null,logoCtx=null,emblemCanvas=null,emblemCtx=null,emblemMaterial=null,cursorCanvas=null,selected=0,active=true,transition=null,elapsed=0,last=0,raf=0,assetsReady=false,sceneReady=false,sceneError='',inOptions=false,gamepadLast=0,gamepadConfirm=false,gamepadBack=false,shown=false,menuEpoch=0,cursorRAF=0,backgroundState=[],logoFrameKey=-2,fireGlow=null,boltGlows={},grainCanvas=null,grainPattern=null,vignette=null,frameStats={frames:0,ms:0,cpu:0,level:0,slow:0,fast:0,changed:-Infinity},fixedTime=null;
+ const buttons=[...nav.querySelectorAll('button')],images={},errors=[],status={loaded:0,fire:'LOADING',frames:0,period:0,draws:0,firstDraw:false,maskCheck:'PENDING',fireChange:'PENDING',fireSeams:'PENDING',emblem:'PENDING',spacing:'PENDING',fps:null,cpuMs:0,peakCpuMs:0,fireCacheMiB:0,bloom:'PENDING',grain:'ON',transition:'IDLE',renderErrors:0};let gif=null,fireCanvas=null,fireCtx=null,fireTile=null,firePixels=null,fireStrip=null,fireStripCtx=null,frameNo=-1,maskCanvas=null,logoBounds={x:0,y:0,w:960,h:188},logoCanvas=null,logoCtx=null,emblemCanvas=null,emblemCtx=null,emblemMaterial=null,cursorCanvas=null,selected=0,active=true,transition=null,elapsed=0,last=0,raf=0,assetsReady=false,sceneReady=false,sceneError='',inOptions=false,gamepadLast=0,gamepadConfirm=false,gamepadBack=false,shown=false,menuEpoch=0,cursorRAF=0,backgroundState=[],logoFrameKey=-2,fireGlow=null,boltGlows={},grainCanvas=null,grainPattern=null,vignette=null,frameStats={frames:0,ms:0,cpu:0,level:0,slow:0,fast:0,changed:-Infinity},fixedTime=null;
  // Three reusable offscreen surfaces; no extra WebGL context competing with Narshe.
  let stormSurfaces=null;
  function stormBuffers(){
@@ -252,20 +270,20 @@ function mount(hooks){
   const data=c.getImageData(0,0,src.width,src.height),b=alphaBounds(data.data,src.width,src.height,8);
   if(!b)throw Error('Emblem has no visible alpha');
   const w=b.w,h=b.h,alpha=makeCanvas(w,h),ac=alpha.getContext('2d'),mask=ac.createImageData(w,h);
-  const palettes=[0,1,2].map(()=>{const canvas=makeCanvas(w,h),cx=canvas.getContext('2d');return {canvas,cx,pixels:cx.createImageData(w,h)}});
+  const palettes=[0,1,2,3,4,5].map(()=>{const canvas=makeCanvas(w,h),cx=canvas.getContext('2d');return {canvas,cx,pixels:cx.createImageData(w,h)}});
   let transparent=0,solid=0;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
    const i=(y*w+x)*4,j=((y+b.y)*src.width+x+b.x)*4,a=data.data[j+3],lum=.2126*data.data[j]+.7152*data.data[j+1]+.0722*data.data[j+2];
    // Suppress isolated low-alpha matte specks; retain soft antialiased linework.
    const ma=Math.round(a*ease(4,14,a));mask.data[i]=mask.data[i+1]=mask.data[i+2]=255;mask.data[i+3]=ma;
    if(ma===0)transparent++;if(ma>=250)solid++;
-   for(let k=0;k<3;k++){const p=palettes[k].pixels.data,rgb=emblemColor(lum,x/Math.max(1,w-1),y/Math.max(1,h-1),k);p[i]=rgb[0];p[i+1]=rgb[1];p[i+2]=rgb[2];p[i+3]=255}
+   for(let k=0;k<6;k++){const p=palettes[k].pixels.data,phase=(k-3)/2,rgb=emblemColor(lum,x/Math.max(1,w-1),y/Math.max(1,h-1),k===0?0:1,k===0?0:phase*.075,.34+.10*phase);p[i]=rgb[0];p[i+1]=rgb[1];p[i+2]=rgb[2];p[i+3]=255}
   }
   if(!transparent||!solid)throw Error('Emblem alpha is not usable');
   ac.putImageData(mask,0,0);for(const p of palettes)p.cx.putImageData(p.pixels,0,0);
   emblemCanvas=makeCanvas(w,h);emblemCtx=emblemCanvas.getContext('2d');
   emblemMaterial={alpha,palettes:palettes.map(p=>p.canvas),layout:emblemLayout(logoBounds,w/h)};
-  status.emblem='PASS · '+w+'×'+h+' alpha-cropped · luminance palettes · 43% wordmark width';
+  status.emblem='PASS · '+w+'×'+h+' alpha-cropped · 9.6s internal glow · ±7.5% vertical drift · 43% wordmark width';
  }
  function emblemFire(t){
   // Sample the actual graded GIF material, not a random flicker or new fire.
@@ -277,10 +295,10 @@ function mount(hooks){
  function drawEmblem(t,op,useNative){
   if(!emblemMaterial||t<=23){if(emblemCanvas?.parentNode===native)emblemCanvas.hidden=true;return}
   const M=emblemMaterial,L=M.layout,w=emblemCanvas.width,h=emblemCanvas.height,c=emblemCtx;
-  const a=ease(23,26,t)*op,p=ease(25.7,29,t),fire=emblemFire(t),l=flash(t);
-  c.globalAlpha=1;c.globalCompositeOperation='source-over';c.drawImage(M.palettes[1],0,0);
-  // Fire raises the scarlet center gently while crown and base remain burgundy.
-  c.globalAlpha=p*(.17+.28*fire);c.drawImage(M.palettes[2],0,0);
+  const a=ease(23,26,t)*op,p=ease(25.7,29,t),l=flash(t),phase=mythicPhase(t,settings.reduced),blend=3+2*phase,lo=Math.floor(blend),hi=Math.min(5,lo+1);
+  c.globalAlpha=1;c.globalCompositeOperation='source-over';c.drawImage(M.palettes[lo],0,0);
+  // Crossfade precomputed luminance palettes, keeping every source pixel stationary.
+  c.globalAlpha=blend-lo;c.drawImage(M.palettes[hi],0,0);
   c.globalAlpha=1-p;c.drawImage(M.palettes[0],0,0);
   c.globalAlpha=1;
   // A small local lightning response; no full-emblem flash or permanent halo.
@@ -294,10 +312,10 @@ function mount(hooks){
   c.globalCompositeOperation='destination-in';c.drawImage(M.alpha,0,0);c.globalCompositeOperation='source-over';
   if(useNative){
    if(emblemCanvas.parentNode!==native){native.appendChild(emblemCanvas);Object.assign(emblemCanvas.style,{position:'absolute',left:L.x/W*100+'%',top:L.y/H*100+'%',width:L.w/W*100+'%',height:L.h/H*100+'%',pointerEvents:'none'})}
-   emblemCanvas.hidden=false;emblemCanvas.style.opacity=a;
+   emblemCanvas.hidden=false;emblemCanvas.style.opacity=a;emblemCanvas.style.filter='drop-shadow(0 0 3px rgba(153,22,39,'+(.12*p)+'))';
   }else{
    ctx.save();ctx.globalAlpha=a;
-   if(p<.45){ctx.shadowColor='rgba(237,214,222,.45)';ctx.shadowBlur=4*(1-p)*ease(23,25,t)}
+   if(p<.45){ctx.shadowColor='rgba(237,214,222,.45)';ctx.shadowBlur=4*(1-p)*ease(23,25,t)}else{ctx.shadowColor='rgba(153,22,39,'+(.15+.05*phase)+')';ctx.shadowBlur=3.5*p}
    ctx.drawImage(emblemCanvas,L.x,L.y,L.w,L.h);ctx.restore();
   }
  }
@@ -350,7 +368,7 @@ function mount(hooks){
   inOptions=on;options.hidden=!on;showMenu(!on&&elapsed>=29);
   if(on){refreshOptions();$('[data-opt="music"]').focus({preventScroll:true})}else select(2,true)
  }
- function report(){return ['TITLE V2 P5 — CINEMATIC POLISH','Assets '+status.loaded+'/13 image assets (includes still/stencil)','Fire: '+status.fire+(status.frames?' · '+status.frames+' frames · '+status.period+' ms loop':''),'Mask alpha: '+status.maskCheck,'Decoded fire variation: '+status.fireChange,'Fire seam audit: '+status.fireSeams,'Storm: layer attenuation 47 / 46 / 56% · localized density mask','Emblem: '+status.emblem,'Canvas '+art.width+'×'+art.height+' · '+status.draws+' frames submitted','Narshe: '+(sceneReady?'READY':sceneError||'LOADING'),'Menu: measured cursor · keyboard / touch / gamepad · responsive portrait','Renderer: Canvas2D · linear-light emission / sRGB display','FPS: '+(status.fps===null?'sampling':status.fps.toFixed(1))+' · CPU submit '+status.cpuMs.toFixed(1)+' ms (peak '+status.peakCpuMs.toFixed(1)+')','Quality: '+settings.quality.toUpperCase()+' / '+Math.round(art.width/W*100)+'%','Prepared fire frames: '+status.fireCacheMiB.toFixed(2)+' MiB','Bloom: '+status.bloom,'Film grain: '+status.grain,'Transition: '+status.transition,'Render errors: '+status.renderErrors,'Continue: no connected save system',...errors].join('\n')}
+ function report(){return ['TITLE V2 P6 — MYTHIC EMBLEM','Assets '+status.loaded+'/13 image assets (includes still/stencil)','Fire: '+status.fire+(status.frames?' · '+status.frames+' frames · '+status.period+' ms loop':''),'Mask alpha: '+status.maskCheck,'Decoded fire variation: '+status.fireChange,'Fire seam audit: '+status.fireSeams,'Storm: layer attenuation 47 / 46 / 56% · localized density mask','Emblem: '+status.emblem,'Word spacing: '+status.spacing,'Canvas '+art.width+'×'+art.height+' · '+status.draws+' frames submitted','Narshe: '+(sceneReady?'READY':sceneError||'LOADING'),'Menu: measured cursor · keyboard / touch / gamepad · responsive portrait','Renderer: Canvas2D · linear-light emission / sRGB display','FPS: '+(status.fps===null?'sampling':status.fps.toFixed(1))+' · CPU submit '+status.cpuMs.toFixed(1)+' ms (peak '+status.peakCpuMs.toFixed(1)+')','Quality: '+settings.quality.toUpperCase()+' / '+Math.round(art.width/W*100)+'%','Prepared fire frames: '+status.fireCacheMiB.toFixed(2)+' MiB','Bloom: '+status.bloom,'Film grain: '+status.grain,'Transition: '+status.transition,'Render errors: '+status.renderErrors,'Continue: no connected save system',...errors].join('\n')}
  function begin(mode){
   if(!active||transition||!sceneReady||!assetsReady||inOptions)return;
   // Lock before any audio or UI hook, including rapid click/key/controller repeats.
@@ -427,7 +445,7 @@ function mount(hooks){
   // Depth-specific resampling is confined to atmospheric layers.
   for(const [k,q] of [['bg',.48],['mid',.82]])if(images[k]){const im=images[k],c=makeCanvas(Math.round(im.width*q),Math.round(im.height*q)),a=c.getContext('2d');a.imageSmoothingEnabled=true;a.imageSmoothingQuality='high';a.drawImage(im,0,0,c.width,c.height);images[k]=c;}
   try{initGrain();for(const k of ['boltA','boltB'])if(images[k]){const im=images[k],g=makeGlow(Math.min(820,im.width),Math.min(410,im.height),'bolt');updateGlow(g,im);boltGlows[k]=g}status.bloom='THRESHOLD / LOCAL'}catch(e){errors.push('Optional bloom preparation: '+e.message);boltGlows={};status.bloom='PARTIAL FALLBACK'}
-  if(images.mask){maskCanvas=makeCanvas(960,188);const m=maskCanvas.getContext('2d',{willReadFrequently:true});m.drawImage(images.mask,64,68,1920,375,0,0,960,188);logoCanvas=makeCanvas(960,188);logoCtx=logoCanvas.getContext('2d');try{fireGlow=makeGlow(960,188,'fire')}catch(e){errors.push('Fire glow: '+e.message)}try{const p=m.getImageData(0,0,960,188).data;let clear=0,opaque=0;for(let i=3;i<p.length;i+=4){if(p[i]===0)clear++;if(p[i]>=250)opaque++}logoBounds=alphaBounds(p,960,188,0)||logoBounds;status.maskCheck=clear&&opaque?'PASS · '+Math.round(clear/(p.length/4)*100)+'% transparent':'FAIL · missing alpha range'}catch(e){status.maskCheck='READBACK UNAVAILABLE'}}
+  if(images.mask){maskCanvas=makeCanvas(960,188);const m=maskCanvas.getContext('2d',{willReadFrequently:true});m.drawImage(images.mask,64,68,1920,375,0,0,960,188);logoCanvas=makeCanvas(960,188);logoCtx=logoCanvas.getContext('2d');try{fireGlow=makeGlow(960,188,'fire')}catch(e){errors.push('Fire glow: '+e.message)}try{const source=m.getImageData(0,0,960,188),tight=m.createImageData(960,188),spacing=tightenMask(source.data,tight.data,960,188);if(spacing){m.putImageData(tight,0,0);status.spacing=spacing.before+' → '+spacing.after+' px · '+(100*(1-spacing.after/spacing.before)).toFixed(1)+'% tighter · no glyph scaling'}else status.spacing='Original spacing retained (gap check unavailable)';const p=spacing?tight.data:source.data;let clear=0,opaque=0;for(let i=3;i<p.length;i+=4){if(p[i]===0)clear++;if(p[i]>=250)opaque++}logoBounds=alphaBounds(p,960,188,0)||logoBounds;status.maskCheck=clear&&opaque?'PASS · '+Math.round(clear/(p.length/4)*100)+'% transparent':'FAIL · missing alpha range'}catch(e){status.maskCheck='READBACK UNAVAILABLE'}}
   try{initEmblem()}catch(e){status.emblem='FAIL · '+e.message;errors.push('Emblem preparation: '+e.message)}
   if(images.cursor){try{cursorCanvas=makeCanvas(128,128);const c=cursorCanvas.getContext('2d');c.drawImage(images.cursor,330,449,578,381,6,25,116,77);root.style.setProperty('--ff-cursor','url("'+cursorCanvas.toDataURL()+'")')}catch(e){errors.push('Cursor preprocessing: '+e.message)}}
   if(images.light){try{const c=makeCanvas(images.light.width,images.light.height),m=c.getContext('2d',{willReadFrequently:true});m.drawImage(images.light,0,0);const a=m.getImageData(0,0,c.width,c.height);for(let i=0;i<a.data.length;i+=4){const lum=(.2126*a.data[i]+.7152*a.data[i+1]+.0722*a.data[i+2])/255;a.data[i]=211;a.data[i+1]=169;a.data[i+2]=240;a.data[i+3]=Math.round(a.data[i+3]*lum)}m.putImageData(a,0,0);images.light=c}catch(e){errors.push('Light mask preprocessing: '+e.message)}}
@@ -446,5 +464,5 @@ function mount(hooks){
  })().catch(e=>{errors.push('Title startup: '+e.message);assetsReady=true;elapsed=32;info.textContent='Title assets incomplete'});
  return {open,get active(){return active},setReady(){sceneReady=true;sceneError=''},setError(e){sceneError=String(e)},status:()=>({...status,errors:[...errors]})};
 }
-window.NarsheTitle={mount,decodeGif,frameIndex,fireSpec,prepareFireTile,alphaBounds,logoLayout,stormProfiles,stormEvent,stormPose,emblemColor,emblemLayout,nextEnabled,menuCursorPosition,emissionMask,blurEmission,adaptiveStep,transitionAt,assets:ASSETS};
+window.NarsheTitle={mount,decodeGif,frameIndex,fireSpec,prepareFireTile,alphaBounds,logoLayout,stormProfiles,stormEvent,stormPose,emblemColor,emblemLayout,nextEnabled,menuCursorPosition,emissionMask,blurEmission,adaptiveStep,transitionAt,mythicPhase,tightenMask,assets:ASSETS};
 })();
