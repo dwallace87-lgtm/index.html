@@ -17,10 +17,10 @@ body.clean #ui,body.clean #seekbar,body.clean #status{opacity:0;pointer-events:n
 /* Full-viewport fade above every scene layer, including credits and letterbox. Controls stay operable. */
 #fade{position:fixed;inset:0;width:100%;height:100%;transform:none;z-index:8;pointer-events:none}
 #ui,#seekbar,#status,#progress{z-index:9}body.clean #progress{opacity:0}body.shadowDiagnostic #status{opacity:1!important;z-index:11;background:#091321dd;padding:5px 8px;border-radius:4px;pointer-events:none}body.shadowDiagnostic #ui{opacity:1;pointer-events:auto}
-</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / ICE F10 — CRYSTALLINE DEPTH</div><div id="ui"><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="shadowInspect" hidden>LAYERS: ALL</button><button id="icePick" title="Choose the original 512×512 ice texture">ICE TEXTURE</button><input id="iceFile" type="file" accept="image/png,image/webp,image/jpeg" hidden><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><div id="seekbar"><input id="seek" type="range" min="0" max="124" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 2:04</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>2:04 · HD-2D REBUILD · ICE F10 — CRYSTALLINE DEPTH</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab66aad/EIeP-u1XFP9ZTqeMlei1g_Distant%20Worlds%20II%20Terra_s_%20Theme.mp3"></audio><script src="../narshe3d/three.min.js"></script><script>
+</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / ICE F11 — CINEMATIC ICE</div><div id="ui"><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="shadowInspect" hidden>LAYERS: ALL</button><button id="icePick" title="Choose the original 512×512 ice texture">ICE TEXTURE</button><input id="iceFile" type="file" accept="image/png,image/webp,image/jpeg" hidden><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><div id="seekbar"><input id="seek" type="range" min="0" max="124" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 2:04</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>2:04 · HD-2D REBUILD · ICE F11 — CINEMATIC ICE</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab66aad/EIeP-u1XFP9ZTqeMlei1g_Distant%20Worlds%20II%20Terra_s_%20Theme.mp3"></audio><script src="../narshe3d/three.min.js"></script><script>
 (()=>{'use strict';
 const T=THREE,$=s=>document.getElementById(s),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=(a,b,v)=>{const q=cl((v-a)/(b-a),0,1);return q*q*(3-2*q)},mix=(a,b,t)=>a+(b-a)*t;
-const BUILD_ID='ICE F10 — CRYSTALLINE DEPTH';const diagMode=new URLSearchParams(window.location.search).get('inspect')==='shadow';
+const BUILD_ID='ICE F11 — CINEMATIC ICE';const diagMode=new URLSearchParams(window.location.search).get('inspect')==='shadow';
 const shadowControl={value:1};let groundFxEnabled=true,diagnosticMode=0;
 if(diagMode)document.body.classList.add('shadowDiagnostic');
 const URLS={
@@ -1135,6 +1135,8 @@ function stamp(actor,step){
  layer.index=(layer.index+1)%120;mesh.count=Math.min(mesh.count+1,120);mesh.instanceMatrix.needsUpdate=true;
 }
 
+// F11: a bounded, feathered clarity region around the west cliff tiers.
+const cliffClarityGLSL='float cliffClarity(vec3 p){return smoothstep(-18.,-15.,p.x)*(1.-smoothstep(-5.2,-3.5,p.x))*smoothstep(-112.,-108.,p.z)*(1.-smoothstep(-78.,-75.,p.z))*smoothstep(-.4,.8,p.y)*(1.-smoothstep(8.5,10.,p.y));}';
 const count=2600,sp=new Float32Array(count*3),psize=new Float32Array(count);
 const pa=new Float32Array(count),vel=new Float32Array(count),origin=new Float32Array(count*3);
 for(let i=0;i<count;i++){
@@ -1150,8 +1152,9 @@ sg.setAttribute('size',new T.BufferAttribute(psize,1));
 sg.setAttribute('alpha',new T.BufferAttribute(pa,1));
 const sm=new T.ShaderMaterial({
  uniforms:{pixels:{value:700},gust:{value:0},beamOrigins:{value:beamOrigins},beamDirections:{value:beamDirections},beamCone,beamPulse:{value:beamPulse}},
- vertexShader:`attribute float size,alpha;uniform float pixels;uniform vec3 beamOrigins[3],beamDirections[3];uniform vec2 beamCone;uniform float beamPulse[3];varying float a,nearBlur,headlightScatter;
+ vertexShader:`attribute float size,alpha;uniform float pixels;uniform vec3 beamOrigins[3],beamDirections[3];uniform vec2 beamCone;uniform float beamPulse[3];varying float a,nearBlur,headlightScatter,cliffSnow;
  ${beamOpticsGLSL}
+ ${cliffClarityGLSL}
  void main(){
   vec4 p=modelViewMatrix*vec4(position,1.);float d=max(.4,-p.z);
   gl_Position=projectionMatrix*p;
@@ -1161,8 +1164,9 @@ const sm=new T.ShaderMaterial({
   vec3 world=(modelMatrix*vec4(position,1.)).xyz;float e=0.;
   for(int i=0;i<3;i++)e+=beamEnergy(world,beamOrigins[i],beamDirections[i])*beamPulse[i];
   headlightScatter=1.-exp(-e*.85);
+  cliffSnow=cliffClarity(world);
  }`,
- fragmentShader:`uniform float gust;varying float a,nearBlur,headlightScatter;
+ fragmentShader:`uniform float gust;varying float a,nearBlur,headlightScatter,cliffSnow;
  void main(){
   vec2 p=gl_PointCoord-.5;
   vec2 dir=normalize(vec2(1.,mix(.43,.22,gust)));
@@ -1171,9 +1175,12 @@ const sm=new T.ShaderMaterial({
   float alpha=a*(1.-smoothstep(.29,1.,d))*mix(.67,.96,gust);
   vec3 cold=vec3(.70,.82,1.);vec3 warm=mix(vec3(1.,.63,.64),vec3(1.,.87,.61),smoothstep(.18,.83,headlightScatter));
   vec3 flake=mix(cold,warm,headlightScatter*.92);
-  gl_FragColor=vec4(flake,alpha*mix(.90,1.16,headlightScatter));
+  // Preserve luminous headlight scatter and nearby flakes; reduce only the cold
+  // midground veil immediately around the crystalline wall.
+  float iceVeil=1.-cliffSnow*(1.-nearBlur)*(1.-headlightScatter)*.20;
+  gl_FragColor=vec4(flake,alpha*mix(.90,1.16,headlightScatter)*iceVeil);
  }`,
- transparent:true,depthWrite:false
+ transparent:true,depthTest:true,depthWrite:false
 });
 const snow=new T.Points(sg,sm);snow.frustumCulled=false;snow.renderOrder=5;scene.add(snow);
 const stormHaze=$('stormHaze');
@@ -1192,7 +1199,7 @@ function updateBlizzard(t,z){
  sg.attributes.position.needsUpdate=true;
  sm.uniforms.gust.value=gust;
  scene.fog.density=snow.visible ? .026+gust*.012 : .018;
- stormHaze.style.opacity=String(.12+gust*.16);
+ stormHaze.style.opacity=String(.10+gust*.13);
 }
 const smokeTex=ctex(canvas(64,64,c=>{let g=c.createRadialGradient(32,32,3,32,32,32);g.addColorStop(0,'rgba(158,176,200,.43)');g.addColorStop(1,'rgba(158,176,200,0)');c.fillStyle=g;c.fillRect(0,0,64,64)}));const stackPuffTex=ctex(canvas(96,96,c=>{
  for(const [x,y,r,a] of [[46,50,39,.44],[32,51,26,.28],[63,40,24,.26],[56,66,20,.14]]){
@@ -1297,25 +1304,30 @@ function initFX(){
  const rt=new T.WebGLRenderTarget(1,1,{type:hdr?T.HalfFloatType:T.UnsignedByteType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:true,stencilBuffer:false});rt.texture.colorSpace=T.LinearSRGBColorSpace;
  rt.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType);
  const qScene=new T.Scene(),qCam=new T.Camera();
- const mat=new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,uniforms:{colorTex:{value:rt.texture},depthTex:{value:rt.depthTexture},px:{value:new T.Vector2(1,1)},near:{value:camera.near},far:{value:camera.far},focus:{value:11},actorNear:{value:9},actorFar:{value:17},rack:factoryFocus,strength:{value:1},resolutionScale:{value:1},bloomFloor:{value:hdr?.76:.59}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:[
- 'uniform sampler2D colorTex,depthTex;uniform vec2 px;uniform float near,far,focus,actorNear,actorFar,rack,strength,bloomFloor,resolutionScale;varying vec2 vUv;',
+ const mat=new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,uniforms:{colorTex:{value:rt.texture},depthTex:{value:rt.depthTexture},px:{value:new T.Vector2(1,1)},near:{value:camera.near},far:{value:camera.far},focus:{value:11},actorNear:{value:9},actorFar:{value:17},rack:factoryFocus,strength:{value:1},resolutionScale:{value:1},bloomFloor:{value:hdr?.76:.59},coolBloomFloor:{value:hdr?.94:.82},inverseProjection:{value:new T.Matrix4()},cameraWorld:{value:new T.Matrix4()}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:[
+ 'uniform sampler2D colorTex,depthTex;uniform vec2 px;uniform float near,far,focus,actorNear,actorFar,rack,strength,bloomFloor,coolBloomFloor,resolutionScale;uniform mat4 inverseProjection,cameraWorld;varying vec2 vUv;',
+ cliffClarityGLSL,
+ 'vec3 worldAt(vec2 uv,float depth){vec4 p=inverseProjection*vec4(uv*2.-1.,depth*2.-1.,1.);return (cameraWorld*vec4(p.xyz/p.w,1.)).xyz;}',
  'float linearDepth(float d){return (near*far)/(far-(far-near)*d);}',
  'vec3 warmBloom(vec3 c){float hot=smoothstep(bloomFloor,bloomFloor+.31,c.r);float warm=smoothstep(.17,.43,c.r-max(c.g,c.b));return min(max(c-vec3(bloomFloor*.72,.25,.12),vec3(0.)),vec3(1.10,.46,.16))*hot*warm;}',
- 'void main(){vec4 c=texture2D(colorTex,vUv);if(c.a<.01){gl_FragColor=vec4(0.);return;}float z=linearDepth(texture2D(depthTex,vUv).r);',
+ // Restrict cool highlights to bright, blue-white peaks, not broad blue surfaces.
+ 'vec3 coldBloom(vec3 c){float l=dot(c,vec3(.2126,.7152,.0722));float peak=max(c.r,max(c.g,c.b));float cold=smoothstep(.005,.14,c.b-c.r);float white=smoothstep(.48,.76,l);float hot=smoothstep(coolBloomFloor,coolBloomFloor+.18,peak);return min(max(c-vec3(coolBloomFloor*.68),vec3(0.)),vec3(.25,.34,.46))*cold*white*hot;}',
+ 'void main(){vec4 c=texture2D(colorTex,vUv);if(c.a<.01){gl_FragColor=vec4(0.);return;}float depth=texture2D(depthTex,vUv).r;float z=linearDepth(depth);',
+ 'float cliff=depth<.99999?cliffClarity(worldAt(vUv,depth)):0.;',
  // Soft optical defocus, with a protected depth interval spanning the three walkers.
  'float nearCoC=(1.-smoothstep(max(.35,actorNear-8.),actorNear,z))*15.;',
  'float farCoC=smoothstep(actorFar,actorFar+19.,z)*8.5;',
  'float factorySharp=(1.-smoothstep(3.,18.,abs(z-focus)))*rack;',
- 'float coc=max(nearCoC,farCoC*(1.-factorySharp*.80))*strength;',
- 'float radius=coc*resolutionScale;vec3 sum=c.rgb*1.65;float wt=1.65;vec3 centerHot=warmBloom(c.rgb);vec3 bloom=centerHot*.22;',
+ 'float coc=max(nearCoC*(1.-cliff*.22),farCoC*(1.-factorySharp*.80)*(1.-cliff*.34*(1.-rack*.55)))*strength;',
+ 'float radius=coc*resolutionScale;vec3 sum=c.rgb*1.65;float wt=1.65;vec3 centerHot=warmBloom(c.rgb);vec3 bloom=centerHot*.22;vec3 coldHot=coldBloom(c.rgb)*cliff;vec3 crystalBloom=coldHot*.22;',
  // Gaussian-weighted disk gather. Reject samples across foreground depth edges.
  // The denser disk and earlier background ramp replace the old hard blur transitions.
  'for(int i=0;i<24;i++){float fi=float(i);float a=fi*2.39996323;vec2 dir=vec2(cos(a),sin(a));',
  'if(radius>.40){float ring=sqrt((fi+.5)/24.);vec2 suv=clamp(vUv+dir*px*radius*ring,px*.5,vec2(1.)-px*.5);vec4 b=texture2D(colorTex,suv);float bz=linearDepth(texture2D(depthTex,suv).r);',
- 'float tolerance=max(.85,z*.075);float sameLayer=1.-smoothstep(tolerance,tolerance*3.,abs(z-bz));',
+ 'float tolerance=max(.85,z*.075)*mix(1.,.65,cliff);float sameLayer=1.-smoothstep(tolerance,tolerance*3.,abs(z-bz));',
  'float w=step(.02,b.a)*sameLayer*exp(-1.65*ring*ring);sum+=b.rgb*w;wt+=w;}',
- 'if(i<8){vec2 buv=clamp(vUv+dir*px*1.65,px*.5,vec2(1.)-px*.5);vec4 h=texture2D(colorTex,buv);float hz=linearDepth(texture2D(depthTex,buv).r);float hw=step(.02,h.a)*(1.-smoothstep(2.,11.,abs(z-hz)));bloom+=warmBloom(h.rgb)*.0975*hw;}}',
- 'float detail=clamp(max(centerHot.r,centerHot.g)*1.45,0.,1.);vec3 base=mix(c.rgb,sum/wt,smoothstep(.25,5.,coc)*.94*(1.-detail*.72));',
+ 'if(i<8){vec2 buv=clamp(vUv+dir*px*1.65,px*.5,vec2(1.)-px*.5);vec4 h=texture2D(colorTex,buv);float hz=linearDepth(texture2D(depthTex,buv).r);float hw=step(.02,h.a)*(1.-smoothstep(2.,11.,abs(z-hz)));bloom+=warmBloom(h.rgb)*.0975*hw;crystalBloom+=coldBloom(h.rgb)*.0975*hw*cliff;}}',
+ 'float detail=clamp(max(max(centerHot.r,centerHot.g)*1.45,max(coldHot.g,coldHot.b)*1.65),0.,1.);vec3 base=mix(c.rgb,sum/wt,smoothstep(.25,5.,coc)*.94*(1.-detail*.72)*(1.-cliff*.18));',
  // Near objects have a finite optical footprint: let their blur extend across their own
  // silhouettes, but only outside the walkers' central composition. Use tap CoC, not
  // the background pixel's CoC, to determine whether the near surface reaches this pixel.
@@ -1326,8 +1338,8 @@ function initFX(){
  'vec4 q=texture2D(colorTex,uv2);float qz=linearDepth(texture2D(depthTex,uv2).r);',
  'float qr=(1.-smoothstep(max(.35,actorNear-8.),actorNear,qz))*15.;',
  'float nw=smoothstep(dist-.8,dist+1.2,qr)*smoothstep(.45,3.,z-qz)*step(.02,q.a)*exp(-1.2*ring*ring);fringe+=q.rgb*nw;fw+=nw;}}',
- 'if(fw>.001)base=mix(base,fringe/fw,min(fw/12.*.85,.42)*peripheral);',
- 'gl_FragColor=vec4(base+bloom*.18,c.a);',
+ 'if(fw>.001)base=mix(base,fringe/fw,min(fw/12.*.85,.42)*peripheral*(1.-cliff*.32));',
+ 'gl_FragColor=vec4(base+bloom*.18+crystalBloom*.105,c.a);',
  '#include <tonemapping_fragment>','#include <colorspace_fragment>','}'].join('\n')});
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),mat);quad.frustumCulled=false;qScene.add(quad);return {rt,qScene,qCam,mat,w:0,h:0}
 }
@@ -1336,6 +1348,8 @@ if(!fx){fxEnabled=false;$('fxToggle').textContent='LENS OFF'}
 function renderWorld(){
  if(!fx||!fxEnabled){let v=new T.Vector2();renderer.getDrawingBufferSize(v);sm.uniforms.pixels.value=v.y/(2*Math.tan(camera.fov*Math.PI/360));renderer.setRenderTarget(null);renderer.render(scene,camera);return}
  try{let v=new T.Vector2();renderer.getDrawingBufferSize(v);const ratio=Math.min(1,1440/Math.max(v.x,v.y)),w=Math.max(2,Math.round(v.x*ratio)),h=Math.max(2,Math.round(v.y*ratio));if(w!==fx.w||h!==fx.h){fx.w=w;fx.h=h;fx.rt.setSize(w,h);fx.mat.uniforms.px.value.set(1/w,1/h);fx.mat.uniforms.resolutionScale.value=Math.max(.30,h/720)}
+ // Camera matrices must correspond to this exact rendered frame, including seeks.
+ camera.updateMatrixWorld(true);fx.mat.uniforms.inverseProjection.value.copy(camera.projectionMatrixInverse);fx.mat.uniforms.cameraWorld.value.copy(camera.matrixWorld);
  sm.uniforms.pixels.value=h/(2*Math.tan(camera.fov*Math.PI/360));renderer.setRenderTarget(fx.rt);renderer.clear();renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.clear();renderer.render(fx.qScene,fx.qCam)}
  catch(e){console.warn('Lens render fallback',e);fxEnabled=false;$('fxToggle').textContent='LENS OFF';renderWorld()}
 }
