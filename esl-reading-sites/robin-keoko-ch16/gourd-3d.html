@@ -16,13 +16,14 @@ body.embed .head{display:none}body.embed .shell{padding:0}body.embed .layout{dis
 <div class="layout"><div class="stage" id="stage"><canvas id="view" aria-label="3D rotatable gourd bowl reconstruction. Drag or swipe to turn it; scroll or pinch to zoom."></canvas><div class="fallback" id="fallback" hidden><img id="preview" alt="Gourd bowl reconstruction, upright"><div id="fallbackMsg">Showing the original still image while the 3D viewer starts.</div></div><div class="hint" id="hint">↻ Drag or swipe to rotate · pinch or scroll to zoom</div></div>
 <aside class="panel"><span class="tag">INSPECT THE EVIDENCE</span><h2>The hidden carving</h2><p>Explore the handmade bowl Tae-yul gives Sun-hee. Turn it to inspect the underside, then decide what the tiny symbol might mean.</p>
 <div class="buttons"><button id="inside" class="btn">✦ Look inside</button><button id="under" class="btn">🔎 Inspect underside</button><button id="light" class="btn secondary">☀ Raking light</button><button id="reset" class="btn secondary">⟲ Reset camera</button></div>
-<p id="status" role="status">Initializing 3D viewer…</p><p class="note">An educational 3D interpretation of the fictional bowl, informed by your reference packet—not a surviving historical artifact. The model can be freely rotated and zoomed.</p></aside></div></div>
+<p id="status" role="status">Initializing 3D viewer…</p><p class="note">The uploaded 3D reconstruction from your source packet is displayed here in an optimized, textured browser version. It depicts a fictional object, not a surviving historical artifact. Drag to rotate, zoom, and inspect.</p></aside></div></div>
 <script src="./gourd-previews.js"></script>
 <script>
 if(new URLSearchParams(location.search).has('embed'))document.body.classList.add('embed');
 const f=document.querySelector('#fallback'), preview=document.querySelector('#preview'),pics=window.ROBIN_GOURD_VIEWS||{};preview.src=pics.upright||'';
 function showFallback(message){f.hidden=false;document.querySelector('#fallbackMsg').textContent=message;document.querySelector('#status').textContent=message;}
 </script>
+<script src="./gourd-model.js"></script>
 <script type="module">
 const stage=document.querySelector('#stage'), canvas=document.querySelector('#view'),status=document.querySelector('#status'),f=document.querySelector('#fallback');
 try {
@@ -90,6 +91,39 @@ const wave=[];for(let i=0;i<=140;i++){const x=-R+i/140*(2*R),z=.085*Math.sin((x/
 groove(wave,.010,0x4a2716);
 const shadowTex=document.createElement('canvas');shadowTex.width=128;shadowTex.height=128;const cx=shadowTex.getContext('2d'),gr=cx.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,'rgba(70,34,29,.4)');gr.addColorStop(1,'rgba(70,34,29,0)');cx.fillStyle=gr;cx.fillRect(0,0,128,128);
 const shadow=new THREE.Mesh(new THREE.PlaneGeometry(2.7,2.7),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shadowTex),transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-.807;scene.add(shadow);
+// The user's original PBR gourd mesh, reduced from 152,704 to 9,162 triangles.
+// The visible source texture and UV layout come from the actual GLB packet.
+let actualSourceLoaded=false;
+if(window.ROBIN_3D_MODEL){
+ try{
+  const d=window.ROBIN_3D_MODEL;
+  if(!('DecompressionStream' in window))throw Error('Compressed model loading is unavailable in this browser');
+  const compressed=Uint8Array.from(atob(d.v),ch=>ch.charCodeAt(0));
+  const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate'));
+  const bytes=await new Response(stream).arrayBuffer();
+  const vn=d.vertices,fn=d.faces,vertBytes=vn*5*4;
+  if(bytes.byteLength!==vertBytes+fn*3*2)throw Error('3D model length mismatch');
+  const inter=new Float32Array(bytes,0,vn*5),faces=new Uint16Array(bytes,vertBytes,fn*3);
+  const positions=new Float32Array(vn*3),uvs=new Float32Array(vn*2);
+  for(let i=0;i<vn;i++){
+   const j=i*5,k=i*3,l=i*2;
+   positions[k]=inter[j];positions[k+1]=inter[j+1];positions[k+2]=inter[j+2];
+   uvs[l]=inter[j+3];uvs[l+1]=inter[j+4];
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+  geo.setAttribute('uv',new THREE.BufferAttribute(uvs,2));
+  geo.setIndex(new THREE.BufferAttribute(faces,1));geo.computeVertexNormals();
+  const texture=new THREE.TextureLoader().load(d.tex);
+  texture.flipY=false;texture.colorSpace=THREE.SRGBColorSpace;texture.needsUpdate=true;
+  const actual=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:texture,color:0xffffff,roughness:.95,metalness:0,side:THREE.DoubleSide}));
+  actual.scale.setScalar(11);actual.position.set(0,-.74,0);
+  scene.add(actual);group.visible=false;actualSourceLoaded=true;
+  status.textContent='Original 3D model loaded · '+fn.toLocaleString()+' triangles · drag to rotate';
+  window.__robin3DOriginal=true;
+ }catch(err){console.warn('Original model unavailable; procedural fallback remains usable',err);status.textContent='3D reconstruction available (lightweight fallback).';}
+}
+
 let dest=null;function animateCam(pos){dest=new THREE.Vector3(...pos);controls.enabled=false;}
 document.querySelector('#inside').onclick=()=>{animateCam([2.6,2.5,2.6]);status.textContent='Looking inside the gourd';};
 document.querySelector('#under').onclick=()=>{animateCam([2.2,-2.85,2.55]);status.textContent='Inspect the circle and curved line carved on the underside';};
@@ -98,6 +132,6 @@ let raking=false;document.querySelector('#light').onclick=()=>{raking=!raking;ma
 function resize(){const width=stage.clientWidth,height=stage.clientHeight;renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(stage);resize();
 function frame(){requestAnimationFrame(frame);if(dest){camera.position.lerp(dest,.09);if(camera.position.distanceTo(dest)<.015){camera.position.copy(dest);dest=null;controls.enabled=true;}}controls.update();renderer.render(scene,camera);}
-frame();f.hidden=true;status.textContent='3D ready · drag to rotate, scroll or pinch to zoom';window.__robin3DReady=true;
+frame();f.hidden=true;status.textContent=actualSourceLoaded?'Original textured 3D gourd ready · drag to rotate':'Interactive 3D bowl ready · drag to rotate';window.__robin3DReady=true;
 }catch(err){console.error(err);showFallback('3D viewer could not initialize. Showing the original gourd image instead.');}
 </script></body></html>
