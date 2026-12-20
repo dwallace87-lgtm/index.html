@@ -11,7 +11,15 @@ body.reduce-motion *{animation:none!important;transition:none!important;scroll-b
 .burst-particle{position:absolute;left:50%;top:50%;z-index:3;pointer-events:none;font-size:clamp(15px,2.4vw,29px);filter:drop-shadow(0 0 5px white);animation:burstFall 1.5s cubic-bezier(.12,.7,.12,1) forwards;}
 @keyframes burstFall{from{transform:translate(-50%,-50%) scale(.3) rotate(0);opacity:0}15%{opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.25) rotate(var(--rot));opacity:0}}
 </style>
-</head><body>
+<style>
+.pdf-loader{margin:12px 0 20px;padding:20px;border-radius:23px;background:linear-gradient(140deg,#ffebf8,#fff 52%,#f4edff);border:2px solid #ffb8df;box-shadow:0 10px 30px #df74ba2c;position:relative}
+.pdf-heading{display:flex;gap:12px;align-items:center}.pdf-heading span{font-size:2rem}.pdf-heading strong{display:block;letter-spacing:.06em;color:#ac237d;font-weight:900}.pdf-heading small{display:block;color:#8a6487;font-size:.77rem}.pdf-loader p{line-height:1.55;margin:10px 0 12px;font-size:.92rem}
+.pdf-loader input[type=file]{width:100%;font-size:.91rem;background:#fff;padding:13px;border:2px dashed #eab4dd;border-radius:13px}.pdf-status{margin:11px 0 4px;font-weight:800;color:#8b3985}.pdf-status[data-type=warning]{color:#b04c2d}.pdf-status[data-type=good]{color:#1c865c}
+.pdf-page-tools{display:flex;flex-wrap:wrap;gap:12px;margin:15px 0}.pdf-page-tools label{display:flex;align-items:center;gap:8px;color:#703666;font-weight:750}.pdf-page-tools input{width:76px;padding:9px;border:1px solid #df9cca;border-radius:10px;color:#613051;background:#fff;font-weight:800}.pdf-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.pdf-actions .btn{font-size:.84rem;padding:9px 11px}
+.pdf-loader .pdf-hint{font-size:.79rem;color:#825c79;margin-top:8px}.chapter-pdf-viewer{background:#fff;padding:8px;border:2px solid #eab4dc;border-radius:19px;margin-top:14px}.chapter-pdf-viewer iframe{width:100%;height:570px;display:block;border:0;background:white;border-radius:12px}
+.pdf-view-title{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;padding:10px;color:#754c79;font-size:.78rem;font-weight:900}.pdf-view-title a{color:#bd2b8d}.txt-secondary{margin:11px 0 10px;border-top:1px dashed #d6a8cd;padding-top:11px;color:#8c678a;font-size:.82rem}
+@media(max-width:620px){.pdf-loader{padding:13px}.chapter-pdf-viewer iframe{height:430px}.pdf-page-tools label{width:100%;justify-content:space-between}}
+</style></head><body>
 <div class="ambient" aria-hidden="true"><span>✦</span><span>♡</span><span>✧</span><span>✿</span><span>✦</span><span>♡</span><span>✧</span></div>
 <header class="topbar">
   <a href="#" id="logo" class="brand"><span class="brand-icon">🎀</span><span class="brand-copy"><b>KEOKO <em>CODE</em></b><small>ROBIN'S READING WORLD</small></span></a>
@@ -43,8 +51,24 @@ body.reduce-motion *{animation:none!important;transition:none!important;scroll-b
  <div class="section-head"><div><div class="eyebrow">02 / READ</div><h2>THE ORIGINAL CHAPTER <span class="title-heart">♡</span></h2><p>Chapter 16: Tae-yul · No abridging. Six reading sections help you keep your place.</p></div><div class="reader-controls"><button id="smallFont" class="circle-btn" aria-label="Make reading text smaller">A−</button><button id="largeFont" class="circle-btn" aria-label="Make reading text larger">A+</button><button id="speakBtn" class="btn btn-pale btn-sm">🔊 Read Aloud</button><button id="focusBtn" class="btn btn-pale btn-sm">◎ Focus</button></div></div>
  <div class="reading-layout"><aside class="reader-nav"><h3>CHAPTER PATH</h3><div id="readerIndex"></div><div class="nav-divider"></div><div class="reading-progress"><span>YOUR READING</span><b id="readCount">0 of 6</b><div class="progress-bg"><div id="readProgressBar"></div></div></div><div class="aside-note">Tap a <b class="pink-word">dotted word</b> for an English/Korean meaning.</div></aside>
  <div id="privateReaderLoader" style="background:linear-gradient(130deg,#fff5fc,#f6edff);border:2px dashed #de86d1;border-radius:18px;padding:15px 20px;margin:12px 0 17px;box-shadow:0 5px 18px #f08bcc22">
-  <strong style="color:#9e287b">📖 Load your own Chapter 16 (private)</strong><p style="margin:8px 0 12px;font-size:0.95em;line-height:1.5">The full novel chapter isn't distributed with this public website. Choose a <b>.txt</b> file containing the original chapter. The file is processed only in your browser; nothing is uploaded. For best results, separate paragraphs with blank lines.</p>
-  <input id="chapterTextFile" type="file" accept=".txt,text/plain" style="max-width:100%"/>
+  <strong style="color:#9e287b">📖 Chapter 16 reading studio</strong><p style="margin:8px 0 12px;font-size:0.95em;line-height:1.5">Choose a <b>.pdf</b> above for automatic chapter focus, or a <b>.txt</b> containing the original chapter here. Both stay on your device; text works best with blank lines between paragraphs.</p>
+  <div class="pdf-loader" aria-label="Load your own book PDF">
+<div class="pdf-heading"><span>📚✨</span><div><strong>UPLOAD YOUR BOOK PDF</strong><small>Chapter 16 · Tae-yul • private, browser-only</small></div></div>
+<p>Choose your own PDF of <em>When My Name Was Keoko</em>. The site searches for <strong>Chapter 16</strong> and opens the <strong>original pages</strong>. Your book stays in this browser, never on GitHub.</p>
+<input id="chapterPdfFile" type="file" accept=".pdf,application/pdf" aria-label="Select your book PDF"/>
+<div id="chapterPdfStatus" class="pdf-status" role="status" aria-live="polite">No PDF selected.</div>
+<div id="pdfFocusTools" hidden>
+<div class="pdf-page-tools"><label>Start (PDF page) <input id="pdfStartPage" type="number" min="1" value="1"/></label><label>End (PDF page) <input id="pdfEndPage" type="number" min="1" value="8"/></label></div>
+<div class="pdf-actions">
+<button type="button" class="btn btn-pale btn-sm" id="pdfRescan">🔎 Find Chapter 16</button>
+<button type="button" class="btn btn-pale btn-sm" id="pdfApplyPages">📖 Focus these pages</button>
+<button type="button" class="btn btn-pale btn-sm" id="pdfShowOriginal">👀 Toggle PDF</button>
+<button type="button" class="btn btn-hot btn-sm" id="pdfUseExtracted">✨ Use in ESL reader</button></div>
+<p class="pdf-hint">PDF page numbers may differ from printed pages. Check the detected range. Your PDF viewer preserves the page artwork and formatting; extracted text can alter some paragraph breaks. Compare against the original.</p>
+</div>
+<div id="chapterPdfViewer" class="chapter-pdf-viewer" hidden><div class="pdf-view-title"><span id="pdfRangeCaption">ORIGINAL PDF</span><a id="openOriginalPdf" target="_blank" rel="noopener noreferrer">Open PDF in new tab ↗</a></div><iframe id="chapterPdfFrame" title="Your local original PDF" loading="lazy"></iframe></div>
+</div><div class="txt-secondary">Or load the chapter from a local text file:</div>
+<input id="chapterTextFile" type="file" accept=".txt,text/plain" style="max-width:100%"/>
   <span id="chapterLoadStatus" style="display:block;font-weight:700;color:#8e387b;margin-top:9px">Original chapter not yet loaded.</span>
 </div><article class="reader-card" id="readerCard"><div class="reader-card-head"><div class="reader-edition">WHEN MY NAME WAS KEOKO <span>✦</span> CHAPTER 16</div><div class="reader-page" id="readerPageCount">SECTION 1 / 6</div></div><div class="page-flourish">❀</div><h3 id="readerHeading">A Traitor Among Us</h3><div id="chapterBody" class="novel-text" aria-live="polite"></div><div class="reader-footer"><button class="btn btn-pale" id="prevPage">← PREVIOUS</button><button class="btn btn-hot" id="nextPage">FINISH THIS SECTION ✦</button></div></article>
  <aside class="reader-support"><div class="support-card"><div class="side-top">🇰🇷 <b>ENGLISH × KOREAN</b></div><p class="tiny">Select a highlighted word in the text or explore the cards below.</p><div id="glossaryList"></div></div><div class="support-card thought-card"><div class="side-top">💭 <b>READ BETWEEN THE LINES</b></div><p id="reflectionPrompt"></p><textarea id="readerThought" rows="3" placeholder="My thinking..." aria-label="Reading reflection"></textarea><button class="btn btn-pale btn-sm" id="saveThought">Save thought ♡</button></div><div class="support-card culture-card"><div class="side-top">🌸 <b>CONTEXT & CULTURE</b></div><div id="cultureNote"></div></div></aside></div>
@@ -200,4 +224,4 @@ input?.addEventListener('change',async(e)=>{
  try{await loadText(await file.text());}catch(err){status.textContent='Could not read file: '+err.message;}
 });
 })();
-</script></body></html>
+</script><script src="./chapter16-pdf.js"></script></body></html>
