@@ -130,6 +130,43 @@ function isChapterSource(text){
  return lower.includes('abuji')&&lower.includes('tae-yul')&&
    (lower.includes('airstrip')||lower.includes('gourds')||lower.includes('treason'));
 }
+// Complete chapter-specific lesson design is preauthored. Only the unabridged
+// source prose comes from the visitor's private PDF; it is never uploaded.
+const ROBIN_STORY_MARKERS=[
+ /the next night[, ]+another neighborhood accounting/i,
+ /guards are posted at our house/i,
+ /the day after abuji went to the police station/i,
+ /weeks go by[, ]+then months/i,
+ /one day at school[, ]+there(?:'|’| i)s an announcement/i,
+ /a few days later[, ]+my new life as a worker begins/i
+];
+function storyNormalize(text) {
+ return String(text).replace(/[\u2018\u2019]/g,"'").replace(/\s+/g,' ').trim();
+}
+function preplannedSections(paras) {
+ const found=ROBIN_STORY_MARKERS.map(re=>paras.findIndex(p=>re.test(storyNormalize(p))));
+ if(found.some(n=>n<0)||found[0]>2||found.some((n,i)=>i>0&&n<=found[i-1]))return null;
+ const sections=[];
+ for(let i=0;i<found.length;i++){
+  const end=i===found.length-1?paras.length:found[i+1];
+  sections.push(paras.slice(found[i],end));
+ }
+ return sections;
+}
+function checkFullChapter(paras) {
+ const t=storyNormalize(paras.join(' ')).toLowerCase();
+ return [
+  ['opening','the next night'],
+  ['raid','illegal korean newspaper'],
+  ['questioning','police headquarters'],
+  ['gourd message','gourds'],
+  ['pine work','pine roots'],
+  ['airstrip','airstrip'],
+  ['badge','japanese youth air corps'],
+  ['chapter ending','the first thing about planes']
+ ].filter(([label,anchor])=>!t.includes(anchor)).map(x=>x[0]);
+}
+
 async function useExtracted(){
  if(!doc||busy)return;
  busy=true;importBtn.disabled=true;
@@ -145,16 +182,22 @@ async function useExtracted(){
    if(paras.length<15||text.length<850){
      say('This PDF has too little extractable text. Keep using the original PDF viewer, or use a text-based PDF / select a better page range.','warning');return;
    }
-   if(!isChapterSource(text)){say('The selected pages may not be Chapter 16. Please verify the range before applying it.','warning');}
+   if(!isChapterSource(text)){say('These pages do not match our Chapter 16 story. Please adjust the selected PDF page range. The game and questions remain ready.','warning');return;}
+   const sections=preplannedSections(paras);
+   if(!sections||sections.length!==6){
+      say('The PDF text did not preserve all six story anchors. Use original-page reading below and adjust the range, or supply a text-based copy. The six missions and MAP questions are already prepared.','warning');return;
+   }
+   const missing=checkFullChapter(paras);
+   if(missing.length){
+      say('Chapter 16 appears incomplete: missing '+missing.join(', ')+'. Adjust the page range and retry; the existing lesson is unchanged.','warning');return;
+   }
    const ch=window.ROBIN_CHAPTER;
-   if(!ch?.sections?.length)throw Error('Reader not ready');
-   const count=ch.sections.length;let cursor=0;
-   const desired=[15,9,6,7,11,10],total=desired.reduce((a,b)=>a+b,0);
-   ch.sections.forEach((sec,i)=>{
-     const stop=i===count-1?paras.length:Math.round(desired.slice(0,i+1).reduce((a,b)=>a+b,0)/total*paras.length);
-     sec.paragraphs=paras.slice(cursor,stop);cursor=stop;
-   });
-   say('✓ Loaded '+paras.length+' extracted passages from PDF pages '+range.start+'–'+range.end+'. Your original PDF remains available alongside them. Check against the PDF for extraction errors.','good');
+   if(!ch?.sections?.length)throw Error('Reading engine was not ready');
+   ch.sections.forEach((sec,i)=>{sec.paragraphs=sections[i];});
+   window.ROBIN_SOURCE_STATUS={type:'local-pdf',verified:true,pages:range,filename:sourceName,sectionCounts:sections.map(x=>x.length)};
+   const loadMsg='✓ Chapter 16 verified against its story anchors: '+paras.length+' text passages, '+sections.length+' preplanned scenes. All vocabulary, evidence activities, quiz questions and sticker rewards were already built.';
+   say(loadMsg,'good');
+   if($('chapterLoadStatus'))$('chapterLoadStatus').textContent='✅ Original Chapter 16 loaded from your PDF. The pink lesson, three missions, 12 MAP questions, and sticker album were already designed.';
    document.querySelector('[data-view="reader"]')?.click();
  }catch(err){console.error(err);say('Could not extract the text: '+err.message+'. You can still read the original PDF in the viewer.','warning');}
  finally{busy=false;importBtn.disabled=false;}
@@ -169,6 +212,7 @@ async function importFile(file){
    const lib=await loadEngine();
    doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),useSystemFonts:true}).promise;
    await autoFind();
+   if(found.kind==='detected')await useExtracted();
  }catch(err){
    console.error(err);
    // Even an image-only PDF remains usable in the browser PDF viewer.
