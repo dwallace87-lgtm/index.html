@@ -151,6 +151,13 @@ function activateScene(i){
     }content.appendChild(tray);
  }
 }
+ if(i!==2){
+  const links=['#ref-12','#ref-13','#ref-03','#ref-14','#ref-08','#ref-10'];
+  const link=document.createElement('a');link.className='visual-explore';
+  link.href='./visual-archive.html'+(links[i]||'');
+  link.textContent='🖼️ Explore historical visual references →';
+  content.appendChild(link);
+ }
  board.appendChild(content);
 }
 let queued=false;
