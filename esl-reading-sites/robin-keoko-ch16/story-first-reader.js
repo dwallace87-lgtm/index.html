@@ -76,6 +76,12 @@ const css = [
 '.reader-visual-art.has-gourd3d{min-height:330px}',
 '.gourd-photo-tray{display:flex;gap:7px;margin-top:12px;align-items:stretch}',
 '.gourd-photo-tray img{width:calc(33.3% - 5px);max-height:95px;object-fit:cover;border-radius:9px;border:1px solid #ecc1dc;cursor:zoom-in}',
+'.scene-photo-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:13px}',
+'.scene-photo-card{display:flex;gap:9px;align-items:center;min-width:0;border-radius:12px;background:#fff8fd;border:1px solid #ecc9de;text-decoration:none;color:#783966;padding:7px}',
+'.scene-photo-card img{width:65px;height:60px;flex-shrink:0;object-fit:contain;background:#f3e6ed;border-radius:7px}',
+'.scene-photo-card span{font:800 11px/1.4 system-ui,sans-serif}',
+'.scene-photo-note{font:normal 10px/1.5 system-ui,sans-serif;color:#96768e;margin-top:7px}',
+'@media(max-width:650px){.scene-photo-strip{grid-template-columns:1fr}}',
 '@media(prefers-reduced-motion:reduce){.scene-moon,.scene-shine{animation:none!important}}'
 ].join('\n');
 const st=document.createElement('style');st.id='robin-storyfirst-styles';st.textContent=css;document.head.appendChild(st);
@@ -157,6 +163,30 @@ function activateScene(i){
   link.href='./visual-archive.html'+(links[i]||'');
   link.textContent='🖼️ Explore historical visual references →';
   content.appendChild(link);
+ }
+ const photoSets=[
+  [['12','Early Korean newspaper (1896; not Uncle’s paper)']],
+  [],
+  [['03','Collected household metalware'],['06','Traditional gourd bowls']],
+  [['01','Student wartime mobilization'],['14','Pine resin scars']],
+  [['08','School album (source unverified)'],['07','School flag (source unverified)']],
+  [['10','Later airfield aerial (different location)'],['11','Present-day hangar photograph']]
+ ];
+ const thumbs=window.ROBIN_HISTORICAL_THUMBNAILS||{};
+ const selected=photoSets[i]||[];
+ if(selected.length){
+   const cards=document.createElement('div');cards.className='scene-photo-strip';
+   for(const [num,caption] of selected){
+     if(!thumbs[num])continue;
+     const a=document.createElement('a');a.className='scene-photo-card';a.href='./visual-archive.html#ref-'+num;
+     const img=document.createElement('img');img.src=thumbs[num];img.loading='lazy';img.alt='Context image: '+caption;
+     const span=document.createElement('span');span.textContent=caption+' ↗';
+     a.append(img,span);cards.appendChild(a);
+   }
+   content.appendChild(cards);
+   const note=document.createElement('div');note.className='scene-photo-note';
+   note.textContent='Photographic context, not necessarily the exact place or event in the story. Source and usage details in Visual Archive.';
+   content.appendChild(note);
  }
  board.appendChild(content);
 }
