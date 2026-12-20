@@ -69,6 +69,13 @@ const css = [
 '@keyframes sceneGlow{50%{opacity:.67;transform:scale(1.05)}}@keyframes sceneShine{50%{opacity:.5}}',
 '@media(max-width:1180px){.reading-layout{grid-template-columns:170px minmax(0,1fr)}.reader-support{grid-column:2;position:static;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}}',
 '@media(max-width:760px){.reading-layout{grid-template-columns:minmax(0,1fr)}.reader-nav,.reader-support{grid-column:1;position:static}.reader-nav{order:1}.reader-card{order:2}.reader-support{order:3;grid-template-columns:1fr}.teacher-setup{max-width:100%}.reader-visual-art svg{min-height:160px}.reader-visual-art img{height:185px}.reader-ready-strip{font-size:10px}.reader-card{padding:20px 16px}.reader-visual-content{padding:14px}.reader-visual-guide{margin-bottom:25px}}',
+'.gourd3d-launch{position:absolute;inset:0;width:100%;border:0;background:linear-gradient(180deg,transparent 25%,#2b162c88);cursor:pointer;color:#fff;text-align:center;font:900 13px/1.4 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:20px;gap:8px;z-index:4}',
+'.gourd3d-launch strong{font-size:15px;background:linear-gradient(90deg,#f750a8,#ad6be5);padding:9px 16px;border-radius:99px;box-shadow:0 9px 22px #54164690}',
+'.gourd3d-launch:hover strong{transform:scale(1.04)}',
+'.reader-visual-art .gourd3d-frame{width:100%;height:330px;border:0;display:block;position:relative;z-index:4}',
+'.reader-visual-art.has-gourd3d{min-height:330px}',
+'.gourd-photo-tray{display:flex;gap:7px;margin-top:12px;align-items:stretch}',
+'.gourd-photo-tray img{width:calc(33.3% - 5px);max-height:95px;object-fit:cover;border-radius:9px;border:1px solid #ecc1dc;cursor:zoom-in}',
 '@media(prefers-reduced-motion:reduce){.scene-moon,.scene-shine{animation:none!important}}'
 ].join('\n');
 const st=document.createElement('style');st.id='robin-storyfirst-styles';st.textContent=css;document.head.appendChild(st);
@@ -116,13 +123,34 @@ function activateScene(i){
  if(i===2){
    const obj=scene.querySelector('img'),imgs=window.ROBIN_GOURD_VIEWS||{};
    if(obj)obj.src=imgs.upright||'';
+   const activate=document.createElement('button');activate.type='button';activate.className='gourd3d-launch';
+   activate.innerHTML='<strong>↻ TAP TO ROTATE IN 3D</strong><span>Drag to turn · find the underside carving ✦</span>';
+   activate.addEventListener('click',()=>{
+      if(scene.querySelector('iframe'))return;
+      scene.classList.add('has-gourd3d');scene.replaceChildren();
+      const frame=document.createElement('iframe');frame.className='gourd3d-frame';frame.src='./gourd-3d.html?embed=1';
+      frame.title="Interactive 3D reconstruction of Tae-yul's gourd bowl; drag or swipe to rotate";frame.loading='eager';
+      scene.appendChild(frame);
+   });
+   scene.appendChild(activate);
  }
  const content=document.createElement('figcaption');content.className='reader-visual-content';
  const title=document.createElement('strong');title.textContent=d.title;
  const desc=document.createElement('p');desc.textContent=d.description;
  const q=document.createElement('div');q.className='visual-question';q.textContent='🔎 NOTICE & WONDER: '+d.question;
  content.append(title,desc,q);
- if(i===2){const link=document.createElement('a');link.className='visual-explore';link.href='./artifact-lab.html';link.textContent='🔍 Examine the gourd underside →';content.appendChild(link);}
+ if(i===2){
+ const link=document.createElement('a');link.className='visual-explore';link.href='./artifact-lab.html';link.textContent='🔍 Open full-size interactive Artifact Lab →';content.appendChild(link);
+ const imgs=window.ROBIN_GOURD_VIEWS||{};
+ if(imgs.upright&&imgs.underside&&imgs.detail){
+    const tray=document.createElement('div');tray.className='gourd-photo-tray';
+    for(const [src,label] of [[imgs.upright,'Upright'],[imgs.underside,'Underside'],[imgs.detail,'Engraving detail']]){
+      const im=document.createElement('img');im.src=src;im.alt='Fictional 3D reconstruction: '+label;
+      im.title=label+' · open Artifact Lab for 3D';im.addEventListener('click',()=>window.open('./artifact-lab.html','_blank','noopener'));
+      tray.appendChild(im);
+    }content.appendChild(tray);
+ }
+}
  board.appendChild(content);
 }
 let queued=false;
