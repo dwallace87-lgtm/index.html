@@ -61,8 +61,11 @@ async function autoFind(){
    const lines=await getLines(p);
    if(!start){
      const idx=startsChapter(lines,16,true);
-     const joined=lines.map(x=>x.text).join(' ').toLowerCase();
-     if(idx>=0 || /the next night,?\s+another neighborhood accounting/.test(joined)){
+     const joined=lines.map(x=>x.text).join(' ').replace(/\s+/g,' ').toLowerCase();
+     const opening=/the next night,?\s+another neighborhood accounting/.test(joined);
+     const ahead=idx>=0 && p<total ? (await getLines(p+1)).map(x=>x.text).join(' ').replace(/\s+/g,' ').toLowerCase() : '';
+     // A table-of-contents entry isn't the actual start of Chapter 16.
+     if(opening || idx>=0 && /the next night,?\s+another neighborhood accounting/.test(ahead)){
        start=p;seen++;say('Chapter 16 found on PDF page '+p+'. Locating its ending…');
      }
    }else if(startsChapter(lines,17,false)>=0){end=p;break;}
