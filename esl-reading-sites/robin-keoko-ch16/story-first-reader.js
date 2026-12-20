@@ -4,7 +4,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const reader=$('readerScreen'),body=$('chapterBody'),loader=$('privateReaderLoader');
-if(!reader||!body||!loader)return;
+if(!reader||!body)return;
 const css = [
 '.reading-layout{grid-template-columns:168px minmax(0,1fr) 236px;gap:16px;align-items:start}',
 '.reader-nav{position:sticky;top:84px;padding:16px 13px}',
@@ -76,13 +76,11 @@ const st=document.createElement('style');st.id='robin-storyfirst-styles';st.text
 // Teacher controls live inside the collapsible chapter path, never in front of the book.
 const nav=reader.querySelector('.reader-nav'),readerCard=$('readerCard');
 if(!nav||!readerCard)return;
-const setup=document.createElement('details');setup.className='teacher-setup';setup.id='teacherSetupPanel';
-const summary=document.createElement('summary');summary.textContent='Teacher setup · Load or verify chapter';
-setup.appendChild(summary);setup.appendChild(loader);nav.appendChild(setup);
+// All six original-text scenes are now embedded in the page; no PDF or text upload UI.
 const existingBadge=reader.querySelector('.chapter-ready-badge');
 if(existingBadge){existingBadge.style.display='none';}
 const state=document.createElement('div');state.id='storyReady';state.className='reader-ready-strip';state.dataset.ready='false';
-state.innerHTML='<span>📖 <b id="storyReadyText">Chapter 16 · original text not yet loaded</b></span><strong>🎀 Read • Discover • Decode</strong>';
+state.innerHTML='<span>📖 <b id="storyReadyText">Chapter 16 · full text included</b></span><strong>🎀 Read • Discover • Decode</strong>';
 readerCard.insertBefore(state,$('readerPageCount')?.closest('.reader-card-head')?.nextSibling||readerCard.firstChild);
 const artifactCallout=$('readerArtifactLink');if(artifactCallout)artifactCallout.style.display='none';
 const guide=document.createElement('figure');guide.id='chapterSceneGuide';guide.className='reader-visual-guide';guide.setAttribute('aria-label','Chapter 16 visual reading companion');guide.style.marginTop='16px';
@@ -138,11 +136,7 @@ function decorateReader(){
   const isReady=ps.length>1&&!body.textContent.includes('Private chapter text not loaded yet');
   body.dataset.loaded=isReady?'yes':'no';
   state.dataset.ready=String(isReady);
-  $('storyReadyText').textContent=isReady?'✓ CHAPTER TEXT READY · READ THE STORY BELOW':'Original text awaits the teacher’s private PDF upload';
-  if(isReady){
-   summary.textContent='Chapter loaded · Teacher settings';
-   if(!setup.dataset.wasReady){setup.open=false;setup.dataset.wasReady='true';}
-  }
+  $('storyReadyText').textContent=isReady?'✓ COMPLETE CHAPTER 16 · READ THE STORY BELOW':'Preparing your chapter reading experience…';
   if(!isReady)return;
   if(body.querySelector('.novel-visual-checkpoint'))return;
   const d=scenes[idx];let target=ps.find(p=>d.anchor.test(p.textContent));
@@ -167,7 +161,7 @@ const ri=$('readerIndex');if(ri)ro.observe(ri,{childList:true,subtree:false});
 const status=$('chapterLoadStatus');if(status)ro.observe(status,{childList:true,characterData:true,subtree:true});
 const pdfStatus=$('chapterPdfStatus');if(pdfStatus)ro.observe(pdfStatus,{childList:true,characterData:true,subtree:true});
 const head=$('readerHeading');if(head)ro.observe(head,{childList:true,characterData:true,subtree:true});
-// Allow a visible source-change confirmation without ever publishing the chapter text.
+// The complete story is embedded and available immediately.
 const modifyHome=()=>{
  const p=document.querySelector('.hero-copy>p');
  if(p)p.innerHTML='A secret to uncover. A family to understand. <strong>Read the real story</strong> in a beautifully guided chapter, explore the village, decode evidence, and earn Robin’s sparkling sticker collection.';
