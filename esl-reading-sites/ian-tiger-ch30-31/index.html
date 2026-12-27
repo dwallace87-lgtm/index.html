@@ -94,14 +94,14 @@ body.book-reading .story-layout {display: block; margin: 0 auto; max-width: 1216
 <div id="app">
  <header class="topbar"><button class="logo" id="homeLogo" aria-label="Go to Tiger Code home">TIGER <b>CODE</b><small>THE STARLIGHT TRIALS · IAN</small></button><nav class="toplinks" aria-label="Main navigation"><button class="tinybtn" id="navHome">⌂ Home</button><button class="tinybtn" id="navAlbum">✦ Sticker Book</button><button class="tinybtn" id="navGuide">? How to play</button><button class="tinybtn" id="soundToggle" aria-pressed="false">♫ Sound: off</button></nav></header>
  <section id="screen-home" class="screen active" aria-label="Welcome">
-   <div class="hero"><div class="hero-core"><div class="eyebrow">READING QUEST</div><h1>TIGER<br><span>CODE</span></h1><div class="eyebrow" style="font-size:15px;color:#ffd983">THE STARLIGHT TRIALS // IAN'S EDITION</div><p>Read the original story, decode what characters mean, and prove your thinking. Collect <strong>Ian's original Gen Alpha stickers</strong> to earn—each one SLAMS onto the screen, then rockets into the sticker book.</p><div class="pills"><span class="pill">📖 Read + annotate</span><span class="pill gold">🧠 Deep inference</span><span class="pill pink">🇰🇷 Korean language bridges</span><span class="pill">🎤 Explain your thinking</span><span class="pill gold">💥 Sticker slam → zoom</span></div><div class="btnrow"><button id="startBtn" class="btn primary">▶ Launch New Quest</button><button id="resumeBtn" class="btn secondary" style="display:none">↻ Continue Quest</button></div><p style="font-size:12px;color:#8da3cb;margin-top:20px">Original reading loads automatically • Autosaves on this device • No manual upload</p></div>
+   <div class="hero"><div class="hero-core"><div class="eyebrow">READING QUEST</div><h1>TIGER<br><span>CODE</span></h1><div class="eyebrow" style="font-size:15px;color:#ffd983">THE STARLIGHT TRIALS // IAN'S EDITION</div><p>Read the original story, decode what characters mean, and prove your thinking. Collect <strong>Ian's original Gen Alpha stickers</strong> to earn—each one SLAMS onto the screen, then rockets into the sticker book.</p><div class="pills"><span class="pill">📖 Read + annotate</span><span class="pill gold">🧠 Deep inference</span><span class="pill pink">🇰🇷 Korean language bridges</span><span class="pill">🎤 Explain your thinking</span><span class="pill gold">💥 Sticker slam → zoom</span></div><div class="btnrow"><button id="startBtn" class="btn primary">📚 Choose a Chapter</button><button id="resumeBtn" class="btn secondary" style="display:none">↻ Continue Quest</button></div><p style="font-size:12px;color:#8da3cb;margin-top:20px">Original reading loads automatically • Autosaves on this device • No manual upload</p></div>
     <div class="glass sticker-wall"><header><div><div class="eyebrow">UNLOCKABLE ART</div><h2>IAN'S STICKER VAULT</h2></div><span style="font-size:26px">🏆</span></header><div class="sticker-preview" id="homeStickerPreview"></div><div class="sticker-caption">GOATED • BIG W • AURA +100 • IAN COOKED • LEVEL UP & more</div></div></div>
    <div class="glass" style="padding:20px;margin-top:18px">
-<p id="readingFileStatus" role="status">Connecting to Ian’s original chapter reading library…</p>
-<button class="btn ghost" onclick="loadSiteReading(true)">↻ Refresh reading library</button> <button class="btn ghost" onclick="openBonus29()">📖 Read Chapter 29</button>
+<p id="readingFileStatus" role="status">Original chapters are stored on this website and load automatically. No uploads.</p>
+<span class="eyebrow" style="color:#91e6d7">✓ Automatic chapter library</span>
 <a class="btn ghost" href="../">Reading Quest Studio</a>
 </div>
-<div class="chapter-grid" id="chapterCards"></div>
+<h2 id="chapterPickerTitle" style="margin:28px 0 15px;font-size:19px;color:#e9ddff">📚 CHOOSE YOUR CHAPTER <span style="font-size:12px;color:#9bc6ef;font-weight:normal">• each chapter remembers your place</span></h2><div class="chapter-grid" id="chapterCards"></div>
  </section>
  <section id="screen-bonus29" class="screen" aria-label="Chapter 29 original reading">
    <div class="glass" style="padding:26px;margin-top:22px">
@@ -137,6 +137,28 @@ const nextChapter = chapter => CHAPTERS[CHAPTERS.indexOf(chapter)+1];
 const LABELS=['A','B','C','D'];
 const SOUND_KEY='ian-tiger-code-sound';
 const SAVE_KEY='ian-tiger-code-30-31-unabridged';
+const POSITIONS_KEY='ian-tiger-code-chapter-bookmarks-v2', LAST_KEY='ian-tiger-code-last-location-v2';
+function loadJson(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback}catch(e){return fallback}}
+let chapterPositions=loadJson(POSITIONS_KEY,{});
+let lastLocation=loadJson(LAST_KEY,null);
+function setLastLocation(chapter,part='lesson'){
+ lastLocation={chapter,part};
+ try{localStorage.setItem(LAST_KEY,JSON.stringify(lastLocation))}catch(e){}
+}
+function rememberChapterPosition(){
+ if(!st)return;
+ chapterPositions[st.chapter]={stage:st.stage,sceneIndex:st.sceneIndex,qIndex:st.qIndex,lastMini:st.lastMini};
+ try{localStorage.setItem(POSITIONS_KEY,JSON.stringify(chapterPositions))}catch(e){}
+}
+function spotLabel(ch){
+ const p=chapterPositions[ch];
+ if(ch===29)return 'reading page '+((p?.sceneIndex??0)+1)+' / 5';
+ if(!p)return 'ready to start';
+ if(p.stage==='done')return 'finished · review anytime';
+ if(p.stage==='read')return 'reading '+((p.sceneIndex??0)+1)+' / '+getScenes(ch).length;
+ if(p.stage==='quiz')return 'MAP question '+((p.qIndex??0)+1)+' / '+getQs(ch).length;
+ return p.stage==='mission'?'side quest':p.stage==='reflect'?'speaking + writing':'in progress';
+}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const getScenes=ch=>SCENES.filter(s=>s.ch===ch);
@@ -152,8 +174,17 @@ let view='home',returnView='home',animating=false,muted=localStorage.getItem(SOU
 let audioCtx=null;
 const fresh=()=>({chapter:30,stage:'read',sceneIndex:0,qIndex:0,read:[],answers:{},options:{},questionOrder:{},stickers:0,score:0,xp:0,miniDone:[],reflect:{},notes:{},chaptersDone:[],lastMini:null});
 let st=loadState();
+if(st && !chapterPositions[st.chapter])rememberChapterPosition();
+if(!lastLocation && st)setLastLocation(st.chapter);
 function loadState(){try{let s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&CHAPTERS.includes(s.chapter)&&s.stage) return Object.assign(fresh(),s)}catch(e){}return null}
-function save(){if(st)localStorage.setItem(SAVE_KEY,JSON.stringify(st));refreshTop()}
+function save(){
+ if(st){
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(st))}catch(e){}
+  rememberChapterPosition();
+  if(view==='lesson')setLastLocation(st.chapter);
+ }
+ refreshTop();
+}
 function shuffle(arr){let a=[...arr];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function prepareQuestions(chapter, previousLetter) {
  const questions = chapterQuestions(chapter);
@@ -174,37 +205,60 @@ function prepareQuestions(chapter, previousLetter) {
   st.options[q.id] = {correct,choices:LABELS.map((_,index)=>index===correct?q.choices[0]:distractors.pop())};
  }
 }
-function startNew(chapter=CHAPTERS[0]) {
- if(st && Object.keys(st.answers).length && !confirm('Start fresh? This replaces your saved progress on this device.')) return;
- st=fresh();
- st.chapter=chapter;
- prepareQuestions(chapter);
- save();
- openLesson();
+function startNew(chapter=CHAPTERS[0]){
+ if(st && Object.keys(st.answers).length && !confirm('Start fresh? This replaces saved progress on this device.')) return;
+ st=fresh();st.chapter=chapter;chapterPositions={};
+ try{localStorage.setItem(POSITIONS_KEY,JSON.stringify(chapterPositions))}catch(e){}
+ prepareQuestions(chapter);save();setLastLocation(chapter);openLesson();
 }
-function continueTo(chapter) {
- const previousQuestions = getQs(st.chapter);
- const lastQuestion = previousQuestions[previousQuestions.length-1];
- prepareQuestions(chapter,st.options[lastQuestion.id]?.correct);
+function selectChapter(chapter){
+ chapter=Number(chapter);
+ if(chapter===29){openBonus29();return;}
+ if(!CHAPTERS.includes(chapter))return;
+ if(st)save();
+ const p=chapterPositions[chapter];
+ if(!st)st=fresh();
  st.chapter=chapter;
- st.stage='read';
- st.sceneIndex=0;
- st.qIndex=0;
- save();
- openLesson();
+ st.stage=p?.stage||'read';
+ st.sceneIndex=Math.max(0,Math.min(getScenes(chapter).length-1,p?.sceneIndex||0));
+ st.qIndex=Math.max(0,Math.min(chapterQuestions(chapter).length-1,p?.qIndex||0));
+ st.lastMini=p?.lastMini||null;
+ if(st.stage==='done'){st.stage='read';st.sceneIndex=0;st.qIndex=0;}
+ prepareQuestions(chapter);setLastLocation(chapter);save();openLesson();
 }
-function resume() {
- if (!st) return startNew();
- const upcoming = nextChapter(st.chapter);
- if(st.stage==='done' && upcoming) return continueTo(upcoming);
- prepareQuestions(st.chapter);
- openLesson();
+function continueTo(chapter){
+ if(st){st.stage='done';save();}
+ selectChapter(chapter);
+}
+function resume(){
+ const loc=lastLocation||(st?{chapter:st.chapter,part:'lesson'}:null);
+ if(!loc){showView('home');$('chapterPickerTitle').scrollIntoView({behavior:'smooth'});return;}
+ selectChapter(loc.chapter);
 }
 function showView(name){view=name;if(name!=='lesson')document.body.classList.remove('book-reading');document.querySelectorAll('.screen').forEach(n=>n.classList.remove('active'));$('screen-'+name).classList.add('active');window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});if(name==='home') renderHome();if(name==='album')renderAlbum();if(name==='results')renderResults();if(name==='lesson')renderLesson()}
 function navigate(name){if(name==='album'||name==='guide')returnView=view;showView(name)}function backNav(){showView(returnView==='guide'||returnView==='album'?'home':returnView)}
 function home(){showView('home')}function openLesson(){showView('lesson')}
-function refreshTop(){let btn=$('soundToggle');btn.textContent='♫ Sound: '+(muted?'off':'on');btn.setAttribute('aria-pressed',String(!muted));$('resumeBtn').style.display=st?'inline-block':'none';$('resumeBtn').textContent=st?.stage==='done'&&nextChapter(st.chapter)?'▶ Continue to Chapter '+nextChapter(st.chapter):'↻ Continue Quest';renderTray()}
-function renderHome(){let stickers=$('homeStickerPreview');stickers.innerHTML=STICKERS.map((s,i)=>`<img style="--i:${i}" src="${s.img}" alt="${esc(s.name)}" />`).join('');$('chapterCards').innerHTML=CHAPTERS.map(ch=>`<div class="chapter-card"><div class="num">${ch}</div><h3>${CHAPTER_INFO[ch].title}</h3><p>${getScenes(ch).length} scenes · ${chapterQuestions(ch).length} questions + a hands-on activity + a writing checkpoint.</p><div class="eyebrow" style="color:${ch===29?'#70e6fe':ch===30?'#c59dff':'#ffd58b'}">${st&&st.chaptersDone.includes(ch)?'✓ COMPLETED':st&&st.chapter===ch?'◉ IN PROGRESS':'READY TO READ'}</div>${!st || (st.stage==='done'&&nextChapter(st.chapter)===ch) ? `<button class="btn ghost" onclick="${st?'resume()':'startNew('+ch+')'}">Open Chapter ${ch} →</button>` : ''}</div>`).join('')}
+function refreshTop(){
+ let btn=$('soundToggle');btn.textContent='♫ Sound: '+(muted?'off':'on');btn.setAttribute('aria-pressed',String(!muted));
+ const loc=lastLocation||(st?{chapter:st.chapter}:null);
+ $('resumeBtn').style.display=loc?'inline-block':'none';
+ $('resumeBtn').textContent=loc?'↻ Resume Chapter '+loc.chapter+' · '+spotLabel(loc.chapter):'↻ Resume quest';
+ renderTray();
+}
+function renderHome(){
+ let stickers=$('homeStickerPreview');
+ stickers.innerHTML=STICKERS.map((v,i)=>`<img style="--i:${i}" src="${v.img}" alt="${esc(v.name)}" />`).join('');
+ $('chapterCards').innerHTML=[29,...CHAPTERS].map(ch=>{
+  const is29=ch===29,p=chapterPositions[ch];
+  const title=is29?'The Family Lunch':CHAPTER_INFO[ch].title;
+  const description=is29?'5 original-text reading pages · the story before the library challenge.':getScenes(ch).length+' reading pages · '+chapterQuestions(ch).length+' MAP questions + a side quest + writing';
+  const current=lastLocation?.chapter===ch, status=spotLabel(ch);
+  return `<div class="chapter-card" style="${current?'border-color:#69e5d7;box-shadow:0 0 25px #45ddca25':''}"><div class="num">${ch}</div>
+   <h3>${esc(title)}</h3><p>${esc(description)}</p>
+   <div class="eyebrow" style="color:${current?'#79f1ce':p?'#d7adff':'#a6bddc'}">${current?'✦ LAST OPENED · ':''}${esc(status.toUpperCase())}</div>
+   <button class="btn ghost" type="button" onclick="selectChapter(${ch})">${p?'↻ Resume / review':'📖 Open'} Chapter ${ch} →</button></div>`;
+ }).join('');
+}
 function renderTray(){let node=$('tray');node.innerHTML='<div class="tray-label">IAN STICKERS</div>'+STICKERS.map((s,i)=>`<div class="tray-slot ${st&&i<st.stickers?'':'locked'}" id="tray-${i}" title="${esc(s.name)}">${st&&i<st.stickers?`<img src="${s.img}" alt="${esc(s.name)}">`:''}</div>`).join('');node.onclick=()=>navigate('album')}
 function renderSidebar(){let ch=st.chapter;let sceneTotal=getScenes(ch).length;let qTotal=getQs(ch).length;let phases=[['read','STORY FILE'],['mission','SIDE QUEST'],['quiz','MAP BATTLE'],['reflect','SPEAK + WRITE']];let order=['read','mission','quiz','reflect'];let activeIndex=order.indexOf(st.stage);let totalFinished=st.read.length+Object.keys(st.answers).length+(st.miniDone.length*2)+(st.chaptersDone.length*2);let total=SCENES.length+QUESTIONS.length+CHAPTERS.length*4;let done=Math.floor(100*totalFinished/total);$('lessonSidebar').innerHTML=`<div class="rail"><div><div class="eyebrow">CURRENT MISSION</div><h3>CHAPTER ${ch}</h3><p class="rail-note">${CHAPTER_INFO[ch].focus}</p></div><div class="rail-steps">${phases.map(([ph,label],i)=>`<div class="step ${ph===st.stage?'active':i<activeIndex?'done':''}"><span class="dot"></span>${label}</div>`).join('')}</div><div><div class="rail-meter"><div style="width:${done}%"></div></div><div class="rail-note">${st.read.length}/${SCENES.length} scenes • ${Object.keys(st.answers).length}/16 MAP • ${st.stickers}/12 stickers</div></div><div class="stats" style="grid-template-columns:1fr 1fr"><div class="stat"><strong>${st.xp}</strong><span>GLOW XP</span></div><div class="stat"><strong>${st.score}</strong><span>MAP RIGHT</span></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:14px"><button class="tinybtn" onclick="resizeReading(-0.08)" aria-label="Reduce reading text size">A−</button><button class="tinybtn" onclick="resizeReading(0.08)" aria-label="Increase reading text size">A+</button><button class="tinybtn" onclick="navigate('album')">✦ Album</button></div></div>`}
 let readScale=Number(localStorage.getItem('ianReadScale')||1);document.documentElement.style.setProperty('--readscale',readScale);
@@ -240,20 +294,29 @@ async function loadSiteReading(force=false){
  }finally{readingResourceLoading=false}
 }
 function openBonus29(){
- if(!readingPages[29]){toast('Chapter 29 is loading from the reading library');loadSiteReading();return;}
- bonus29Index=0;showView('bonus29');renderBonus29();
+ if(st)save();
+ bonus29Index=Math.max(0,Math.min(4,chapterPositions[29]?.sceneIndex||0));
+ setLastLocation(29,'reading');showView('bonus29');
+ if(!readingPages[29])loadSiteReading();
+ renderBonus29();refreshTop();
 }
 function stepBonus29(move){
- bonus29Index=Math.max(0,Math.min(4,bonus29Index+move));renderBonus29();window.scrollTo({top:0,behavior:'smooth'});
+ bonus29Index=Math.max(0,Math.min(4,bonus29Index+move));
+ chapterPositions[29]={stage:'read',sceneIndex:bonus29Index,qIndex:0};
+ try{localStorage.setItem(POSITIONS_KEY,JSON.stringify(chapterPositions))}catch(e){}
+ setLastLocation(29,'reading');renderBonus29();refreshTop();
+ window.scrollTo({top:0,behavior:'smooth'});
 }
 function renderBonus29(){
- const arr=readingPages[29];if(!arr)return;
- const text=arr[bonus29Index];
+ const arr=readingPages[29];
+ if(!arr){$('bonus29Body').innerHTML='<article class="story-sheet"><h2>Opening Chapter 29…</h2><p>The original reading is already on the site. Nothing to upload.</p></article>';return;}
+ const text=arr[bonus29Index]||arr[0];
  $('bonus29Body').innerHTML='<article class="story-sheet" style="max-width:790px;margin:20px auto">'
  +'<div class="prose">'+text+'</div>'
- +'<footer class="reader-footer"><div class="reader-location">Chapter 29 · Original reading · Part '+(bonus29Index+1)+' of 5</div>'
+ +'<footer class="reader-footer"><div class="reader-location">Chapter 29 · Original reading · Page '+(bonus29Index+1)+' of '+arr.length+'</div>'
  +'<div class="story-actions"><button class="reader-button" '+(bonus29Index===0?'disabled':'')+' onclick="stepBonus29(-1)">← Previous</button>'
- +'<button class="reader-button" onclick="stepBonus29(1)" '+(bonus29Index===4?'disabled':'')+'>Next page →</button></div></footer></article>';
+ +(bonus29Index===arr.length-1?'<button class="reader-button" onclick="selectChapter(30)">Continue to Chapter 30 →</button>':'<button class="reader-button" onclick="stepBonus29(1)">Next page →</button>')
+ +'</div></footer></article>';
 }
 
 function chooseReading() {
@@ -321,7 +384,7 @@ function answerQuestion(index){let q=getQs(st.chapter)[st.qIndex],data=st.option
 function nextQuestion(){if(animating)return;if(st.qIndex<7)st.qIndex++;else{st.stage='reflect';st.qIndex=0}save();renderLesson();window.scrollTo({top:0})}
 function renderReflect(){let d=getDebrief(st.chapter);$('lessonMain').innerHTML=`<div class="reflect-card"><div class="game-tag">TALK IT OUT · CHAPTER ${st.chapter}</div><h2>${esc(d.title)}</h2><p>${esc(d.prompt)}</p><div class="writebox"><b style="color:#6243a0">ENGLISH SENTENCE FRAME · 문장 틀</b><div class="frame">${esc(d.frame)}<br><small>${esc(d.kr)}</small></div><textarea id="reflectText" placeholder="Write your answer using specific evidence from this chapter…"></textarea></div><div class="btnrow"><button class="btn ghost" onclick="showModel()">View a MODEL answer</button><button class="btn primary" onclick="finishChapter()">SAVE & ${!nextChapter(st.chapter)?'FINISH QUEST':'UNLOCK NEXT CHAPTER'} →</button></div><div class="teacher-sample" id="modelAnswer"><strong>One evidence-based model:</strong><br>${esc(d.sample)}</div></div>`;$('reflectText').value=st.reflect[st.chapter]||'';$('reflectText').addEventListener('input',e=>{st.reflect[st.chapter]=e.target.value;save()})}
 function showModel(){$('modelAnswer').classList.toggle('show')}
-function finishChapter(){let text=$('reflectText').value.trim();if(text.length<25){toast('Add one complete evidence-based sentence first');$('reflectText').focus();return}if(!st.chaptersDone.includes(st.chapter)){st.chaptersDone.push(st.chapter);st.xp+=50;burst(40);playSound('level')}const upcoming=nextChapter(st.chapter);if(upcoming)continueTo(upcoming);else{st.stage='done';save();showView('results')}}
+function finishChapter(){let text=$('reflectText').value.trim();if(text.length<25){toast('Add one complete evidence-based sentence first');$('reflectText').focus();return}if(!st.chaptersDone.includes(st.chapter)){st.chaptersDone.push(st.chapter);st.xp+=50;burst(40);playSound('level')}const upcoming=nextChapter(st.chapter);st.stage='done';save();if(upcoming)continueTo(upcoming);else showView('results')}
 
 function renderAlbum(){let collected=st?.stickers||0;$('albumCount').textContent=collected+'/12';$('albumXP').textContent=st?.xp||0;$('albumRead').textContent=(st?.read.length||0)+'/'+SCENES.length;$('albumScore').textContent=(st?.score||0)+'/'+QUESTIONS.length;$('albumGrid').innerHTML=STICKERS.map((s,i)=>`<button class="album-slot ${i<collected?'unlocked':'locked'}" onclick="inspectSticker(${i})" aria-label="${i<collected?'View':'Locked'} sticker ${i+1}: ${esc(s.name)}"><img src="${s.img}" alt="${i<collected?esc(s.name):''}" /><span>${i<collected?esc(s.name):'🔒 LOCKED'}</span></button>`).join('')}
 function inspectSticker(i){if(!st||i>=st.stickers){toast('Answer more MAP questions to unlock!');return}let ov=$('rewardOverlay');let img=document.createElement('img');img.className='reward-image';img.src=STICKERS[i].img;img.style.left='50%';img.style.top='47%';img.style.transform='translate(-50%,-50%)';ov.append(img);ov.classList.add('active');$('rewardCopy').textContent=STICKERS[i].name;ov.style.pointerEvents='auto';ov.onclick=()=>{ov.classList.remove('active');img.remove();ov.onclick=null;ov.style.pointerEvents='none'}}
@@ -342,7 +405,7 @@ function audit(){
  QUESTIONS.forEach(q=>{const counts=q.choices.map(choice=>[...choice].length);if(counts.length!==4 || counts.some(n=>n!==counts[0])) throw Error('Character count mismatch '+q.id)});
 }
 
-$('startBtn').onclick=()=>startNew();$('resumeBtn').onclick=resume;$('homeLogo').onclick=home;$('navHome').onclick=home;$('navAlbum').onclick=()=>navigate('album');$('navGuide').onclick=()=>navigate('guide');$('soundToggle').onclick=()=>{muted=!muted;localStorage.setItem(SOUND_KEY,muted?'no':'yes');refreshTop();if(!muted)playSound('good')};$('albumBack').onclick=backNav;$('guideBack').onclick=backNav;
+$('startBtn').onclick=()=>{$('chapterPickerTitle').scrollIntoView({behavior:'smooth',block:'start'})};$('resumeBtn').onclick=resume;$('homeLogo').onclick=home;$('navHome').onclick=home;$('navAlbum').onclick=()=>navigate('album');$('navGuide').onclick=()=>navigate('guide');$('soundToggle').onclick=()=>{muted=!muted;localStorage.setItem(SOUND_KEY,muted?'no':'yes');refreshTop();if(!muted)playSound('good')};$('albumBack').onclick=backNav;$('guideBack').onclick=backNav;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view==='album')backNav()});
 seedStars();audit();refreshTop();renderHome();loadSiteReading();
 </script>
