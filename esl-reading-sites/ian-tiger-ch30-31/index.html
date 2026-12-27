@@ -86,6 +86,21 @@ body.book-reading .story-layout {display: block; margin: 0 auto; max-width: 1216
   .story-sheet .prose p {text-indent: 1.35em;}
 }
 
+
+.source-verified{font-weight:900;font-size:11px;letter-spacing:.1em;color:#315f8f;background:linear-gradient(100deg,#e8fafb,#fff8db);border:1px solid #c3e6df;border-radius:13px;padding:11px 15px;margin-bottom:16px}
+.wordlab-shell{background:linear-gradient(145deg,#202354,#1f1945 70%,#361950);border:1px solid #8365c9;border-radius:26px;padding:clamp(20px,4vw,36px);color:#faf2ff;box-shadow:0 20px 70px #0006,0 0 50px #a14ff51f}
+.wordlab-shell h2{font-size:clamp(25px,4vw,38px);color:#f8c5f5;line-height:1.15}
+.wordlab-shell p{color:#d8d5ff;line-height:1.6}
+.wordlab-shell .matchrow{border:1px solid #806bb5;background:#302b65;border-radius:14px;color:#fff}
+.wordlab-shell .matchrow span{color:#fff}
+.wordlab-shell .matchrow select{background:#fcf7ff;color:#2c1d53;max-width:100%}
+.wordlab-shell .matchrow.correct-match{border-color:#7deec4;box-shadow:0 0 16px #75e9be6b}
+.wordlab-shell .matchrow.wrong-match{border-color:#ff8eae}
+.wordlab-progress{height:11px;border-radius:100px;background:#151436;overflow:hidden;margin:12px 0 23px}
+.wordlab-progress>div{height:100%;background:linear-gradient(90deg,#80efff,#fca0ec,#ffe27b);transition:width .3s}
+.wordlab-tip{background:#362753;border-left:4px solid #ffd477;padding:13px 15px;border-radius:11px;font-size:14px;color:#fff1ce;margin:15px 0}
+.wordlab-toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.wordlab-status{font-weight:900;color:#a4fbe5}
 </style>
 </head>
 <body>
@@ -130,9 +145,12 @@ const STICKERS=[{"name":"GOATED, IAN!","img":"data:image/webp;base64,UklGRuTFAAB
 const CHAPTER_INFO = {
  30: {title:'The Library Storm', focus:'Stories, rumors, and risky choices'},
  31: {title:'The Rain and the Reckoning', focus:'Standing up and lashing out'},
- 32: {title:'What It Means to Show Up', focus:'Family, perspective, and accountability'}
+ 32: {title:'The Two-Sided Truth', focus:'Identity, empathy, arguments, and layered family memories'},
+ 33: {title:'The Wish You Cannot Unwish', focus:'Sisterhood, grief, symbolism, suspense, and uncertain evidence'}
 };
 const CHAPTERS = Object.keys(CHAPTER_INFO).map(Number);
+let WORDLABS = {};
+const VOCAB_BONUS=75;
 const nextChapter = chapter => CHAPTERS[CHAPTERS.indexOf(chapter)+1];
 const LABELS=['A','B','C','D'];
 const SOUND_KEY='ian-tiger-code-sound';
@@ -157,6 +175,7 @@ function spotLabel(ch){
  if(p.stage==='done')return 'finished · review anytime';
  if(p.stage==='read')return 'reading '+((p.sceneIndex??0)+1)+' / '+getScenes(ch).length;
  if(p.stage==='quiz')return 'MAP question '+((p.qIndex??0)+1)+' / '+getQs(ch).length;
+ if(p.stage==='wordlab')return 'vocabulary reactor';
  return p.stage==='mission'?'side quest':p.stage==='reflect'?'speaking + writing':'in progress';
 }
 const $=id=>document.getElementById(id);
@@ -172,7 +191,7 @@ const getMission=ch=>MINIGAMES.find(m=>m.ch===ch);
 const getDebrief=ch=>DEBRIEFS.find(m=>m.ch===ch);
 let view='home',returnView='home',animating=false,muted=localStorage.getItem(SOUND_KEY)!=='yes';
 let audioCtx=null;
-const fresh=()=>({chapter:30,stage:'read',sceneIndex:0,qIndex:0,read:[],answers:{},options:{},questionOrder:{},stickers:0,score:0,xp:0,miniDone:[],reflect:{},notes:{},chaptersDone:[],lastMini:null});
+const fresh=()=>({chapter:30,stage:'read',sceneIndex:0,qIndex:0,read:[],answers:{},options:{},questionOrder:{},stickers:0,score:0,xp:0,miniDone:[],wordlabDone:[],reflect:{},notes:{},chaptersDone:[],lastMini:null});
 let st=loadState();
 if(st && !chapterPositions[st.chapter])rememberChapterPosition();
 if(!lastLocation && st)setLastLocation(st.chapter);
@@ -186,23 +205,23 @@ function save(){
  refreshTop();
 }
 function shuffle(arr){let a=[...arr];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function prepareQuestions(chapter, previousLetter) {
- const questions = chapterQuestions(chapter);
- if (questions.every(q=>st.options[q.id])) return;
- const order = shuffle(questions);
- st.questionOrder[chapter] = order.map(q=>q.id);
- const available = LABELS.map(()=>order.length / LABELS.length);
- let previous = previousLetter;
- for (const q of order) {
-  const candidates = LABELS.map((_,index)=>index)
-   .filter(index=>index!==previous && available[index]>0);
-  // Choosing among the most frequent remaining letters guarantees a balanced deck.
-  const largest = Math.max(...candidates.map(index=>available[index]));
-  const correct = shuffle(candidates.filter(index=>available[index]===largest))[0];
-  available[correct]--;
-  previous = correct;
-  const distractors = shuffle(q.choices.slice(1));
-  st.options[q.id] = {correct,choices:LABELS.map((_,index)=>index===correct?q.choices[0]:distractors.pop())};
+function balancedPositions(n,previous=null){
+ if(n%4!==0)throw Error('Each MAP chapter must have a question count divisible by four');
+ const values=LABELS.flatMap((_,j)=>Array(n/4).fill(j));
+ for(let i=0;i<3000;i++){
+  const seq=shuffle(values);
+  if(seq.every((v,j)=>(j>0?v!==seq[j-1]:v!==previous)))return seq;
+ }
+ throw Error('Could not produce a balanced answer pattern');
+}
+function prepareQuestions(chapter,previousLetter=null){
+ const items=chapterQuestions(chapter);
+ if(items.every(q=>st.options[q.id]) && st.questionOrder[chapter]?.length===items.length)return;
+ const order=shuffle(items),slots=balancedPositions(order.length,previousLetter);
+ st.questionOrder[chapter]=order.map(q=>q.id);
+ for(let k=0;k<order.length;k++){
+  const q=order[k],correct=slots[k],wrong=shuffle(q.choices.slice(1));
+  st.options[q.id]={correct,choices:LABELS.map((_,i)=>i===correct?q.choices[0]:wrong.pop())};
  }
 }
 function startNew(chapter=CHAPTERS[0]){
@@ -260,10 +279,10 @@ function renderHome(){
  }).join('');
 }
 function renderTray(){let node=$('tray');node.innerHTML='<div class="tray-label">IAN STICKERS</div>'+STICKERS.map((s,i)=>`<div class="tray-slot ${st&&i<st.stickers?'':'locked'}" id="tray-${i}" title="${esc(s.name)}">${st&&i<st.stickers?`<img src="${s.img}" alt="${esc(s.name)}">`:''}</div>`).join('');node.onclick=()=>navigate('album')}
-function renderSidebar(){let ch=st.chapter;let sceneTotal=getScenes(ch).length;let qTotal=getQs(ch).length;let phases=[['read','STORY FILE'],['mission','SIDE QUEST'],['quiz','MAP BATTLE'],['reflect','SPEAK + WRITE']];let order=['read','mission','quiz','reflect'];let activeIndex=order.indexOf(st.stage);let totalFinished=st.read.length+Object.keys(st.answers).length+(st.miniDone.length*2)+(st.chaptersDone.length*2);let total=SCENES.length+QUESTIONS.length+CHAPTERS.length*4;let done=Math.floor(100*totalFinished/total);$('lessonSidebar').innerHTML=`<div class="rail"><div><div class="eyebrow">CURRENT MISSION</div><h3>CHAPTER ${ch}</h3><p class="rail-note">${CHAPTER_INFO[ch].focus}</p></div><div class="rail-steps">${phases.map(([ph,label],i)=>`<div class="step ${ph===st.stage?'active':i<activeIndex?'done':''}"><span class="dot"></span>${label}</div>`).join('')}</div><div><div class="rail-meter"><div style="width:${done}%"></div></div><div class="rail-note">${st.read.length}/${SCENES.length} scenes • ${Object.keys(st.answers).length}/16 MAP • ${st.stickers}/12 stickers</div></div><div class="stats" style="grid-template-columns:1fr 1fr"><div class="stat"><strong>${st.xp}</strong><span>GLOW XP</span></div><div class="stat"><strong>${st.score}</strong><span>MAP RIGHT</span></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:14px"><button class="tinybtn" onclick="resizeReading(-0.08)" aria-label="Reduce reading text size">A−</button><button class="tinybtn" onclick="resizeReading(0.08)" aria-label="Increase reading text size">A+</button><button class="tinybtn" onclick="navigate('album')">✦ Album</button></div></div>`}
+function renderSidebar(){let ch=st.chapter;let sceneTotal=getScenes(ch).length;let qTotal=getQs(ch).length;let phases=WORDLABS[ch]?[['read','STORY FILE'],['wordlab','WORD REACTOR'],['mission','EVIDENCE LAB'],['quiz','MAP BATTLE'],['reflect','SPEAK + WRITE']]:[['read','STORY FILE'],['mission','SIDE QUEST'],['quiz','MAP BATTLE'],['reflect','SPEAK + WRITE']];let order=phases.map(x=>x[0]);let activeIndex=order.indexOf(st.stage);let totalFinished=st.read.length+Object.keys(st.answers).length+(st.miniDone.length*2)+(st.chaptersDone.length*2);let total=SCENES.length+QUESTIONS.length+CHAPTERS.length*4;let done=Math.floor(100*totalFinished/total);$('lessonSidebar').innerHTML=`<div class="rail"><div><div class="eyebrow">CURRENT MISSION</div><h3>CHAPTER ${ch}</h3><p class="rail-note">${CHAPTER_INFO[ch].focus}</p></div><div class="rail-steps">${phases.map(([ph,label],i)=>`<div class="step ${ph===st.stage?'active':i<activeIndex?'done':''}"><span class="dot"></span>${label}</div>`).join('')}</div><div><div class="rail-meter"><div style="width:${done}%"></div></div><div class="rail-note">${st.read.length}/${SCENES.length} scenes • ${Object.keys(st.answers).length}/${QUESTIONS.length} MAP • ${st.stickers}/12 stickers</div></div><div class="stats" style="grid-template-columns:1fr 1fr"><div class="stat"><strong>${st.xp}</strong><span>GLOW XP</span></div><div class="stat"><strong>${st.score}</strong><span>MAP RIGHT</span></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:14px"><button class="tinybtn" onclick="resizeReading(-0.08)" aria-label="Reduce reading text size">A−</button><button class="tinybtn" onclick="resizeReading(0.08)" aria-label="Increase reading text size">A+</button><button class="tinybtn" onclick="navigate('album')">✦ Album</button></div></div>`}
 let readScale=Number(localStorage.getItem('ianReadScale')||1);document.documentElement.style.setProperty('--readscale',readScale);
 function resizeReading(delta){readScale=Math.max(.85,Math.min(1.42,+(readScale+delta).toFixed(2)));localStorage.setItem('ianReadScale',readScale);document.documentElement.style.setProperty('--readscale',readScale)}
-function renderLesson(){if(!st){home();return}document.body.classList.toggle('book-reading',st.stage==='read');renderSidebar();if(st.stage==='read')renderReading();else if(st.stage==='mission')renderMission();else if(st.stage==='quiz')renderQuiz();else if(st.stage==='reflect')renderReflect();else{showView('results')}}
+function renderLesson(){if(!st){home();return}document.body.classList.toggle('book-reading',st.stage==='read');renderSidebar();if(st.stage==='read')renderReading();else if(st.stage==='wordlab')renderWordLab();else if(st.stage==='mission')renderMission();else if(st.stage==='quiz')renderQuiz();else if(st.stage==='reflect')renderReflect();else{showView('results')}}
 const readingPages = {};
 // The chapter resource is committed to this same GitHub Pages site.
 // No pupil upload, storage permission, or extra app is needed.
@@ -365,10 +384,56 @@ function renderReading(){let cards=getScenes(st.chapter),local=st.sceneIndex,sce
   $('lessonMain').innerHTML = `<article class="story-sheet"><h2>Connecting to Chapter ${st.chapter}…</h2><p>The original reading is stored on this website. No file upload is necessary.</p><button class="reader-button" onclick="loadSiteReading(true)">↻ Refresh the reading library</button></article>`;
   return;
  }
-let id=`scene-${st.chapter}-${local}`;let hasRead=st.read.includes(id);if(!hasRead){st.read.push(id);st.xp+=8;save()}$('lessonMain').innerHTML=`<article class="story-sheet" aria-label="Chapter ${st.chapter}, reading page ${local+1}"><div class="prose" id="storyProse">${readingPages[st.chapter][local]}</div><footer class="reader-footer"><p class="reader-location">Chapter ${st.chapter} · Reading page ${local+1} of ${cards.length}</p><div class="story-actions"><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="reader-button" onclick="readAloud()">Read aloud</button><button class="reader-button" onclick="resizeReading(-0.08)" aria-label="Reduce reading text size">A−</button><button class="reader-button" onclick="resizeReading(0.08)" aria-label="Increase reading text size">A+</button></div><div style="display:flex;gap:9px;flex-wrap:wrap"><button class="reader-button" ${local===0?'disabled':''} onclick="prevScene()">← Previous</button><button class="reader-button" onclick="nextScene()">${local===cards.length-1?'Start Decoder Mission →':'Next page →'}</button></div></div></footer><details class="reading-support"><summary>Vocabulary, discussion, and notes</summary><div class="insight korean"><strong>${esc(scene.coach)}</strong><p>${esc(scene.coachText)}</p></div><div class="insight" style="background:#fffaf1;border-left-color:#d5a647"><strong>VOCAB CODE · 한국어 힌트</strong><div class="vocabrow">${scene.vocab.map((v,j)=>`<button class="vocabchip" onclick="showVocab(${j})" title="Show the meaning">${esc(v[0])} <span>✦</span></button>`).join('')}</div><div class="vocabdetail" id="vocabDetail"></div></div><div class="promptbox"><strong>⚡ STOP • THINK • TALK</strong><p>${esc(scene.prompt)}</p></div><label for="sceneNote" style="font-size:12px;font-weight:900;display:block;margin-top:18px;color:#6573a1">IAN'S THINKING NOTES · optional</label><textarea id="sceneNote" class="notearea" placeholder="One clue I noticed… / 내 생각은…"></textarea></details></article>`;$('sceneNote').value=st.notes[id]||'';$('sceneNote').addEventListener('input',e=>{st.notes[id]=e.target.value;save()});window.showVocab=j=>{let v=scene.vocab[j];let box=$('vocabDetail');box.innerHTML=`<strong>${esc(v[0])}</strong> · ${esc(v[1])}<br>${esc(v[2])}`;box.classList.add('show')};document.querySelectorAll('.vocabchip').forEach((b,i)=>b.addEventListener('click',()=>showVocab(i)));}
+let id=`scene-${st.chapter}-${local}`;let hasRead=st.read.includes(id);if(!hasRead){st.read.push(id);st.xp+=8;save()}$('lessonMain').innerHTML=`<article class="story-sheet" aria-label="Chapter ${st.chapter}, reading page ${local+1}">${st.chapter>=32?'<div class="source-verified">✧ VERIFIED ORIGINAL TEXT · '+(st.chapter===32?'CH32':'CH33')+' · '+(local+1)+'/'+cards.length+' · '+(st.chapter===32?'PDF p. 158–162':'PDF p. 163–165')+'</div>':''}<div class="prose" id="storyProse">${readingPages[st.chapter][local]}</div><footer class="reader-footer"><p class="reader-location">Chapter ${st.chapter} · Reading page ${local+1} of ${cards.length}</p><div class="story-actions"><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="reader-button" onclick="readAloud()">Read aloud</button><button class="reader-button" onclick="resizeReading(-0.08)" aria-label="Reduce reading text size">A−</button><button class="reader-button" onclick="resizeReading(0.08)" aria-label="Increase reading text size">A+</button></div><div style="display:flex;gap:9px;flex-wrap:wrap"><button class="reader-button" ${local===0?'disabled':''} onclick="prevScene()">← Previous</button><button class="reader-button" onclick="nextScene()">${local===cards.length-1?'Start Decoder Mission →':'Next page →'}</button></div></div></footer><details class="reading-support" ${st.chapter>=32?"open":""}><summary>✨ WORD POWER · Korean bridge · discussion and notes</summary><div class="insight korean"><strong>${esc(scene.coach)}</strong><p>${esc(scene.coachText)}</p></div><div class="insight" style="background:#fffaf1;border-left-color:#d5a647"><strong>VOCAB CODE · 한국어 힌트</strong><div class="vocabrow">${scene.vocab.map((v,j)=>`<button class="vocabchip" onclick="showVocab(${j})" title="Show the meaning">${esc(v[0])} <span>✦</span></button>`).join('')}</div><div class="vocabdetail" id="vocabDetail"></div></div><div class="promptbox"><strong>⚡ STOP • THINK • TALK</strong><p>${esc(scene.prompt)}</p></div><label for="sceneNote" style="font-size:12px;font-weight:900;display:block;margin-top:18px;color:#6573a1">IAN'S THINKING NOTES · optional</label><textarea id="sceneNote" class="notearea" placeholder="One clue I noticed… / 내 생각은…"></textarea></details></article>`;$('sceneNote').value=st.notes[id]||'';$('sceneNote').addEventListener('input',e=>{st.notes[id]=e.target.value;save()});window.showVocab=j=>{let v=scene.vocab[j];let box=$('vocabDetail');box.innerHTML=`<strong>${esc(v[0])}</strong> · ${esc(v[1])}<br>${esc(v[2])}`;box.classList.add('show')};document.querySelectorAll('.vocabchip').forEach((b,i)=>b.addEventListener('click',()=>showVocab(i)));}
 function prevScene(){if(st.sceneIndex>0){st.sceneIndex--;save();renderLesson();window.scrollTo({top:0})}}
-function nextScene(){stopSpeech();save();if(st.sceneIndex<getScenes(st.chapter).length-1){st.sceneIndex++}else{st.stage='mission';st.lastMini=null}save();renderLesson();window.scrollTo({top:0})}
+function nextScene(){stopSpeech();save();if(st.sceneIndex<getScenes(st.chapter).length-1){st.sceneIndex++}else{st.stage=WORDLABS[st.chapter]?'wordlab':'mission';st.lastMini=null}save();renderLesson();window.scrollTo({top:0})}
 function readAloud(){if(!('speechSynthesis' in window)){toast('Read-aloud is not supported here');return}stopSpeech();let text=$('storyProse')?.innerText;if(!text)return;const utt=new SpeechSynthesisUtterance(text);utt.lang='en-US';utt.rate=.88;utt.pitch=1;window.speechSynthesis.speak(utt)}function stopSpeech(){if('speechSynthesis' in window)window.speechSynthesis.cancel()}
+
+function renderWordLab(){
+ const lab=WORDLABS[st.chapter],done=st.wordlabDone?.includes(st.chapter);
+ if(!lab){st.stage='mission';save();renderLesson();return;}
+ const opts=shuffle(lab.pairs.map(pair=>pair[1]));
+ const markup=lab.pairs.map((pair,i)=>{
+  const vals=opts.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
+  return '<label class="matchrow" data-wordlab-row="'+i+'"><span><b>✦ '+(i+1)+'.</b> '+esc(pair[0])+'</span><select data-wordlab="'+i+'" '+(done?'disabled':'')+'><option value="">Choose the meaning…</option>'+vals+'</select></label>';
+ }).join('');
+ $('lessonMain').innerHTML='<article class="wordlab-shell"><div class="game-tag">✧ CHAPTER '+st.chapter+' · WORD REACTOR</div>'
+ +'<h2>'+esc(lab.title)+'</h2><p>'+esc(lab.intro)+'</p>'
+ +'<div class="wordlab-toolbar"><span>🔮 Decode all '+lab.pairs.length+' expressions</span><span class="wordlab-status" id="wordlabStatus">'+(done?'✓ SOLVED':'0 / '+lab.pairs.length+' selected')+'</span></div>'
+ +'<div class="wordlab-progress"><div id="wordlabBar" style="width:'+(done?'100':'0')+'%"></div></div>'
+ +'<div id="wordlabRows">'+markup+'</div><div class="wordlab-tip">🇰🇷 '+esc(lab.tip)+'</div>'
+ +'<div class="mission-feedback" id="wordlabFeedback" aria-live="polite">'+(done?'✓ Previously mastered. You can advance!':'Pick all six meanings to activate your decoder.')+'</div>'
+ +'<div class="btnrow"><button class="btn primary" id="checkWordlab" '+(done?'disabled':'')+' onclick="checkWordLab()">⚡ CHECK WORD POWER</button>'
+ +'<button class="btn secondary" id="wordlabNext" '+(done?'':'disabled')+' onclick="advanceWordLab()">PERSPECTIVE MISSION →</button></div></article>';
+ document.querySelectorAll('[data-wordlab]').forEach(el=>el.addEventListener('change',()=>{
+  const count=Array.from(document.querySelectorAll('[data-wordlab]')).filter(x=>!!x.value).length;
+  $('wordlabStatus').textContent=count+' / '+lab.pairs.length+' selected';
+  $('wordlabBar').style.width=(count/lab.pairs.length*100)+'%';
+ }));
+}
+function checkWordLab(){
+ const lab=WORDLABS[st.chapter];
+ const rows=Array.from(document.querySelectorAll('[data-wordlab]'));
+ const selected=rows.map(el=>el.value);
+ const correct=selected.every((v,i)=>v===lab.pairs[i][1]);
+ rows.forEach((el,i)=>{
+  const container=el.closest('.matchrow');
+  container.classList.toggle('correct-match',selected[i]===lab.pairs[i][1]);
+  container.classList.toggle('wrong-match',!!selected[i]&&selected[i]!==lab.pairs[i][1]);
+ });
+ const feedback=$('wordlabFeedback');
+ if(!selected.every(Boolean)){feedback.textContent='Finish all six matches before checking.';playSound('wrong');return;}
+ if(!correct){feedback.textContent='Not quite—look at the clues on the highlighted rows. Ask which definition matches the scene, not just the dictionary word.';playSound('wrong');return;}
+ feedback.textContent='WORD MASTERED! Your meanings fit the text. +'+VOCAB_BONUS+' GLOW XP';
+ feedback.classList.add('good');
+ if(!st.wordlabDone)st.wordlabDone=[];
+ if(!st.wordlabDone.includes(st.chapter)){st.wordlabDone.push(st.chapter);st.xp+=VOCAB_BONUS;}
+ document.querySelectorAll('[data-wordlab]').forEach(x=>x.disabled=true);
+ $('checkWordlab').disabled=true;$('wordlabNext').disabled=false;
+ save();burst(45);playSound('level');
+}
+function advanceWordLab(){st.stage='mission';save();renderLesson();window.scrollTo({top:0})}
+
 function renderMission(){let m=getMission(st.chapter),done=st.miniDone.includes(st.chapter);let core='';if(m.kind==='sequence'){let arr=st.lastMini?.ch===st.chapter?st.lastMini.list:shuffle(m.items.map((text,i)=>({text,i})));st.lastMini={ch:st.chapter,list:arr};core=`<div class="sequencelist" id="sequencelist">${arr.map((it,j)=>`<div class="seq-item"><span class="seq-num">${j+1}</span><span>${esc(it.text)}</span><span class="reorder"><button onclick="moveSeq(${j},-1)" aria-label="Move item up" ${j===0?'disabled':''}>↑</button><button onclick="moveSeq(${j},1)" aria-label="Move item down" ${j===arr.length-1?'disabled':''}>↓</button></span></div>`).join('')}</div>`}
  else if(m.kind==='match'){let opts=shuffle(m.pairs.map(p=>p[1]));core=`<div id="matchGroup">${m.pairs.map((pair,i)=>`<label class="matchrow"><span><b>${i+1}.</b> ${esc(pair[0])}</span><select data-mission="${i}"><option value="">Choose the best effect…</option>${opts.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')}</select></label>`).join('')}</div>`}
  else{core=`<div id="matchGroup">${m.pairs.map((pair,i)=>`<label class="matchrow"><span><b>${i+1}.</b> ${esc(pair[0])}</span><select data-mission="${i}"><option value="">Choose a label…</option><option>FACT</option><option>INFERENCE</option><option>UNSUPPORTED</option></select></label>`).join('')}</div>`}
@@ -378,17 +443,17 @@ function checkMission(){let m=getMission(st.chapter),correct=false,details='';if
  else{let picks=[...document.querySelectorAll('[data-mission]')].map(s=>s.value);correct=picks.length===m.pairs.length&&picks.every((v,i)=>v===m.pairs[i][1]);details=correct?m.explanation:`${picks.filter(Boolean).length}/${m.pairs.length} labels selected. Recheck each action against what happened in the text.`}
  let box=$('missionFeedback');box.textContent=details;box.className='mission-feedback'+(correct?' good':'');if(correct&&!st.miniDone.includes(st.chapter)){st.miniDone.push(st.chapter);st.xp+=60;save();$('missionNext').disabled=false;document.querySelector('.mission-card .btn.primary').disabled=true;burst(30);playSound('good');toast('SIDE QUEST COMPLETE · +60 XP')}else if(!correct){playSound('wrong')}}
 function advanceMission(){st.stage='quiz';st.qIndex=0;st.lastMini=null;save();renderLesson();window.scrollTo({top:0})}
-function renderQuiz(){let q=getQs(st.chapter)[st.qIndex],data=st.options[q.id],answered=st.answers[q.id];let value=(st.qIndex+Number(!!answered))/8*100;$('lessonMain').innerHTML=`<div class="quiz-card"><div class="quiz-top"><span class="game-tag">MAP BATTLE · CHAPTER ${st.chapter}</span><span class="chapter-flag">QUESTION ${st.qIndex+1} / 8</span></div><div class="quiz-progress"><div style="width:${value}%"></div></div><div class="eyebrow" style="color:#aebff7">${esc(q.skill.toUpperCase())}</div><div class="question">${esc(q.q)}</div><div class="choices" id="choices">${data.choices.map((x,i)=>`<button class="choice ${answered?(i===data.correct?'correct':i===answered.selected?'wrong':''):''}" ${answered?'disabled':''} onclick="answerQuestion(${i})"><span class="letter">${LABELS[i]}</span><span>${esc(x)}</span></button>`).join('')}</div><div class="hint" id="hintBox">${esc(q.hint||'Look for one answer with the strongest evidence, not just a possible guess.')}</div><div class="quiz-feedback ${answered?'show':''}" id="quizFeedback">${answered?`<strong>${answered.correct?'✓ BIG W! Evidence locked in.':'↻ Learn the clue, then level up.'}</strong> ${esc(q.why)} <div style="font-size:12px;color:#b2c6f9;margin-top:9px">SOURCE: ${esc(q.evidence)} · best answer: ${LABELS[data.correct]}</div>`:''}</div><div class="quiz-footer"><div class="eyebrow" style="color:#bdd1ec">${Object.keys(st.answers).length}/${QUESTIONS.length} COMPLETE · ${st.stickers}/12 STICKERS</div><div class="btnrow" style="margin:0"><button class="btn ghost" onclick="toggleHint()" ${answered?'disabled':''}>✦ HINT</button><button class="btn primary" id="nextQBtn" ${answered?'':'disabled'} onclick="nextQuestion()">${st.qIndex===7?'WRITING CHECKPOINT →':'NEXT QUESTION →'}</button></div></div></div>`}
+function renderQuiz(){let q=getQs(st.chapter)[st.qIndex],data=st.options[q.id],answered=st.answers[q.id];let value=(st.qIndex+Number(!!answered))/getQs(st.chapter).length*100;$('lessonMain').innerHTML=`<div class="quiz-card"><div class="quiz-top"><span class="game-tag">MAP BATTLE · CHAPTER ${st.chapter}</span><span class="chapter-flag">QUESTION ${st.qIndex+1} / ${getQs(st.chapter).length}</span></div><div class="quiz-progress"><div style="width:${value}%"></div></div><div class="eyebrow" style="color:#aebff7">${esc(q.skill.toUpperCase())}</div><div class="question">${esc(q.q)}</div><div class="choices" id="choices">${data.choices.map((x,i)=>`<button class="choice ${answered?(i===data.correct?'correct':i===answered.selected?'wrong':''):''}" ${answered?'disabled':''} onclick="answerQuestion(${i})"><span class="letter">${LABELS[i]}</span><span>${esc(x)}</span></button>`).join('')}</div><div class="hint" id="hintBox">${esc(q.hint||'Look for one answer with the strongest evidence, not just a possible guess.')}</div><div class="quiz-feedback ${answered?'show':''}" id="quizFeedback">${answered?`<strong>${answered.correct?'✓ BIG W! Evidence locked in.':'↻ Learn the clue, then level up.'}</strong> ${esc(q.why)} <div style="font-size:12px;color:#b2c6f9;margin-top:9px">SOURCE: ${esc(q.evidence)} · best answer: ${LABELS[data.correct]}</div>`:''}</div><div class="quiz-footer"><div class="eyebrow" style="color:#bdd1ec">${Object.keys(st.answers).length}/${QUESTIONS.length} COMPLETE · ${st.stickers}/12 STICKERS</div><div class="btnrow" style="margin:0"><button class="btn ghost" onclick="toggleHint()" ${answered?'disabled':''}>✦ HINT</button><button class="btn primary" id="nextQBtn" ${answered?'':'disabled'} onclick="nextQuestion()">${st.qIndex===getQs(st.chapter).length-1?'WRITING CHECKPOINT →':'NEXT QUESTION →'}</button></div></div></div>`}
 function toggleHint(){let b=$('hintBox');b.classList.toggle('show')}
-function answerQuestion(index){let q=getQs(st.chapter)[st.qIndex],data=st.options[q.id];if(st.answers[q.id]||animating)return;let ok=index===data.correct;st.answers[q.id]={selected:index,correct:ok,chosen:data.choices[index]};if(ok){st.score++;st.xp+=30;burst(19);playSound('good')}else{st.xp+=8;playSound('wrong')}save();renderQuiz();const answeredCount=Object.keys(st.answers).length;if(st.stickers<Math.min(STICKERS.length,Math.floor(answeredCount*STICKERS.length/16))){slamReward(st.stickers)}else if(st.stickers===STICKERS.length&&st.qIndex===getQs(st.chapter).length-1){slamReward(STICKERS.length-1,true)}}
-function nextQuestion(){if(animating)return;if(st.qIndex<7)st.qIndex++;else{st.stage='reflect';st.qIndex=0}save();renderLesson();window.scrollTo({top:0})}
+function answerQuestion(index){let q=getQs(st.chapter)[st.qIndex],data=st.options[q.id];if(st.answers[q.id]||animating)return;let ok=index===data.correct;st.answers[q.id]={selected:index,correct:ok,chosen:data.choices[index]};if(ok){st.score++;st.xp+=30;burst(19);playSound('good')}else{st.xp+=8;playSound('wrong')}save();renderQuiz();const answeredCount=Object.keys(st.answers).length;if(st.stickers<Math.min(STICKERS.length,Math.floor(answeredCount*STICKERS.length/QUESTIONS.length))){slamReward(st.stickers)}else if(st.stickers===STICKERS.length&&st.chapter>=32&&ok&&(st.qIndex+1)%4===0){slamReward((st.qIndex+st.chapter)%STICKERS.length,true)}}
+function nextQuestion(){if(animating)return;if(st.qIndex<getQs(st.chapter).length-1)st.qIndex++;else{st.stage='reflect';st.qIndex=0}save();renderLesson();window.scrollTo({top:0})}
 function renderReflect(){let d=getDebrief(st.chapter);$('lessonMain').innerHTML=`<div class="reflect-card"><div class="game-tag">TALK IT OUT · CHAPTER ${st.chapter}</div><h2>${esc(d.title)}</h2><p>${esc(d.prompt)}</p><div class="writebox"><b style="color:#6243a0">ENGLISH SENTENCE FRAME · 문장 틀</b><div class="frame">${esc(d.frame)}<br><small>${esc(d.kr)}</small></div><textarea id="reflectText" placeholder="Write your answer using specific evidence from this chapter…"></textarea></div><div class="btnrow"><button class="btn ghost" onclick="showModel()">View a MODEL answer</button><button class="btn primary" onclick="finishChapter()">SAVE & ${!nextChapter(st.chapter)?'FINISH QUEST':'UNLOCK NEXT CHAPTER'} →</button></div><div class="teacher-sample" id="modelAnswer"><strong>One evidence-based model:</strong><br>${esc(d.sample)}</div></div>`;$('reflectText').value=st.reflect[st.chapter]||'';$('reflectText').addEventListener('input',e=>{st.reflect[st.chapter]=e.target.value;save()})}
 function showModel(){$('modelAnswer').classList.toggle('show')}
 function finishChapter(){let text=$('reflectText').value.trim();if(text.length<25){toast('Add one complete evidence-based sentence first');$('reflectText').focus();return}if(!st.chaptersDone.includes(st.chapter)){st.chaptersDone.push(st.chapter);st.xp+=50;burst(40);playSound('level')}const upcoming=nextChapter(st.chapter);st.stage='done';save();if(upcoming)continueTo(upcoming);else showView('results')}
 
 function renderAlbum(){let collected=st?.stickers||0;$('albumCount').textContent=collected+'/12';$('albumXP').textContent=st?.xp||0;$('albumRead').textContent=(st?.read.length||0)+'/'+SCENES.length;$('albumScore').textContent=(st?.score||0)+'/'+QUESTIONS.length;$('albumGrid').innerHTML=STICKERS.map((s,i)=>`<button class="album-slot ${i<collected?'unlocked':'locked'}" onclick="inspectSticker(${i})" aria-label="${i<collected?'View':'Locked'} sticker ${i+1}: ${esc(s.name)}"><img src="${s.img}" alt="${i<collected?esc(s.name):''}" /><span>${i<collected?esc(s.name):'🔒 LOCKED'}</span></button>`).join('')}
 function inspectSticker(i){if(!st||i>=st.stickers){toast('Answer more MAP questions to unlock!');return}let ov=$('rewardOverlay');let img=document.createElement('img');img.className='reward-image';img.src=STICKERS[i].img;img.style.left='50%';img.style.top='47%';img.style.transform='translate(-50%,-50%)';ov.append(img);ov.classList.add('active');$('rewardCopy').textContent=STICKERS[i].name;ov.style.pointerEvents='auto';ov.onclick=()=>{ov.classList.remove('active');img.remove();ov.onclick=null;ov.style.pointerEvents='none'}}
-function renderResults(){if(!st){home();return}let chapters=CHAPTERS.map(c=>{let qs=getQs(c),right=qs.reduce((a,q)=>a+(st.answers[q.id]?.correct?1:0),0);return `<div><div class="eyebrow">CHAPTER ${c}</div><strong>${qs.some(q=>st.answers[q.id]) ? right+'/'+qs.length : '—'}</strong><div style="color:#cbd9f4">MAP accuracy</div></div>`}).join('');let accuracy=st.score/Math.max(1,Object.keys(st.answers).length);let grade=accuracy>=.875?'GOATED · HIGH MASTERY':accuracy>=.6875?'BIG W · STRONG READER':accuracy>=.5?'LEVELING UP · GOOD PROGRESS':'BRAVE READER · KEEP PRACTICING';$('resultsMain').innerHTML=`<div class="eyebrow">QUEST SUMMARY</div><h1>IAN, YOU COOKED! 🚀</h1><div class="results-score">${st.score}<span style="color:#9bc6ef;font-size:25px"> / ${Object.keys(st.answers).length}</span></div><p><strong>${esc(grade)}</strong> · You decoded perspectives, followed characters’ choices, and used evidence to explain your thinking.</p><div class="stats" style="max-width:700px;margin:25px auto"><div class="stat"><strong>${st.xp}</strong><span>GLOW XP</span></div><div class="stat"><strong>${st.stickers}/12</strong><span>STICKERS</span></div><div class="stat"><strong>${st.read.length}/${SCENES.length}</strong><span>READING SCENES</span></div><div class="stat"><strong>${st.miniDone.length}/${CHAPTERS.length}</strong><span>MISSIONS</span></div></div><div class="score-details">${chapters}</div><div class="btnrow" style="justify-content:center"><button class="btn primary" onclick="navigate('album')">✦ OPEN MY STICKER ALBUM</button><button class="btn secondary" onclick="downloadReport()">↓ DOWNLOAD MY LEARNING REPORT</button><button class="btn ghost" onclick="startNew()">↻ REPLAY • NEW ANSWER ORDER</button><button class="btn ghost" onclick="window.print()">⎙ PRINT SUMMARY</button></div><p style="font-size:12px;color:#94abd7">A single attempt is practice, not a diagnostic reading score. Review explanations and talk through the hardest questions with your teacher.</p>`}
+function renderResults(){if(!st){home();return}let chapters=CHAPTERS.map(c=>{let qs=getQs(c),right=qs.reduce((a,q)=>a+(st.answers[q.id]?.correct?1:0),0);return `<div><div class="eyebrow">CHAPTER ${c}</div><strong>${qs.some(q=>st.answers[q.id]) ? right+'/'+qs.length : '—'}</strong><div style="color:#cbd9f4">MAP accuracy</div></div>`}).join('');let accuracy=st.score/Math.max(1,Object.keys(st.answers).length);let grade=accuracy>=.875?'GOATED · HIGH MASTERY':accuracy>=.6875?'BIG W · STRONG READER':accuracy>=.5?'LEVELING UP · GOOD PROGRESS':'BRAVE READER · KEEP PRACTICING';$('resultsMain').innerHTML=`<div class="eyebrow">QUEST SUMMARY</div><h1>IAN, YOU COOKED! 🚀</h1><div class="results-score">${st.score}<span style="color:#9bc6ef;font-size:25px"> / ${Object.keys(st.answers).length}</span></div><p><strong>${esc(grade)}</strong> · You decoded perspectives, followed characters’ choices, and used evidence to explain your thinking.</p><div class="stats" style="max-width:700px;margin:25px auto"><div class="stat"><strong>${st.xp}</strong><span>GLOW XP</span></div><div class="stat"><strong>${st.stickers}/12</strong><span>STICKERS</span></div><div class="stat"><strong>${st.read.length}/${SCENES.length}</strong><span>READING SCENES</span></div><div class="stat"><strong>${st.miniDone.length}/${CHAPTERS.length}</strong><span>MISSIONS</span></div></div><div class="score-details">${chapters}</div><div class="btnrow" style="justify-content:center"><button class="btn primary" onclick="navigate('album')">✦ OPEN MY STICKER ALBUM</button><button class="btn secondary" onclick="downloadReport()">↓ DOWNLOAD MY LEARNING REPORT</button><button class="btn ghost" onclick="startNew()">↻ REPLAY • NEW ANSWER ORDER</button><button class="btn ghost" onclick="window.print()">⎙ PRINT SUMMARY</button></div><p style="font-size:12px;color:#94abd7">MAP-style practice builds skills but is not an official NWEA assessment or diagnostic reading score. Review explanations and talk through the hardest questions with your teacher.</p>`}
 function downloadReport(){if(!st)return;let lines=['IAN — TIGER CODE: THE STARLIGHT TRIALS','When You Trap a Tiger',`Score: ${st.score}/${Object.keys(st.answers).length} | XP: ${st.xp} | Stickers: ${st.stickers}/12`,'',...QUESTIONS.map((q,i)=>{let r=st.answers[q.id];return `${i+1}. [Ch ${q.ch}] ${q.q}\n   Student: ${r?.chosen||'(unanswered)'}\n   Best: ${q.choices[0]}\n   ${r?(r.correct?'✓ Correct':'✗ Review'):'Not attempted'}`}),'',...CHAPTERS.map(c=>`CHAPTER ${c} WRITING\n${st.reflect[c]||'(not submitted)'}\n`),'NOTES',...SCENES.map((s,i)=>`Ch ${s.ch} ${s.title}: ${st.notes['scene-'+s.ch+'-'+getScenes(s.ch).indexOf(s)]||''}`)];let txt=lines.join('\n');let url=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));let link=document.createElement('a');link.href=url;link.download='Ian_Tiger_Code_Learning_Report.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function burst(n=35){let root=$('particles');let colors=['#60ecff','#ffc861','#f76bf5','#63f7ca','#fff'];for(let i=0;i<n;i++){let e=document.createElement('span');e.className='particle';e.style.setProperty('--color',colors[i%colors.length]);e.style.setProperty('--dur',(0.8+Math.random()*.7)+'s');e.style.setProperty('--tx',((Math.random()-.5)*Math.min(900,innerWidth))+'px');e.style.setProperty('--ty',((Math.random()-.5)*650)+'px');root.appendChild(e);e.addEventListener('animationend',()=>e.remove())}}
 function toast(text){let old=document.querySelector('.toast');if(old)old.remove();let el=document.createElement('div');el.className='toast';el.textContent=text;document.body.append(el);setTimeout(()=>el.remove(),2100)}
@@ -401,13 +466,80 @@ async function slamReward(i,replay=false){if(animating)return;animating=true;let
 function playSound(type){if(muted)return;try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();let pitches=type==='level'?[392,523,659,988]:type==='good'?[523,784]:[190,170];pitches.forEach((f,j)=>{let o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime+j*.085;o.type=type==='wrong'?'sine':'triangle';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.00001,t);g.gain.exponentialRampToValueAtTime(.045,t+.014);g.gain.exponentialRampToValueAtTime(.00001,t+.18);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
 function seedStars(){let root=$('stars');for(let i=0;i<85;i++){let s=document.createElement('div');s.className='star';let size=Math.random()*2.1+.7;s.style.width=size+'px';s.style.height=size+'px';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.setProperty('--dur',(2.2+Math.random()*4)+'s');s.style.setProperty('--delay',(-Math.random()*5)+'s');root.append(s)}}
 function audit(){
- if(!CHAPTERS.every(ch=>getScenes(ch).length>0 && chapterQuestions(ch).length===8 && getMission(ch) && getDebrief(ch))) throw Error('Incomplete chapter dataset');
+ if(!CHAPTERS.every(ch=>getScenes(ch).length>0 && chapterQuestions(ch).length===(ch>=32?12:8) && getMission(ch) && getDebrief(ch))) throw Error('Incomplete chapter dataset');
  QUESTIONS.forEach(q=>{const counts=q.choices.map(choice=>[...choice].length);if(counts.length!==4 || counts.some(n=>n!==counts[0])) throw Error('Character count mismatch '+q.id)});
 }
 
 $('startBtn').onclick=()=>{$('chapterPickerTitle').scrollIntoView({behavior:'smooth',block:'start'})};$('resumeBtn').onclick=resume;$('homeLogo').onclick=home;$('navHome').onclick=home;$('navAlbum').onclick=()=>navigate('album');$('navGuide').onclick=()=>navigate('guide');$('soundToggle').onclick=()=>{muted=!muted;localStorage.setItem(SOUND_KEY,muted?'no':'yes');refreshTop();if(!muted)playSound('good')};$('albumBack').onclick=backNav;$('guideBack').onclick=backNav;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view==='album')backNav()});
-seedStars();audit();refreshTop();renderHome();loadSiteReading();
+seedStars();refreshTop();$('chapterCards').innerHTML='<div class="glass" style="padding:22px">Connecting to the chapter library… ✦</div>';
+
+let masteryReady=false;
+async function loadMasteryAndReading(){
+ const status=$('readingFileStatus');
+ status.textContent='✦ Connecting to the verified Chapter 32–33 mastery pack…';
+ try{
+  const [a,b]=await Promise.all([
+   fetch('./resources/ch32-33-enrichment.json',{cache:'no-cache'}),
+   fetch('./resources/ch32-33-map-questions.json',{cache:'no-cache'})
+  ]);
+  if(!a.ok||!b.ok)throw Error('Chapter mastery resource unavailable');
+  const lesson=await a.json(),deck=await b.json();
+  if(lesson.format!=='ian-tiger-mastery-32-33-v1'||deck.format!=='ian-tiger-mastery-map-questions-v1')throw Error('Resource schema mismatch');
+  if(lesson.scenes.filter(x=>x.ch===32).length!==6||lesson.scenes.filter(x=>x.ch===33).length!==5||deck.questions.length!==24)throw Error('Unexpected chapter item counts');
+  deck.questions.forEach(q=>{
+   if(q.choices.length!==4||new Set(q.choices.map(x=>Array.from(x).length)).size!==1||q.correct!==0)throw Error('Question audit failed: '+q.id);
+  });
+  const replaceChapter=(arr,ch,items)=>{const idx=arr.findIndex(x=>x.ch===ch);if(idx<0)throw Error('Old chapter not found '+ch);arr.splice(idx,arr.filter(x=>x.ch===ch).length,...items)};
+  replaceChapter(SCENES,32,lesson.scenes.filter(x=>x.ch===32));
+  SCENES.push(...lesson.scenes.filter(x=>x.ch===33));
+  replaceChapter(QUESTIONS,32,deck.questions.filter(x=>x.ch===32));
+  QUESTIONS.push(...deck.questions.filter(x=>x.ch===33));
+  replaceChapter(MINIGAMES,32,lesson.missions.filter(x=>x.ch===32));
+  MINIGAMES.push(...lesson.missions.filter(x=>x.ch===33));
+  replaceChapter(DEBRIEFS,32,lesson.debriefs.filter(x=>x.ch===32));
+  DEBRIEFS.push(...lesson.debriefs.filter(x=>x.ch===33));
+  WORDLABS=lesson.wordlabs;
+  // Migration: Old chapter 32 included material from chapter 33 and had only eight questions.
+  // Preserve 30/31 work, existing stickers, and XP; retire misaligned old chapter-32 answers.
+  if(!localStorage.getItem('ian-tiger-mastery-migrated-v1')){
+   if(st){
+    Object.keys(st.answers).filter(k=>/^Q(1[7-9]|2[0-4])$/.test(k)).forEach(k=>delete st.answers[k]);
+    Object.keys(st.options).filter(k=>/^Q(1[7-9]|2[0-4])$/.test(k)).forEach(k=>delete st.options[k]);
+    delete st.questionOrder[32];
+    st.score=Object.values(st.answers).filter(v=>v.correct).length;
+    st.miniDone=st.miniDone.filter(ch=>ch!==32);
+    st.chaptersDone=st.chaptersDone.filter(ch=>ch!==32);
+    st.read=st.read.filter(k=>!k.startsWith('scene-32-'));
+    if(st.chapter===32){
+      if(st.stage==='read'&&st.sceneIndex===5){st.chapter=33;st.sceneIndex=2;st.stage='read';}
+      else if(st.stage==='read'&&st.sceneIndex===4){st.sceneIndex=5;}
+      else if(st.stage!=='read'){st.stage='read';st.sceneIndex=0;st.qIndex=0;}
+    }
+   }
+   if(chapterPositions[32]){
+    if(chapterPositions[32].stage==='read'&&chapterPositions[32].sceneIndex===5){
+      chapterPositions[33]={stage:'read',sceneIndex:2,qIndex:0};
+      if(lastLocation?.chapter===32)setLastLocation(33);
+    }
+    chapterPositions[32]={stage:'read',sceneIndex:0,qIndex:0};
+   }
+   try{localStorage.setItem('ian-tiger-mastery-migrated-v1','yes')}catch(e){}
+   if(st)save();
+  }
+  audit();
+  masteryReady=true;
+  renderHome();refreshTop();
+  await loadSiteReading(true);
+  status.textContent='✓ Verified original reading connected · Chapters 29–33 · +24 MAP challenges · 12 word puzzles';
+ }catch(err){
+  console.error('Chapter mastery could not start:',err);
+  status.textContent='⚠ Mastery resources could not be loaded. Refresh the page to retry. No uploads required.';
+  $('chapterCards').innerHTML='<p class="glass" style="padding:20px">The chapter library is temporarily unavailable. Reload the page; your previous progress is stored on this device.</p>';
+ }
+}
+
+loadMasteryAndReading();
 </script>
 </body>
 </html>
