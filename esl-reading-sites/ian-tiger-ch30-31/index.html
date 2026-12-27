@@ -101,6 +101,53 @@ body.book-reading .story-layout {display: block; margin: 0 auto; max-width: 1216
 .wordlab-tip{background:#362753;border-left:4px solid #ffd477;padding:13px 15px;border-radius:11px;font-size:14px;color:#fff1ce;margin:15px 0}
 .wordlab-toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
 .wordlab-status{font-weight:900;color:#a4fbe5}
+
+/* Optional, student-initiated literary insights. No changes to the story text. */
+.story-sheet .prose .insight-term{
+ display:inline;position:relative;font:inherit;line-height:inherit;letter-spacing:inherit;
+ font-weight:inherit;font-style:inherit;color:inherit;text-align:inherit;
+ margin:0;padding:0 0 1px;background:transparent;border:0;border-radius:0;
+ border-bottom:2px dotted #252525;vertical-align:baseline;cursor:pointer;
+ text-decoration:none;text-underline-offset:3px;box-shadow:none;
+}
+.story-sheet .prose .insight-term:hover{background:#fff0af;box-shadow:0 1px 0 #e8b846}
+.story-sheet .prose .insight-term:focus-visible{outline:2px solid #4657a4;outline-offset:3px;background:#fff0af}
+.insight-shade{position:fixed;inset:0;background:#11172b49;z-index:1090}
+.insight-shade[hidden],.insight-popover[hidden]{display:none!important}
+.insight-popover{
+ position:fixed;z-index:1100;box-sizing:border-box;width:min(425px,calc(100vw - 24px));
+ max-height:min(82vh,720px);overflow:auto;background:#fffefa;color:#1e2d45;
+ border:1px solid #c2b9c0;border-radius:18px;box-shadow:0 22px 66px #15162c67,0 0 0 2px #fff;
+ padding:21px;font:15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;
+ animation:insightReveal .22s ease-out both;
+}
+@keyframes insightReveal{from{transform:translateY(8px) scale(.97);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+.insight-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px}
+.insight-type{font-size:10px;letter-spacing:.13em;font-weight:950;color:#5c3a9b;text-transform:uppercase}
+.insight-close{background:#f1eefa;border:1px solid #e3d8ed;color:#38314c;border-radius:11px;width:33px;height:33px;line-height:1;padding:0;display:grid;place-items:center;font-size:19px}
+.insight-popover h3{color:#181b3c;font-size:clamp(18px,3vw,23px);line-height:1.18;margin:4px 0 11px;font-weight:900;letter-spacing:-.035em}
+.insight-definition{font-weight:800;font-size:15px;line-height:1.48;margin:0 0 11px;color:#243149}
+.insight-deep{background:#f2f8fe;border-left:4px solid #8bb6ef;border-radius:9px;padding:12px 13px;color:#2b354a;font-size:14px;line-height:1.5;margin:0 0 11px}
+.insight-deep strong{display:block;font-size:11px;letter-spacing:.07em;color:#46649d;margin-bottom:3px}
+.insight-ko{padding:10px 12px;border:1px solid #eadbec;border-radius:10px;background:#fff7fd;color:#554267;font-size:13px;margin-bottom:12px;line-height:1.5}
+.insight-ko strong{color:#8d4888}
+.insight-quiz{border-top:1px solid #e5e0e7;margin-top:12px;padding-top:11px}
+.insight-quiz h4{margin:0 0 10px;font-size:14px;line-height:1.35;color:#242849}
+.insight-quiz .insight-pick{display:block;width:100%;padding:11px 12px;margin:8px 0;border-radius:10px;border:1px solid #bbb8d2;background:#fcfaff;color:#303148;text-align:left;font-weight:700;cursor:pointer;font-size:13px}
+.insight-quiz .insight-pick:hover{border-color:#7462c0;background:#f2edff}
+.insight-quiz .insight-pick.correct{border-color:#479b78;background:#e6fff1}
+.insight-quiz .insight-pick.wrong{border-color:#be6872;background:#fff0f0}
+.insight-quiz .insight-pick:disabled{opacity:1;cursor:default}
+.insight-feedback{margin-top:10px;color:#356052;background:#eafff3;padding:10px;border-radius:8px;font-size:13px;font-weight:700}
+.insight-popover .insight-done{background:#282a4e;color:#fff;border:0;border-radius:10px;padding:11px 14px;font-weight:900;cursor:pointer;margin-top:7px;width:100%}
+.insight-popover .insight-done:hover{background:#47417f}
+@media(max-width:650px){
+ .insight-popover{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%;max-height:min(79svh,700px);border-radius:22px 22px 0 0;padding:19px 20px 27px;box-shadow:0 -15px 50px #1b173a5c}
+ .insight-shade{background:#11132b60}
+ .insight-popover h3{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){.insight-popover{animation:none}}
+
 </style>
 </head>
 <body>
@@ -379,12 +426,156 @@ $('readingFile').onchange = async event => {
  if(view==='lesson' && st?.stage==='read') renderLesson();
  toast(rejected.length?'Could not open '+rejected.join(', '):'Chapter text loaded');
 };
+
+// Subtle inline reading support for Chapters 31–32; the book's text stays unchanged.
+let INLINE_INSIGHTS=[];
+let currentInlineInsights=[];
+let activeInsightAnchor=null;
+let insightShade=null;
+let insightCard=null;
+async function loadInlineInsights(){
+ try{
+  const response=await fetch('./resources/inline-reading-insights.json?v=1',{cache:'no-cache'});
+  if(!response.ok)throw Error('Inline insights HTTP '+response.status);
+  const pack=await response.json();
+  if(pack.format!=='ian-tiger-inline-insights-v1'||!Array.isArray(pack.annotations))throw Error('Invalid inline insight file');
+  INLINE_INSIGHTS=pack.annotations;
+  if(view==='lesson'&&st?.stage==='read'&&readingPages[st.chapter])annotateCurrentReading();
+ }catch(err){console.warn('Optional reading insights unavailable:',err.message||err)}
+}
+function annotateCurrentReading(){
+ const container=$('storyProse');
+ if(!container||!st||!Array.isArray(INLINE_INSIGHTS)||!INLINE_INSIGHTS.length)return;
+ if(container.dataset.insightsReady==='yes')return;
+ const entries=INLINE_INSIGHTS.filter(x=>x.ch===st.chapter&&x.part===st.sceneIndex+1);
+ if(!entries.length)return;
+ closeReadingInsight(false);
+ let annotated=0;
+ entries.forEach((item,i)=>{
+  // Each target phrase is validated against this exact chapter reading scene.
+  // Decorate one existing text node; never paraphrase or replace the novel.
+  const walker=document.createTreeWalker(container,NodeFilter.SHOW_TEXT);
+  let node;
+  while((node=walker.nextNode())){
+   if(node.parentElement?.closest('.insight-term'))continue;
+   const pos=node.nodeValue.indexOf(item.phrase);
+   if(pos<0)continue;
+   const frag=document.createDocumentFragment();
+   const before=node.nodeValue.slice(0,pos),after=node.nodeValue.slice(pos+item.phrase.length);
+   if(before)frag.append(document.createTextNode(before));
+   const button=document.createElement('button');
+   button.type='button';
+   button.className='insight-term';
+   button.textContent=item.phrase;
+   button.setAttribute('aria-label','Explore phrase: '+item.phrase);
+   button.setAttribute('aria-haspopup','dialog');
+   button.setAttribute('aria-expanded','false');
+   button.title='Click to decode this phrase';
+   button.addEventListener('click',event=>{
+    event.stopPropagation();
+    openReadingInsight(item,button);
+   });
+   frag.append(button);
+   if(after)frag.append(document.createTextNode(after));
+   node.parentNode.replaceChild(frag,node);
+   annotated++;
+   break;
+  }
+ });
+ container.dataset.insightsReady='yes';
+ if(annotated!==entries.length)console.warn('Some optional insights could not be placed:',{chapter:st.chapter,readingPart:st.sceneIndex+1,found:annotated,expected:entries.length});
+}
+function getReadingInsightPopup(){
+ if(insightCard)return insightCard;
+ insightShade=document.createElement('div');
+ insightShade.className='insight-shade';
+ insightShade.hidden=true;
+ insightShade.addEventListener('click',()=>closeReadingInsight());
+ document.body.append(insightShade);
+ insightCard=document.createElement('section');
+ insightCard.id='reading-insight-popup';
+ insightCard.className='insight-popover';
+ insightCard.setAttribute('role','dialog');
+ insightCard.setAttribute('aria-label','Decode the reading');
+ insightCard.setAttribute('aria-modal','false');
+ insightCard.hidden=true;
+ insightCard.innerHTML='<div class="insight-top"><span class="insight-type"></span><button class="insight-close" type="button" aria-label="Close explanation">×</button></div>'+
+ '<h3 class="insight-heading"></h3><p class="insight-definition"></p><div class="insight-deep"><strong>🧠 THE DEEPER MEANING</strong><div class="insight-deep-text"></div></div>'+
+ '<div class="insight-ko"><strong>🇰🇷 Korean bridge:</strong> <span></span></div><div class="insight-quiz" hidden></div>'+
+ '<button class="insight-done" type="button">✓ GOT IT · KEEP READING</button>';
+ document.body.append(insightCard);
+ insightCard.querySelector('.insight-close').addEventListener('click',()=>closeReadingInsight());
+ insightCard.querySelector('.insight-done').addEventListener('click',()=>closeReadingInsight());
+ document.addEventListener('pointerdown',event=>{
+  if(insightCard&&!insightCard.hidden&&!insightCard.contains(event.target)&&!event.target.closest?.('.insight-term'))closeReadingInsight(false);
+ });
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&insightCard&&!insightCard.hidden){event.preventDefault();closeReadingInsight()}
+ });
+ window.addEventListener('resize',()=>{if(insightCard&&!insightCard.hidden&&activeInsightAnchor)positionReadingInsight(activeInsightAnchor)});
+ window.addEventListener('scroll',()=>{if(insightCard&&!insightCard.hidden&&window.innerWidth>650)closeReadingInsight(false)},{passive:true});
+ return insightCard;
+}
+function closeReadingInsight(returnFocus=true){
+ if(!insightCard)return;
+ const anchor=activeInsightAnchor;
+ insightCard.hidden=true;
+ if(insightShade)insightShade.hidden=true;
+ if(anchor){anchor.setAttribute('aria-expanded','false');if(returnFocus&&anchor.isConnected)anchor.focus({preventScroll:true})}
+ activeInsightAnchor=null;
+}
+function positionReadingInsight(button){
+ if(!insightCard)return;
+ if(window.innerWidth<=650){insightCard.style.left='0px';insightCard.style.top='auto';return;}
+ const r=button.getBoundingClientRect();
+ const width=insightCard.offsetWidth,height=insightCard.offsetHeight;
+ const left=Math.min(window.innerWidth-width-12,Math.max(12,r.left+r.width/2-width/2));
+ const below=r.bottom+12;
+ const top=(below+height<=window.innerHeight-14)?below:Math.max(12,r.top-height-12);
+ insightCard.style.left=left+'px';
+ insightCard.style.top=top+'px';
+}
+function openReadingInsight(item,button){
+ const card=getReadingInsightPopup();
+ if(activeInsightAnchor)activeInsightAnchor.setAttribute('aria-expanded','false');
+ activeInsightAnchor=button;
+ button.setAttribute('aria-expanded','true');
+ card.querySelector('.insight-type').textContent='✦ '+item.kind+' · IAN DECODE MODE';
+ card.querySelector('.insight-heading').textContent=item.title;
+ card.querySelector('.insight-definition').textContent=item.meaning;
+ card.querySelector('.insight-deep-text').textContent=item.deep;
+ card.querySelector('.insight-ko span').textContent=item.ko;
+ const box=card.querySelector('.insight-quiz');
+ box.textContent='';
+ box.hidden=!item.quiz;
+ if(item.quiz){
+  const title=document.createElement('h4');
+  title.textContent='⚡ QUICK CHECK · '+item.quiz.question;box.append(title);
+  item.quiz.choices.forEach((choice,j)=>{
+   const option=document.createElement('button');option.className='insight-pick';option.type='button';
+   option.textContent=(j===0?'A. ':'B. ')+choice;
+   option.addEventListener('click',()=>{
+    const right=j===item.quiz.answer;
+    const buttons=box.querySelectorAll('.insight-pick');
+    buttons.forEach((b,n)=>{b.disabled=true;b.classList.toggle('correct',n===item.quiz.answer);b.classList.toggle('wrong',n===j&&!right)});
+    const msg=document.createElement('div');msg.className='insight-feedback';
+    msg.textContent=(right?'💥 BIG W! ':'✨ NEW CLUE UNLOCKED: ')+item.quiz.explain;
+    box.append(msg);positionReadingInsight(button);
+  });box.append(option);
+  });
+ }
+ card.hidden=false;
+ insightShade.hidden=window.innerWidth>650;
+ positionReadingInsight(button);
+ card.querySelector('.insight-close').focus({preventScroll:true});
+}
+
 function renderReading(){let cards=getScenes(st.chapter),local=st.sceneIndex,scene=cards[local];
  if (!readingPages[st.chapter]) {
   $('lessonMain').innerHTML = `<article class="story-sheet"><h2>Connecting to Chapter ${st.chapter}…</h2><p>The original reading is stored on this website. No file upload is necessary.</p><button class="reader-button" onclick="loadSiteReading(true)">↻ Refresh the reading library</button></article>`;
   return;
  }
-let id=`scene-${st.chapter}-${local}`;let hasRead=st.read.includes(id);if(!hasRead){st.read.push(id);st.xp+=8;save()}$('lessonMain').innerHTML=`<article class="story-sheet" aria-label="Chapter ${st.chapter}, reading page ${local+1}"><div class="prose" id="storyProse">${readingPages[st.chapter][local]}</div><footer class="reader-footer"><p class="reader-location">Chapter ${st.chapter} · Reading page ${local+1} of ${cards.length}</p><div class="story-actions"><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="reader-button" onclick="readAloud()">Read aloud</button><button class="reader-button" onclick="resizeReading(-0.08)" aria-label="Reduce reading text size">A−</button><button class="reader-button" onclick="resizeReading(0.08)" aria-label="Increase reading text size">A+</button></div><div style="display:flex;gap:9px;flex-wrap:wrap"><button class="reader-button" ${local===0?'disabled':''} onclick="prevScene()">← Previous</button><button class="reader-button" onclick="nextScene()">${local===cards.length-1?'Start Decoder Mission →':'Next page →'}</button></div></div></footer><details class="reading-support" ${st.chapter>=32?"open":""}><summary>✨ WORD POWER · Korean bridge · discussion and notes</summary><div class="insight korean"><strong>${esc(scene.coach)}</strong><p>${esc(scene.coachText)}</p></div><div class="insight" style="background:#fffaf1;border-left-color:#d5a647"><strong>VOCAB CODE · 한국어 힌트</strong><div class="vocabrow">${scene.vocab.map((v,j)=>`<button class="vocabchip" onclick="showVocab(${j})" title="Show the meaning">${esc(v[0])} <span>✦</span></button>`).join('')}</div><div class="vocabdetail" id="vocabDetail"></div></div><div class="promptbox"><strong>⚡ STOP • THINK • TALK</strong><p>${esc(scene.prompt)}</p></div><label for="sceneNote" style="font-size:12px;font-weight:900;display:block;margin-top:18px;color:#6573a1">IAN'S THINKING NOTES · optional</label><textarea id="sceneNote" class="notearea" placeholder="One clue I noticed… / 내 생각은…"></textarea></details>${st.chapter>=32?'<div class="source-verified">✧ VERIFIED ORIGINAL TEXT · '+(st.chapter===32?'CH32':'CH33')+' · '+(local+1)+'/'+cards.length+' · '+(st.chapter===32?'PDF p. 158–162':'PDF p. 163–165')+'</div>':''}</article>`;$('sceneNote').value=st.notes[id]||'';$('sceneNote').addEventListener('input',e=>{st.notes[id]=e.target.value;save()});window.showVocab=j=>{let v=scene.vocab[j];let box=$('vocabDetail');box.innerHTML=`<strong>${esc(v[0])}</strong> · ${esc(v[1])}<br>${esc(v[2])}`;box.classList.add('show')};document.querySelectorAll('.vocabchip').forEach((b,i)=>b.addEventListener('click',()=>showVocab(i)));}
+let id=`scene-${st.chapter}-${local}`;let hasRead=st.read.includes(id);if(!hasRead){st.read.push(id);st.xp+=8;save()}$('lessonMain').innerHTML=`<article class="story-sheet" aria-label="Chapter ${st.chapter}, reading page ${local+1}"><div class="prose" id="storyProse">${readingPages[st.chapter][local]}</div><footer class="reader-footer"><p class="reader-location">Chapter ${st.chapter} · Reading page ${local+1} of ${cards.length}</p><div class="story-actions"><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="reader-button" onclick="readAloud()">Read aloud</button><button class="reader-button" onclick="resizeReading(-0.08)" aria-label="Reduce reading text size">A−</button><button class="reader-button" onclick="resizeReading(0.08)" aria-label="Increase reading text size">A+</button></div><div style="display:flex;gap:9px;flex-wrap:wrap"><button class="reader-button" ${local===0?'disabled':''} onclick="prevScene()">← Previous</button><button class="reader-button" onclick="nextScene()">${local===cards.length-1?'Start Decoder Mission →':'Next page →'}</button></div></div></footer><details class="reading-support" ${st.chapter>=32?"open":""}><summary>✨ WORD POWER · Korean bridge · discussion and notes</summary><div class="insight korean"><strong>${esc(scene.coach)}</strong><p>${esc(scene.coachText)}</p></div><div class="insight" style="background:#fffaf1;border-left-color:#d5a647"><strong>VOCAB CODE · 한국어 힌트</strong><div class="vocabrow">${scene.vocab.map((v,j)=>`<button class="vocabchip" onclick="showVocab(${j})" title="Show the meaning">${esc(v[0])} <span>✦</span></button>`).join('')}</div><div class="vocabdetail" id="vocabDetail"></div></div><div class="promptbox"><strong>⚡ STOP • THINK • TALK</strong><p>${esc(scene.prompt)}</p></div><label for="sceneNote" style="font-size:12px;font-weight:900;display:block;margin-top:18px;color:#6573a1">IAN'S THINKING NOTES · optional</label><textarea id="sceneNote" class="notearea" placeholder="One clue I noticed… / 내 생각은…"></textarea></details>${st.chapter>=32?'<div class="source-verified">✧ VERIFIED ORIGINAL TEXT · '+(st.chapter===32?'CH32':'CH33')+' · '+(local+1)+'/'+cards.length+' · '+(st.chapter===32?'PDF p. 158–162':'PDF p. 163–165')+'</div>':''}</article>`;$('sceneNote').value=st.notes[id]||'';$('sceneNote').addEventListener('input',e=>{st.notes[id]=e.target.value;save()});window.showVocab=j=>{let v=scene.vocab[j];let box=$('vocabDetail');box.innerHTML=`<strong>${esc(v[0])}</strong> · ${esc(v[1])}<br>${esc(v[2])}`;box.classList.add('show')};document.querySelectorAll('.vocabchip').forEach((b,i)=>b.addEventListener('click',()=>showVocab(i)));annotateCurrentReading();}
 function prevScene(){if(st.sceneIndex>0){st.sceneIndex--;save();renderLesson();window.scrollTo({top:0})}}
 function nextScene(){stopSpeech();save();if(st.sceneIndex<getScenes(st.chapter).length-1){st.sceneIndex++}else{st.stage=WORDLABS[st.chapter]?'wordlab':'mission';st.lastMini=null}save();renderLesson();window.scrollTo({top:0})}
 function readAloud(){if(!('speechSynthesis' in window)){toast('Read-aloud is not supported here');return}stopSpeech();let text=$('storyProse')?.innerText;if(!text)return;const utt=new SpeechSynthesisUtterance(text);utt.lang='en-US';utt.rate=.88;utt.pitch=1;window.speechSynthesis.speak(utt)}function stopSpeech(){if('speechSynthesis' in window)window.speechSynthesis.cancel()}
@@ -531,7 +722,8 @@ async function loadMasteryAndReading(){
   masteryReady=true;
   renderHome();refreshTop();
   await loadSiteReading(true);
-  status.textContent='✓ Verified original reading connected · Chapters 29–33 · +24 MAP challenges · 12 word puzzles';
+  await loadInlineInsights();
+  status.textContent='✓ Original reading ready · Chapters 31–32 have optional dotted-underline language insights';
  }catch(err){
   console.error('Chapter mastery could not start:',err);
   status.textContent='⚠ Mastery resources could not be loaded. Refresh the page to retry. No uploads required.';
