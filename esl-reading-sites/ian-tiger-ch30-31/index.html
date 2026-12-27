@@ -94,14 +94,23 @@ body.book-reading .story-layout {display: block; margin: 0 auto; max-width: 1216
 <div id="app">
  <header class="topbar"><button class="logo" id="homeLogo" aria-label="Go to Tiger Code home">TIGER <b>CODE</b><small>THE STARLIGHT TRIALS · IAN</small></button><nav class="toplinks" aria-label="Main navigation"><button class="tinybtn" id="navHome">⌂ Home</button><button class="tinybtn" id="navAlbum">✦ Sticker Book</button><button class="tinybtn" id="navGuide">? How to play</button><button class="tinybtn" id="soundToggle" aria-pressed="false">♫ Sound: off</button></nav></header>
  <section id="screen-home" class="screen active" aria-label="Welcome">
-   <div class="hero"><div class="hero-core"><div class="eyebrow">READING QUEST</div><h1>TIGER<br><span>CODE</span></h1><div class="eyebrow" style="font-size:15px;color:#ffd983">THE STARLIGHT TRIALS // IAN'S EDITION</div><p>Read the original story, decode what characters mean, and prove your thinking. Collect <strong>Ian's original Gen Alpha stickers</strong> to earn—each one SLAMS onto the screen, then rockets into the sticker book.</p><div class="pills"><span class="pill">📖 Read + annotate</span><span class="pill gold">🧠 Deep inference</span><span class="pill pink">🇰🇷 Korean language bridges</span><span class="pill">🎤 Explain your thinking</span><span class="pill gold">💥 Sticker slam → zoom</span></div><div class="btnrow"><button id="startBtn" class="btn primary">▶ Launch New Quest</button><button id="resumeBtn" class="btn secondary" style="display:none">↻ Continue Quest</button></div><p style="font-size:12px;color:#8da3cb;margin-top:20px">Works offline • Autosaves on this device • Load your private chapter text</p></div>
+   <div class="hero"><div class="hero-core"><div class="eyebrow">READING QUEST</div><h1>TIGER<br><span>CODE</span></h1><div class="eyebrow" style="font-size:15px;color:#ffd983">THE STARLIGHT TRIALS // IAN'S EDITION</div><p>Read the original story, decode what characters mean, and prove your thinking. Collect <strong>Ian's original Gen Alpha stickers</strong> to earn—each one SLAMS onto the screen, then rockets into the sticker book.</p><div class="pills"><span class="pill">📖 Read + annotate</span><span class="pill gold">🧠 Deep inference</span><span class="pill pink">🇰🇷 Korean language bridges</span><span class="pill">🎤 Explain your thinking</span><span class="pill gold">💥 Sticker slam → zoom</span></div><div class="btnrow"><button id="startBtn" class="btn primary">▶ Launch New Quest</button><button id="resumeBtn" class="btn secondary" style="display:none">↻ Continue Quest</button></div><p style="font-size:12px;color:#8da3cb;margin-top:20px">Original reading loads automatically • Autosaves on this device • No manual upload</p></div>
     <div class="glass sticker-wall"><header><div><div class="eyebrow">UNLOCKABLE ART</div><h2>IAN'S STICKER VAULT</h2></div><span style="font-size:26px">🏆</span></header><div class="sticker-preview" id="homeStickerPreview"></div><div class="sticker-caption">GOATED • BIG W • AURA +100 • IAN COOKED • LEVEL UP & more</div></div></div>
    <div class="glass" style="padding:20px;margin-top:18px">
-<p id="readingFileStatus" role="status">Load Ian’s chapter text files to read. Each file stays in this browser tab.</p>
-<button class="btn ghost" onclick="chooseReading()">Load chapter text</button>
+<p id="readingFileStatus" role="status">Connecting to Ian’s original chapter reading library…</p>
+<button class="btn ghost" onclick="loadSiteReading(true)">↻ Refresh reading library</button> <button class="btn ghost" onclick="openBonus29()">📖 Read Chapter 29</button>
 <a class="btn ghost" href="../">Reading Quest Studio</a>
 </div>
 <div class="chapter-grid" id="chapterCards"></div>
+ </section>
+ <section id="screen-bonus29" class="screen" aria-label="Chapter 29 original reading">
+   <div class="glass" style="padding:26px;margin-top:22px">
+     <div class="eyebrow">ORIGINAL BOOK TEXT • CHAPTER 29</div>
+     <h1 style="font-size:clamp(30px,5vw,52px);margin:10px 0 16px;color:#78f0ff">THE LUNCH THAT CHANGES</h1>
+     <p style="color:#b6c9ec">Read the full original Chapter 29 here before your next Tiger Code mission.</p>
+     <div id="bonus29Body"></div>
+     <div class="btnrow"><button class="btn ghost" onclick="home()">← Back home</button></div>
+   </div>
  </section>
  <section id="screen-lesson" class="screen" aria-label="Reading and activity lesson"><div class="story-layout"><aside class="sidebar" id="lessonSidebar"></aside><main id="lessonMain" aria-live="polite"></main></div></section>
  <section id="screen-album" class="screen" aria-label="Sticker book"><div class="glass" style="padding:clamp(20px,4vw,42px);margin-top:20px"><div class="eyebrow">COLLECTION 02 · IAN</div><h1 style="font-family:Impact,sans-serif;font-size:clamp(42px,5vw,69px);margin:7px 0;color:#f9dd94">THE HOLO STICKER BOOK</h1><p style="max-width:650px;line-height:1.7;color:#cfdeff">Complete MAP questions to unlock all 12 stickers across the quest. Correct answers earn bonus XP; completing and learning earns the whole set. Tap any collected sticker for a close-up.</p><div class="stats"><div class="stat"><strong id="albumCount">0/12</strong><span>COLLECTED</span></div><div class="stat"><strong id="albumXP">0</strong><span>GLOW XP</span></div><div class="stat"><strong id="albumRead">0</strong><span>SCENES READ</span></div><div class="stat"><strong id="albumScore">0</strong><span>MAP CORRECT</span></div></div><div class="album-grid" id="albumGrid"></div><div class="btnrow"><button class="btn primary" id="albumBack">← Back to quest</button></div></div></section>
@@ -202,6 +211,51 @@ let readScale=Number(localStorage.getItem('ianReadScale')||1);document.documentE
 function resizeReading(delta){readScale=Math.max(.85,Math.min(1.42,+(readScale+delta).toFixed(2)));localStorage.setItem('ianReadScale',readScale);document.documentElement.style.setProperty('--readscale',readScale)}
 function renderLesson(){if(!st){home();return}document.body.classList.toggle('book-reading',st.stage==='read');renderSidebar();if(st.stage==='read')renderReading();else if(st.stage==='mission')renderMission();else if(st.stage==='quiz')renderQuiz();else if(st.stage==='reflect')renderReflect();else{showView('results')}}
 const readingPages = {};
+// The chapter resource is committed to this same GitHub Pages site.
+// No pupil upload, storage permission, or extra app is needed.
+let bonus29Index=0;
+let readingResourceLoading=false;
+async function loadSiteReading(force=false){
+ if(readingResourceLoading)return;
+ readingResourceLoading=true;
+ const stat=$('readingFileStatus');
+ stat.textContent='Loading original chapter reading from the site…';
+ try {
+   const response=await fetch('./resources/chapter-reading.json',{cache:force?'reload':'default'});
+   if(!response.ok)throw Error('Resource HTTP '+response.status);
+   const payload=await response.json();
+   if(payload.format!=='ian-tiger-chapter-text-v2')throw Error('Unknown reading format');
+   const available=payload.chapters||{};
+   const lessons={};
+   CHAPTERS.forEach(ch=>{if(available[ch])lessons[ch]=available[ch]});
+   importReading({format:payload.format,chapters:lessons});
+   if(Array.isArray(available[29])&&available[29].length===5)readingPages[29]=available[29];
+   const loaded=Object.keys(readingPages).sort((a,b)=>Number(a)-Number(b));
+   stat.textContent='✓ Original reading library connected: Chapters '+loaded.join(', ')+'. No uploads needed.';
+   if(view==='lesson'&&st?.stage==='read')renderLesson();
+   if(view==='bonus29')renderBonus29();
+ }catch(err){
+   stat.textContent='Reading library could not load automatically. Click Refresh reading library to retry.';
+   console.warn('Reading resource:',err.message||err);
+ }finally{readingResourceLoading=false}
+}
+function openBonus29(){
+ if(!readingPages[29]){toast('Chapter 29 is loading from the reading library');loadSiteReading();return;}
+ bonus29Index=0;showView('bonus29');renderBonus29();
+}
+function stepBonus29(move){
+ bonus29Index=Math.max(0,Math.min(4,bonus29Index+move));renderBonus29();window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderBonus29(){
+ const arr=readingPages[29];if(!arr)return;
+ const text=arr[bonus29Index];
+ $('bonus29Body').innerHTML='<article class="story-sheet" style="max-width:790px;margin:20px auto">'
+ +'<div class="prose">'+text+'</div>'
+ +'<footer class="reader-footer"><div class="reader-location">Chapter 29 · Original reading · Part '+(bonus29Index+1)+' of 5</div>'
+ +'<div class="story-actions"><button class="reader-button" '+(bonus29Index===0?'disabled':'')+' onclick="stepBonus29(-1)">← Previous</button>'
+ +'<button class="reader-button" onclick="stepBonus29(1)" '+(bonus29Index===4?'disabled':'')+'>Next page →</button></div></footer></article>';
+}
+
 function chooseReading() {
  const input = $('readingFile');
  input.value = '';
@@ -290,7 +344,7 @@ function audit(){
 
 $('startBtn').onclick=()=>startNew();$('resumeBtn').onclick=resume;$('homeLogo').onclick=home;$('navHome').onclick=home;$('navAlbum').onclick=()=>navigate('album');$('navGuide').onclick=()=>navigate('guide');$('soundToggle').onclick=()=>{muted=!muted;localStorage.setItem(SOUND_KEY,muted?'no':'yes');refreshTop();if(!muted)playSound('good')};$('albumBack').onclick=backNav;$('guideBack').onclick=backNav;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view==='album')backNav()});
-seedStars();audit();refreshTop();renderHome();
+seedStars();audit();refreshTop();renderHome();loadSiteReading();
 </script>
 </body>
 </html>
