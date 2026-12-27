@@ -1,0 +1,455 @@
+{
+  "schema": "ian-tiger-chapter-master-v1",
+  "source_work": {
+    "title": "When You Trap a Tiger",
+    "author": "Tae Keller",
+    "year": 2020
+  },
+  "master_format": "46 chapters, identified by chapter number and stable paragraph IDs",
+  "source_files": {
+    "complete_reference": "When_You_Trap_a_Tiger_AI_Reference.txt",
+    "chapter_archive": "When_You_Trap_a_Tiger_All_46_Chapters.zip",
+    "chapter_index_inside_zip": "Chapter_Index.csv"
+  },
+  "scope": {
+    "first_physical_pdf_page": 8,
+    "last_physical_pdf_page": 210,
+    "chapters": 46,
+    "pdf_page_numbering": "1-based physical PDF pages, including cover"
+  },
+  "validation": {
+    "chapter_files_match_user_supplied_full_text": true,
+    "contiguous_page_ranges": true,
+    "consecutive_reference_ids": true,
+    "chapter_33_beginning": {
+      "chapter": 33,
+      "pdf_page": 163,
+      "first_text_id": "CH33.P001"
+    },
+    "checked": "2026-12-27"
+  },
+  "integration_rules": [
+    "Source chapter numbers and BEGIN/END CHAPTER markers are authoritative, not inferred reader scene counts.",
+    "Any split of a chapter into reader scenes must remain entirely within its chapter boundaries.",
+    "Attach question evidence to stable paragraph identifiers such as CH32.P055, not to temporary UI page numbers.",
+    "Never assign CH33 source material to Chapter 32.",
+    "Persist bookmarks by chapter and reading scene; do not overwrite progress when another chapter is opened."
+  ],
+  "public_access_note": "Metadata only. The copyrighted novel text is not stored in this index. Do not add the complete book to public GitHub Pages without publication rights.",
+  "chapters": [
+    {
+      "chapter": 1,
+      "source_file": "chapters/Chapter_01.txt",
+      "pdf_start_page": 8,
+      "pdf_end_page": 12,
+      "text_units": 71,
+      "first_text_id": "CH01.P001",
+      "last_text_id": "CH01.P071"
+    },
+    {
+      "chapter": 2,
+      "source_file": "chapters/Chapter_02.txt",
+      "pdf_start_page": 13,
+      "pdf_end_page": 16,
+      "text_units": 42,
+      "first_text_id": "CH02.P001",
+      "last_text_id": "CH02.P042"
+    },
+    {
+      "chapter": 3,
+      "source_file": "chapters/Chapter_03.txt",
+      "pdf_start_page": 17,
+      "pdf_end_page": 23,
+      "text_units": 71,
+      "first_text_id": "CH03.P001",
+      "last_text_id": "CH03.P071"
+    },
+    {
+      "chapter": 4,
+      "source_file": "chapters/Chapter_04.txt",
+      "pdf_start_page": 24,
+      "pdf_end_page": 31,
+      "text_units": 116,
+      "first_text_id": "CH04.P001",
+      "last_text_id": "CH04.P116"
+    },
+    {
+      "chapter": 5,
+      "source_file": "chapters/Chapter_05.txt",
+      "pdf_start_page": 32,
+      "pdf_end_page": 34,
+      "text_units": 37,
+      "first_text_id": "CH05.P001",
+      "last_text_id": "CH05.P037"
+    },
+    {
+      "chapter": 6,
+      "source_file": "chapters/Chapter_06.txt",
+      "pdf_start_page": 35,
+      "pdf_end_page": 37,
+      "text_units": 41,
+      "first_text_id": "CH06.P001",
+      "last_text_id": "CH06.P041"
+    },
+    {
+      "chapter": 7,
+      "source_file": "chapters/Chapter_07.txt",
+      "pdf_start_page": 38,
+      "pdf_end_page": 39,
+      "text_units": 22,
+      "first_text_id": "CH07.P001",
+      "last_text_id": "CH07.P022"
+    },
+    {
+      "chapter": 8,
+      "source_file": "chapters/Chapter_08.txt",
+      "pdf_start_page": 40,
+      "pdf_end_page": 43,
+      "text_units": 36,
+      "first_text_id": "CH08.P001",
+      "last_text_id": "CH08.P036"
+    },
+    {
+      "chapter": 9,
+      "source_file": "chapters/Chapter_09.txt",
+      "pdf_start_page": 44,
+      "pdf_end_page": 48,
+      "text_units": 53,
+      "first_text_id": "CH09.P001",
+      "last_text_id": "CH09.P053"
+    },
+    {
+      "chapter": 10,
+      "source_file": "chapters/Chapter_10.txt",
+      "pdf_start_page": 49,
+      "pdf_end_page": 55,
+      "text_units": 80,
+      "first_text_id": "CH10.P001",
+      "last_text_id": "CH10.P080"
+    },
+    {
+      "chapter": 11,
+      "source_file": "chapters/Chapter_11.txt",
+      "pdf_start_page": 56,
+      "pdf_end_page": 58,
+      "text_units": 27,
+      "first_text_id": "CH11.P001",
+      "last_text_id": "CH11.P027"
+    },
+    {
+      "chapter": 12,
+      "source_file": "chapters/Chapter_12.txt",
+      "pdf_start_page": 59,
+      "pdf_end_page": 68,
+      "text_units": 150,
+      "first_text_id": "CH12.P001",
+      "last_text_id": "CH12.P150"
+    },
+    {
+      "chapter": 13,
+      "source_file": "chapters/Chapter_13.txt",
+      "pdf_start_page": 69,
+      "pdf_end_page": 72,
+      "text_units": 49,
+      "first_text_id": "CH13.P001",
+      "last_text_id": "CH13.P049"
+    },
+    {
+      "chapter": 14,
+      "source_file": "chapters/Chapter_14.txt",
+      "pdf_start_page": 73,
+      "pdf_end_page": 76,
+      "text_units": 42,
+      "first_text_id": "CH14.P001",
+      "last_text_id": "CH14.P042"
+    },
+    {
+      "chapter": 15,
+      "source_file": "chapters/Chapter_15.txt",
+      "pdf_start_page": 77,
+      "pdf_end_page": 80,
+      "text_units": 59,
+      "first_text_id": "CH15.P001",
+      "last_text_id": "CH15.P059"
+    },
+    {
+      "chapter": 16,
+      "source_file": "chapters/Chapter_16.txt",
+      "pdf_start_page": 81,
+      "pdf_end_page": 87,
+      "text_units": 94,
+      "first_text_id": "CH16.P001",
+      "last_text_id": "CH16.P094"
+    },
+    {
+      "chapter": 17,
+      "source_file": "chapters/Chapter_17.txt",
+      "pdf_start_page": 88,
+      "pdf_end_page": 90,
+      "text_units": 34,
+      "first_text_id": "CH17.P001",
+      "last_text_id": "CH17.P034"
+    },
+    {
+      "chapter": 18,
+      "source_file": "chapters/Chapter_18.txt",
+      "pdf_start_page": 91,
+      "pdf_end_page": 96,
+      "text_units": 83,
+      "first_text_id": "CH18.P001",
+      "last_text_id": "CH18.P083"
+    },
+    {
+      "chapter": 19,
+      "source_file": "chapters/Chapter_19.txt",
+      "pdf_start_page": 97,
+      "pdf_end_page": 101,
+      "text_units": 68,
+      "first_text_id": "CH19.P001",
+      "last_text_id": "CH19.P068"
+    },
+    {
+      "chapter": 20,
+      "source_file": "chapters/Chapter_20.txt",
+      "pdf_start_page": 102,
+      "pdf_end_page": 105,
+      "text_units": 53,
+      "first_text_id": "CH20.P001",
+      "last_text_id": "CH20.P053"
+    },
+    {
+      "chapter": 21,
+      "source_file": "chapters/Chapter_21.txt",
+      "pdf_start_page": 106,
+      "pdf_end_page": 109,
+      "text_units": 48,
+      "first_text_id": "CH21.P001",
+      "last_text_id": "CH21.P048"
+    },
+    {
+      "chapter": 22,
+      "source_file": "chapters/Chapter_22.txt",
+      "pdf_start_page": 110,
+      "pdf_end_page": 114,
+      "text_units": 43,
+      "first_text_id": "CH22.P001",
+      "last_text_id": "CH22.P043"
+    },
+    {
+      "chapter": 23,
+      "source_file": "chapters/Chapter_23.txt",
+      "pdf_start_page": 115,
+      "pdf_end_page": 122,
+      "text_units": 112,
+      "first_text_id": "CH23.P001",
+      "last_text_id": "CH23.P112"
+    },
+    {
+      "chapter": 24,
+      "source_file": "chapters/Chapter_24.txt",
+      "pdf_start_page": 123,
+      "pdf_end_page": 125,
+      "text_units": 32,
+      "first_text_id": "CH24.P001",
+      "last_text_id": "CH24.P032"
+    },
+    {
+      "chapter": 25,
+      "source_file": "chapters/Chapter_25.txt",
+      "pdf_start_page": 126,
+      "pdf_end_page": 131,
+      "text_units": 78,
+      "first_text_id": "CH25.P001",
+      "last_text_id": "CH25.P078"
+    },
+    {
+      "chapter": 26,
+      "source_file": "chapters/Chapter_26.txt",
+      "pdf_start_page": 132,
+      "pdf_end_page": 134,
+      "text_units": 29,
+      "first_text_id": "CH26.P001",
+      "last_text_id": "CH26.P029"
+    },
+    {
+      "chapter": 27,
+      "source_file": "chapters/Chapter_27.txt",
+      "pdf_start_page": 135,
+      "pdf_end_page": 139,
+      "text_units": 60,
+      "first_text_id": "CH27.P001",
+      "last_text_id": "CH27.P060"
+    },
+    {
+      "chapter": 28,
+      "source_file": "chapters/Chapter_28.txt",
+      "pdf_start_page": 140,
+      "pdf_end_page": 142,
+      "text_units": 30,
+      "first_text_id": "CH28.P001",
+      "last_text_id": "CH28.P030"
+    },
+    {
+      "chapter": 29,
+      "source_file": "chapters/Chapter_29.txt",
+      "pdf_start_page": 143,
+      "pdf_end_page": 147,
+      "text_units": 65,
+      "first_text_id": "CH29.P001",
+      "last_text_id": "CH29.P065"
+    },
+    {
+      "chapter": 30,
+      "source_file": "chapters/Chapter_30.txt",
+      "pdf_start_page": 148,
+      "pdf_end_page": 153,
+      "text_units": 82,
+      "first_text_id": "CH30.P001",
+      "last_text_id": "CH30.P082"
+    },
+    {
+      "chapter": 31,
+      "source_file": "chapters/Chapter_31.txt",
+      "pdf_start_page": 154,
+      "pdf_end_page": 157,
+      "text_units": 57,
+      "first_text_id": "CH31.P001",
+      "last_text_id": "CH31.P057"
+    },
+    {
+      "chapter": 32,
+      "source_file": "chapters/Chapter_32.txt",
+      "pdf_start_page": 158,
+      "pdf_end_page": 162,
+      "text_units": 55,
+      "first_text_id": "CH32.P001",
+      "last_text_id": "CH32.P055"
+    },
+    {
+      "chapter": 33,
+      "source_file": "chapters/Chapter_33.txt",
+      "pdf_start_page": 163,
+      "pdf_end_page": 165,
+      "text_units": 34,
+      "first_text_id": "CH33.P001",
+      "last_text_id": "CH33.P034"
+    },
+    {
+      "chapter": 34,
+      "source_file": "chapters/Chapter_34.txt",
+      "pdf_start_page": 166,
+      "pdf_end_page": 173,
+      "text_units": 98,
+      "first_text_id": "CH34.P001",
+      "last_text_id": "CH34.P098"
+    },
+    {
+      "chapter": 35,
+      "source_file": "chapters/Chapter_35.txt",
+      "pdf_start_page": 174,
+      "pdf_end_page": 177,
+      "text_units": 50,
+      "first_text_id": "CH35.P001",
+      "last_text_id": "CH35.P050"
+    },
+    {
+      "chapter": 36,
+      "source_file": "chapters/Chapter_36.txt",
+      "pdf_start_page": 178,
+      "pdf_end_page": 180,
+      "text_units": 36,
+      "first_text_id": "CH36.P001",
+      "last_text_id": "CH36.P036"
+    },
+    {
+      "chapter": 37,
+      "source_file": "chapters/Chapter_37.txt",
+      "pdf_start_page": 181,
+      "pdf_end_page": 182,
+      "text_units": 10,
+      "first_text_id": "CH37.P001",
+      "last_text_id": "CH37.P010"
+    },
+    {
+      "chapter": 38,
+      "source_file": "chapters/Chapter_38.txt",
+      "pdf_start_page": 183,
+      "pdf_end_page": 185,
+      "text_units": 39,
+      "first_text_id": "CH38.P001",
+      "last_text_id": "CH38.P039"
+    },
+    {
+      "chapter": 39,
+      "source_file": "chapters/Chapter_39.txt",
+      "pdf_start_page": 186,
+      "pdf_end_page": 188,
+      "text_units": 29,
+      "first_text_id": "CH39.P001",
+      "last_text_id": "CH39.P029"
+    },
+    {
+      "chapter": 40,
+      "source_file": "chapters/Chapter_40.txt",
+      "pdf_start_page": 189,
+      "pdf_end_page": 192,
+      "text_units": 39,
+      "first_text_id": "CH40.P001",
+      "last_text_id": "CH40.P039"
+    },
+    {
+      "chapter": 41,
+      "source_file": "chapters/Chapter_41.txt",
+      "pdf_start_page": 193,
+      "pdf_end_page": 196,
+      "text_units": 44,
+      "first_text_id": "CH41.P001",
+      "last_text_id": "CH41.P044"
+    },
+    {
+      "chapter": 42,
+      "source_file": "chapters/Chapter_42.txt",
+      "pdf_start_page": 197,
+      "pdf_end_page": 199,
+      "text_units": 28,
+      "first_text_id": "CH42.P001",
+      "last_text_id": "CH42.P028"
+    },
+    {
+      "chapter": 43,
+      "source_file": "chapters/Chapter_43.txt",
+      "pdf_start_page": 200,
+      "pdf_end_page": 202,
+      "text_units": 27,
+      "first_text_id": "CH43.P001",
+      "last_text_id": "CH43.P027"
+    },
+    {
+      "chapter": 44,
+      "source_file": "chapters/Chapter_44.txt",
+      "pdf_start_page": 203,
+      "pdf_end_page": 204,
+      "text_units": 18,
+      "first_text_id": "CH44.P001",
+      "last_text_id": "CH44.P018"
+    },
+    {
+      "chapter": 45,
+      "source_file": "chapters/Chapter_45.txt",
+      "pdf_start_page": 205,
+      "pdf_end_page": 207,
+      "text_units": 24,
+      "first_text_id": "CH45.P001",
+      "last_text_id": "CH45.P024"
+    },
+    {
+      "chapter": 46,
+      "source_file": "chapters/Chapter_46.txt",
+      "pdf_start_page": 208,
+      "pdf_end_page": 210,
+      "text_units": 36,
+      "first_text_id": "CH46.P001",
+      "last_text_id": "CH46.P036"
+    }
+  ]
+}
