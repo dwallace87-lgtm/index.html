@@ -18,7 +18,49 @@ body.clean #ui,body.clean #seekbar,body.clean #status{opacity:0;pointer-events:n
 #fade{position:fixed;inset:0;width:100%;height:100%;transform:none;z-index:8;pointer-events:none}
 #ui,#seekbar,#status,#progress{z-index:9}body.clean #progress{opacity:0}body.shadowDiagnostic #status{opacity:1!important;z-index:11;background:#091321dd;padding:5px 8px;border-radius:4px;pointer-events:none}body.shadowDiagnostic #ui{opacity:1;pointer-events:auto}
 #perfPanel{position:fixed;top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));z-index:45;max-width:calc(100vw - 32px);padding:10px 12px;border:1px solid #50617d;border-radius:6px;background:#101a2bec;color:#dbe6fa;font:11px/1.45 system-ui,sans-serif;text-align:left}#perfPanel[hidden]{display:none}#perfReadout{overflow:auto;max-height:48vh;overflow-wrap:anywhere;white-space:pre-wrap;margin:0 0 8px;font:inherit;max-width:45ch}#perfPanel button{font:inherit;padding:6px;margin:2px;color:#e2eafb;background:#24354f;border:1px solid #60728b;border-radius:4px}body.clean #perfPanel{display:none}
-#musicRetry{position:fixed;z-index:55;top:calc(36px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:92vw;min-height:44px;padding:8px 14px;font:600 12px/1.35 system-ui,sans-serif;background:#10182aef;border:1px solid #d4ac71;color:#ffe6bd;text-align:center;touch-action:manipulation}#musicRetry[hidden]{display:none!important}</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / ICE F12 — GPU CHECK</div><div id="ui"><button id="backTitle" hidden>TITLE</button><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="shadowInspect" hidden>LAYERS: ALL</button><button id="icePick" title="Choose the original 512×512 ice texture">ICE TEXTURE</button><input id="iceFile" type="file" accept="image/png,image/webp,image/jpeg" hidden><button id="perfToggle" aria-expanded="false">PERF</button><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><aside id="perfPanel" hidden aria-label="Rendering diagnostics"><pre id="perfReadout">Waiting for assets…</pre><button id="qualityMode">QUALITY: HIGH</button><button id="perfClose">CLOSE</button></aside><div id="seekbar"><input id="seek" type="range" min="0" max="124" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 2:04</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>2:04 · HD-2D REBUILD · ICE F12 — GPU CHECK</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><button id="musicRetry" hidden aria-live="polite">MUSIC BLOCKED — TAP TO ENABLE</button><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab67907/Z-QWdXexFDQZIVZfU6u9j_Final%20Fantasy%20VI%20-%20Opening%20Theme%20-%20Orchestral%20-%20Pontus%20Hultgren%20Music%20_128k.mp3" title="Final Fantasy VI Opening Theme — orchestral arrangement by Pontus Hultgren"></audio><script src="../narshe3d/three.min.js"></script><script src="./prologue/player.js?v=canonical-start-2"></script><script src="./title-screen.js?v=canonical-start-2"></script><script>
+#musicRetry{position:fixed;z-index:55;top:calc(36px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:92vw;min-height:44px;padding:8px 14px;font:600 12px/1.35 system-ui,sans-serif;background:#10182aef;border:1px solid #d4ac71;color:#ffe6bd;text-align:center;touch-action:manipulation}#musicRetry[hidden]{display:none!important}</style></head><body><div id="stage"></div><div id="stormHaze" aria-hidden="true"></div><div id="vignette"></div><div id="credits"><div id="creditArt"></div><span id="captionText" aria-live="polite"></span></div><div id="fade"></div><div id="status">HD-2D / ICE F12 — GPU CHECK</div><div id="ui"><button id="backTitle" hidden>TITLE</button><button id="replay">REPLAY</button><button id="review" aria-pressed="false" disabled>LOOP 1:30–1:35</button><div><button id="pause">PAUSE</button><button id="sound">MUSIC ON</button><button id="fxToggle">LENS ON</button><button id="shadowInspect" hidden>LAYERS: ALL</button><button id="icePick" title="Choose the original 512×512 ice texture">ICE TEXTURE</button><input id="iceFile" type="file" accept="image/png,image/webp,image/jpeg" hidden><button id="perfToggle" aria-expanded="false">PERF</button><button id="clean">CINEMA</button><button id="study" aria-pressed="false">CLEAR VIEW</button><a id="enter" href="../narshe3d-v25/">SKIP ›</a></div></div><aside id="perfPanel" hidden aria-label="Rendering diagnostics"><pre id="perfReadout">Waiting for assets…</pre><button id="qualityMode">QUALITY: HIGH</button><button id="perfClose">CLOSE</button></aside><div id="seekbar"><input id="seek" type="range" min="0" max="124" value="0" step="0.1" aria-label="Cinematic position"><span id="clock">0:00 / 2:04</span></div><div id="progress"></div><div id="splash"><h1>THE NORTHERN MARCH</h1><p>2:04 · HD-2D REBUILD · ICE F12 — GPU CHECK</p><button id="play" disabled>LOADING ASSETS</button><p id="loadNote" style="margin-top:15px;letter-spacing:0"></p><div id="soundHint">TAP PLAY TO ENABLE MUSIC · SCRUB TO REVIEW ANY CREDIT</div></div><button id="musicRetry" hidden aria-live="polite">MUSIC BLOCKED — TAP TO ENABLE</button><audio id="music" preload="auto" src="https://v3b.fal.media/files/b/0ab67907/Z-QWdXexFDQZIVZfU6u9j_Final%20Fantasy%20VI%20-%20Opening%20Theme%20-%20Orchestral%20-%20Pontus%20Hultgren%20Music%20_128k.mp3" title="Final Fantasy VI Opening Theme — orchestral arrangement by Pontus Hultgren"></audio><script src="../narshe3d/three.min.js"></script><script>
+/* Complete narrated prologue and mountain dialogue. Start on the menu gesture. */
+(()=>{'use strict';
+const src=new URL('./prologue/media/prologue.mp4?v=mandatory-3',document.baseURI).href;
+let active=false;
+function play({muted=false,onEnd=()=>{}}={}){
+ if(active)return false;
+ active=true;
+ const root=document.createElement('section');
+ root.setAttribute('aria-label','Final Fantasy VI narrated prologue');
+ root.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#000;display:grid;place-items:center;color:#fff;font:14px system-ui';
+ const video=document.createElement('video');
+ video.playsInline=true;video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');
+ video.muted=muted;video.preload='auto';video.style.cssText='width:100%;height:100%;object-fit:contain';
+ const note=document.createElement('div');note.setAttribute('role','status');
+ note.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:85vw;text-align:center;background:#101622dd;padding:12px 18px;border-radius:6px;pointer-events:none';
+ const buttons=document.createElement('div');buttons.style.cssText='position:absolute;bottom:max(16px,env(safe-area-inset-bottom));right:max(16px,env(safe-area-inset-right));display:flex;gap:10px';
+ function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='min-height:44px;padding:12px 16px;border:1px solid #aab2bd;border-radius:6px;background:#171c26dd;color:white;font:inherit;cursor:pointer';b.onclick=fn;buttons.append(b);return b}
+ let finished=false,attempt=0;
+ function status(message){note.textContent=message;note.hidden=!message}
+ function done(){if(finished)return;finished=true;attempt++;video.pause();video.removeAttribute('src');video.load();root.remove();active=false;onEnd()}
+ function failure(){if(finished)return;status('The narrated prologue could not load. Retry to play it, or skip to Northern March.');start.textContent='Retry prologue';start.hidden=false}
+ function request(reload=false){
+  if(finished)return;const id=++attempt;
+  start.hidden=true;status('Loading narrated prologue…');
+  if(reload||!video.getAttribute('src')){video.src=src;if(reload)video.load()}
+  try{const pending=video.play();if(pending&&pending.catch)pending.catch(e=>{if(finished||id!==attempt)return;if(video.error){failure();return}status(e?.name==='NotAllowedError'?'Tap Play prologue to enable video and narration.':'Playback interrupted. Tap Play prologue to try again.');start.textContent='Play prologue';start.hidden=false})}catch(e){failure()}
+ }
+ const start=button('Play prologue',()=>request(!!video.error));
+ button('Skip to Northern March ›',done);
+ root.append(video,note,buttons);document.body.append(root);
+ video.addEventListener('playing',()=>{if(!finished){status('');start.hidden=true}});
+ video.addEventListener('waiting',()=>{if(!finished)status('Buffering prologue…')});
+ video.addEventListener('stalled',()=>{if(!finished){status('Loading prologue… Tap Play if buffering persists.');start.hidden=false}});
+ video.addEventListener('ended',done);video.addEventListener('error',failure);
+ request();return true;
+}
+// Availability describes the installed player, not the timing or MIME of a HEAD request.
+// A missing or failed video is reported in the player; it is never silently skipped.
+window.FFVIPrologue={available:()=>true,play,src};
+})();
+
+</script><script src="./title-screen.js?v=mandatory-3"></script><script>
 (()=>{'use strict';
 const T=THREE,$=s=>document.getElementById(s),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=(a,b,v)=>{const q=cl((v-a)/(b-a),0,1);return q*q*(3-2*q)},mix=(a,b,t)=>a+(b-a)*t;
 const BUILD_ID='ICE F12 — GPU CHECK';const diagMode=new URLSearchParams(window.location.search).get('inspect')==='shadow';
@@ -1593,7 +1635,7 @@ $('review').onclick=()=>{
  if(!running||done)reset();
  seek(90);
 };
-$('play').onclick=reset;$('replay').onclick=()=>{setReview(false);reset()};
+$('play').onclick=()=>{const p=new URLSearchParams(location.search);if(p.has('inspect')||p.get('title')==='off')reset();else startNarratedOpening('new')};$('replay').onclick=()=>{setReview(false);reset()};
 function returnToTitle(){if(!titleScreen)return;running=false;paused=false;done=true;prelude=false;audioAttempt++;audioMaster=false;music.pause();showMusicState(sound?'READY':'OFF');$('musicRetry').hidden=true;setReview(false);last=0;titleScreen.open();}
 $('backTitle').onclick=returnToTitle;
 $('enter').addEventListener('click',e=>{if(titleScreen&&titleMode==='watch'){e.preventDefault();returnToTitle()}else{audioAttempt++;prelude=false;music.pause();audioMaster=false}});
@@ -1819,6 +1861,11 @@ async function start(){const creditImage=new Image();creditImage.onload=()=>{};c
  const [basalt,slate,shelfSnow,frost,paintedIce,talus]=painted||[];
  if(rebuilt){initRebuildEffects();for(const [i,layer] of printLayers.entries()){layer.mesh.material.map=i?rebuild.right:rebuild.left;layer.mesh.material.needsUpdate=true}}
  terrain(mats,paintedIce);addEastRidge(slate,shelfSnow);landscape({tree,boulder,cliff},talus);addForegroundFraming(boulder,slate,shelfSnow);addStudyShelves(tree,slate,shelfSnow);addWestCliff(basalt,shelfSnow,frost,iceAlbedo);addIndustrialSkyline();actor(escorts,-2.28,-3.10,0,2.42);actor(escorts,2.25,-1.50,2,2.35);actor(frames,0,1.75,4,2.18);resetEffects(0);ready=true;$('review').disabled=false;$('play').disabled=false;$('play').textContent='PLAY OPENING ▶';$('loadNote').textContent=loaded.length+' ASSETS READY'+(failed.length?' · '+failed.length+' FALLBACKS':' · ALL PRIMARY ASSETS LOADED');$('status').textContent='HD-2D / '+loaded.length+' ASSETS / '+BUILD_ID+' / '+iceResolution;if(diagMode)refreshDiagnostic();update(0,0);const inspect=new URLSearchParams(location.search).get('inspect');if(titleScreen)titleScreen.setReady();if(inspect==='performance')setPerfOpen(true);if(inspect==='gpu'){$('play').disabled=true;$('review').disabled=true;$('play').textContent='GPU CHECK RUNNING';await runGpuAudit();$('play').disabled=false;$('review').disabled=false;$('play').textContent='PLAY OPENING ▶';}$('fade').style.opacity='0';requestAnimationFrame(frame)}
+function startNarratedOpening(mode){
+ titleMode=mode;running=false;audioAttempt++;music.pause();audioMaster=false;prelude=false;setReview(false);$('backTitle').hidden=!titleScreen;
+ // The only normal path to Northern March is completion of the narrated film or an explicit skip.
+ window.FFVIPrologue.play({muted:!sound,onEnd:()=>{reset(false);if(mode==='watch')$('enter').textContent='RETURN TO TITLE ›';}});
+}
 // The old splash and diagnostics remain available when bypassed or the title module fails.
 const titleParams=new URLSearchParams(location.search);
 if(!titleParams.has('inspect')&&titleParams.get('title')!=='off'&&window.NarsheTitle){
@@ -1828,8 +1875,8 @@ if(!titleParams.has('inspect')&&titleParams.get('title')!=='off'&&window.NarsheT
    startIntro:startTitleScore,
    audioState:()=>musicState,
    scoreName:()=>SCORE_CUES[activeCue].name,
-   unlock:()=>{if(window.FFVIPrologue?.available()){audioAttempt++;music.pause();audioMaster=false;prelude=false}else continueTitleScore()},
-   enter:mode=>{titleMode=mode;$('backTitle').hidden=false;setReview(false);const begin=keep=>{reset(keep);if(mode==='watch')$('enter').textContent='RETURN TO TITLE ›';};if(window.FFVIPrologue?.available()){audioAttempt++;music.pause();audioMaster=false;prelude=false;if(window.FFVIPrologue.play({muted:!sound,onEnd:()=>begin(false)}))return;}begin(true);}
+   unlock:()=>{audioAttempt++;music.pause();audioMaster=false;prelude=false},
+   enter:mode=>startNarratedOpening(mode)
   });
  }catch(e){console.warn('Title module unavailable',e);document.getElementById('ff6-title')?.remove();}
 }
