@@ -387,6 +387,14 @@ function mount(hooks){
   if(!active||transition||!sceneReady||!assetsReady||inOptions)return;
   // Lock before any audio or UI hook, including rapid click/key/controller repeats.
   fixedTime=null;transition={time:0,mode};status.transition='STARTED '+mode.toUpperCase();hooks.settings(settings);hooks.unlock();inOptions=false;options.hidden=true;showMenu(false);skip.hidden=true;info.textContent='';cursor.style.visibility='hidden';
+  // The narrated film already supplies its own opening transition. On a real
+  // menu gesture, hand off synchronously so Safari retains media permission.
+  // Keep the original snowy transition for standalone/legacy builds.
+  if(window.FFVIPrologue?.available()){
+   status.transition='HANDED OFF · '+mode.toUpperCase();active=false;
+   root.hidden=true;native.hidden=true;isolate(false);
+   cancelAnimationFrame(cursorRAF);cancelAnimationFrame(raf);hooks.enter(mode);return;
+  }
  }
  function activate(act){
   if(!active||transition||!assetsReady||elapsed<29)return;
