@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "media": "media/prologue.mp4",
+  "duration": 45.766666666666666,
+  "fps": 30,
+  "width": 910,
+  "height": 512,
+  "chapters": [
+    {
+      "id": "01",
+      "name": "Snowy Ravine",
+      "start": 0,
+      "frames": 315,
+      "source": "Northern_March_Ravine_Widescreen.mp4"
+    },
+    {
+      "id": "02",
+      "name": "Working District",
+      "start": 10.5,
+      "frames": 398,
+      "source": "Northern_March_Scene_02_Wheels_Steam_V2.mp4"
+    },
+    {
+      "id": "03",
+      "name": "Imperial Fortress",
+      "start": 23.766666666666666,
+      "frames": 660,
+      "source": "Scene03_Imperial_Fortress_Final_V8.mp4"
+    }
+  ],
+  "soundtrack": "Original recording, offset 16.733333s; fortress starts at original 40.5s"
+}
