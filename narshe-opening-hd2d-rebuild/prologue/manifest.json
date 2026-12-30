@@ -1,7 +1,7 @@
 {
-  "version": 1,
+  "version": 2,
   "media": "media/prologue.mp4",
-  "duration": 45.766666666666666,
+  "duration": 139.27,
   "fps": 30,
   "width": 910,
   "height": 512,
@@ -26,7 +26,18 @@
       "start": 23.766666666666666,
       "frames": 660,
       "source": "Scene03_Imperial_Fortress_Final_V8.mp4"
+    },
+    {
+      "id": "04",
+      "name": "Snowy Overlook — canonical Magitek",
+      "start": 45.7666666667
+    },
+    {
+      "id": "05",
+      "name": "Mountain dialogue and departure",
+      "start": 76.2666666667
     }
   ],
-  "soundtrack": "Original recording, offset 16.733333s; fortress starts at original 40.5s"
+  "soundtrack": "Approved narrated prologue and mountain dialogue mix",
+  "next": "../"
 }
